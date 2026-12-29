@@ -384,6 +384,127 @@ textarea.feldchen { padding: 12px 16px; line-height: 1.35; resize: vertical; }
 .entschieden .kreis.gewonnen { box-shadow: 0 0 0 20px var(--boden), 0 0 0 1700px var(--f); }
 .entschieden .kreis.eckig { border-radius: 24px; }
 
+/* Bild ohne Knopfleiste, das den ganzen Platz nutzt */
+.inhalt.voll { justify-content: stretch; padding: 4px 0 calc(14px + env(safe-area-inset-bottom)); }
+
+/* Kleine Spielkarten */
+.kartenreihe { display: flex; justify-content: center; gap: 8px; }
+.kaertchen {
+  position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: clamp(50px, 17vw, 72px); aspect-ratio: 5 / 7; border-radius: 9px;
+  background: var(--g); color: var(--tinte); box-shadow: 0 4px 0 rgb(0 0 0 / .34);
+}
+.kaertchen::after { content: ""; position: absolute; inset: 5px; border: 2px solid currentColor; border-radius: 5px; opacity: .3; }
+.kaertchen.offenes { background: #FBFCF6; }
+.kaertchen.offenes::after { display: none; }
+.kaertchen.rot { color: #D3202F; }
+.kaertchen b { font: 700 30px/1 var(--gross); font-stretch: 75%; }
+.kaertchen .farbzeichen { width: 22px; height: 22px; margin: 0; }
+
+/* Mäxchen */
+.wuerfelpaar { display: inline-flex; gap: .2em; }
+.wuerfelpaar span { width: 2.1em; height: 2.1em; }
+.ansagen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.ansagen button { min-height: 56px; border-radius: 20px; background: var(--flaeche-hell); font: 700 25px/1 var(--gross); font-stretch: 75%; }
+.ansagen.paschs { grid-template-columns: repeat(3, 1fr); }
+.ansagen.paschs button { font-size: 21px; }
+.ansagen.krone { grid-template-columns: 1fr; }
+.ansagen.krone button { background: var(--g); color: var(--tinte); }
+
+/* Pferderennen */
+.pferdewahl { display: grid; gap: 7px; }
+.pferdewahl button { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 5px 16px; border-radius: 20px; background: var(--flaeche-hell); text-align: left; }
+.pferdewahl .farbzeichen { flex: none; width: 34px; height: 34px; margin: 0; color: var(--f); }
+.pferdewahl strong { display: block; font-size: 20px; line-height: 1.2; }
+.pferdewahl small { color: var(--leise); font-size: 15px; }
+.rennen { display: grid; gap: 8px; }
+.renntafel { display: flex; align-items: center; gap: 16px; min-height: 104px; }
+.rennansage { flex: 1; font: 700 26px/1.15 var(--gross); font-stretch: 75%; }
+.bahn { padding: 6px 10px 8px; border-radius: 18px; background: var(--flaeche); }
+.bahn small { display: flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--leise); font-size: 15px; line-height: 1.25; }
+.bahn small strong { color: var(--kreide); }
+.bahn .farbzeichen { flex: none; width: 17px; height: 17px; margin: 0; color: var(--f); }
+.strecke {
+  position: relative; height: var(--lw, 46px); border-right: 6px dotted var(--kreide);
+  background: repeating-linear-gradient(90deg, transparent 0 calc((100% - var(--lw, 46px)) / 7 - 2px), var(--linie) calc((100% - var(--lw, 46px)) / 7 - 2px) calc((100% - var(--lw, 46px)) / 7));
+}
+.laeufer { position: absolute; left: calc(var(--p, 0) * (100% - var(--lw, 46px))); bottom: 0; width: var(--lw, 46px); height: var(--lw, 46px); color: var(--f); transform: scaleX(-1); transition: left .45s cubic-bezier(.4, 1.4, .6, 1); }
+.laeufer circle { fill: var(--boden); }
+.laeufer path[stroke] { stroke: var(--boden); }
+.bahn.sieger { background: var(--g); }
+.bahn.sieger, .bahn.sieger small, .bahn.sieger small strong, .bahn.sieger .farbzeichen, .bahn.sieger .laeufer { color: var(--tinte); }
+
+/* Dies oder das */
+.gegensatz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.gegensatz > div { display: flex; align-items: center; justify-content: center; height: clamp(74px, 13vh, 140px); padding: 0 18px; border-radius: 30px; background: var(--g); color: var(--tinte); text-align: center; box-shadow: 0 6px 0 rgb(0 0 0 / .34); }
+.gegensatz > div:last-child { background: var(--kreide); }
+.gegensatz > span { margin-top: 5px; text-align: center; font: 700 22px/1.1 var(--gross); font-stretch: 75%; }
+
+/* Stirnraten: links weiter, rechts erraten */
+.stirn { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 220px; border-radius: 26px; background: var(--g); color: var(--tinte); overflow: hidden; }
+.stirn button { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; font-size: 21px; font-weight: 700; border-radius: 0; }
+.stirn button + button { border-left: 3px dashed rgb(0 0 0 / .25); }
+.stirn button:focus-visible { outline-offset: -6px; outline-color: var(--tinte); }
+.stirnwort { position: absolute; inset: 14px 14px 62px; display: flex; align-items: center; justify-content: center; text-align: center; pointer-events: none; background: var(--g); border-radius: 18px; }
+.stirnwort .passt { line-height: 1.02; }
+.stirn.erraten, .stirn.erraten .stirnwort { animation: jubel .45s; }
+.stirn.weiter, .stirn.weiter .stirnwort { animation: weiter .45s; }
+@keyframes jubel { from { background: #8EE04A; } }
+@keyframes weiter { from { background: #F2F6EC; } }
+
+/* Stille Post: Papier, Farben, Kette */
+.papier { width: min(100%, calc(100vh - 384px)); min-width: 220px; aspect-ratio: 1; margin: 0 auto; border-radius: 16px; background: #FBFCF6; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+@supports (height: 1dvh) { .papier { width: min(100%, calc(100dvh - 384px)); } }
+.farbtoepfe { display: flex; justify-content: center; gap: 8px; }
+.farbtoepfe button { width: 46px; height: 46px; border-radius: 50%; background: var(--f); border: 3px solid #FBFCF6; }
+.farbtoepfe button[aria-pressed="true"] { outline: 4px solid var(--g); outline-offset: 2px; }
+.stiftzeile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stiftzeile .knopf { min-height: 56px; padding: 4px 8px; font-size: 17px; }
+.zeichnung { display: block; background: #FBFCF6; border-radius: 12px; }
+.zeichnung.gross { width: 7.2em; height: 7.2em; }
+.zeichnung.voll { width: min(100%, 52vh); aspect-ratio: 1; margin: 0 auto; border-radius: 20px; }
+.kette { display: grid; gap: 8px; }
+.kette small { display: block; margin-bottom: 4px; color: var(--leise); font-size: 15px; }
+.kette strong { font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
+.kette .zeichnung { width: 170px; height: 170px; }
+
+/* Reaktionsduell: ein Feld pro Person, die oberen stehen auf dem Kopf */
+.duell { flex: 1; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; min-height: 300px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.duell.zu-2 { grid-template-columns: 1fr; }
+.duell.zu-3 .zone:last-child { grid-column: 1 / -1; }
+.zone { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 12px; border-radius: 22px; background: var(--flaeche-hell); text-align: center; cursor: pointer; }
+.zone.gegenueber { transform: rotate(180deg); }
+.zone strong { color: var(--leise); font-size: 17px; overflow-wrap: anywhere; line-height: 1.2; }
+.reiz { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.zone.sieg { background: var(--g); color: var(--tinte); }
+.zone.sieg strong { color: inherit; }
+.zone.raus { opacity: .45; }
+
+.erklaerung { font-size: 19px; text-align: center; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .bild > .inhalt.voll { grid-column: 1 / -1; grid-row: 1 / -1; min-height: calc(100vh - 76px); }
+  .zeituhr b { font-size: 34px; }
+  .stirn { min-height: 160px; }
+  .duell { min-height: 0; }
+  /* Rennen: Ansage links, alle vier Bahnen rechts daneben */
+  .bild > .inhalt:has(.renntafel) { grid-column: 1 / -1; padding: 0; }
+  .rennen { --lw: 34px; gap: 6px; }
+  .rennen:has(.renntafel) { grid-template-columns: 180px minmax(0, 1fr); }
+  .renntafel { grid-row: 1 / span 4; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .rennansage { flex: none; }
+  .bahn { padding: 4px 10px 5px; }
+  .bahn small { margin-top: 1px; }
+  /* Zeichnen: Papier links, Werkzeuge und Knöpfe rechts */
+  .bild:has(.papier) { grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto auto 1fr; gap: 10px 20px; }
+  .bild > .inhalt:has(.papier) { display: contents; }
+  .bild:has(.papier) .zeituhr { grid-column: 1; grid-row: 1; }
+  .bild .papier { grid-column: 1; grid-row: 2 / span 3; width: min(100%, calc(100vh - 134px)); min-width: 0; }
+  .bild .papier:first-child { grid-row: 1 / span 4; width: min(100%, calc(100vh - 90px)); }
+  .bild .farbtoepfe { grid-column: 2; grid-row: 1; }
+  .bild .stiftzeile { grid-column: 2; grid-row: 2; }
+  .bild:has(.papier) > .leiste.paar { grid-row: 3; grid-template-columns: 1fr 1fr; position: static; padding: 0; }
+}
+
 /* Handy im Querformat: Knöpfe rechts neben dem Inhalt statt darüber */
 @media (orientation: landscape) and (max-height: 500px) {
   .buehne { max-width: 900px; }
@@ -1011,6 +1132,182 @@ const INHALTE = {
     'Vornamen mit vier Buchstaben', 'Wörter mit „Haus“', 'Wörter mit „Wasser“', 'Wörter mit Z am Anfang', 'Körperteile', 'Schulfächer', 'Dinge am Strand',
     'Dinge auf dem Weihnachtsmarkt', 'Dinge, die man im Urlaub vergisst', 'Laute Dinge', 'Dinge, die man nicht essen sollte', 'Ausreden fürs Zuspätkommen',
     'Gründe, nicht ans Telefon zu gehen', 'Fast Food', 'Fußballvereine', 'Dinge im Klassenzimmer', 'Dinge, die man falten kann'
+  ],
+
+  /* Dies oder das: immer zwei Dinge, zwischen denen sich alle entscheiden */
+  diesOderDas: [
+    ['Pizza', 'Döner'], ['Berge', 'Meer'], ['Hund', 'Katze'], ['Früh aufstehen', 'Lange aufbleiben'], ['Süß', 'Salzig'], ['Kino', 'Sofa'],
+    ['Zelt', 'Hotel'], ['Sommer', 'Winter'], ['Kaffee', 'Tee'], ['Fliegen können', 'Unsichtbar sein'], ['Nie wieder Käse', 'Nie wieder Schokolade'],
+    ['Zug', 'Auto'], ['Anrufen', 'Schreiben'], ['Großstadt', 'Dorf'], ['Pommes mit Mayo', 'Pommes mit Ketchup'], ['In die Zukunft reisen', 'In die Vergangenheit reisen'],
+    ['Buch', 'Serie'], ['Freibad', 'Badesee'], ['Ordnung', 'Gemütliches Chaos'], ['Duschen', 'Baden'], ['Achterbahn', 'Riesenrad'], ['Ketchup auf Nudeln', 'Ananas auf Pizza'],
+    ['Reich und unbekannt', 'Berühmt und pleite'], ['Karaoke singen', 'Vor allen tanzen'], ['Ein Jahr ohne Musik', 'Ein Jahr ohne Filme'], ['Weihnachten', 'Geburtstag'],
+    ['Selbst kochen', 'Bestellen'], ['Immer zu früh', 'Immer zu spät'], ['Mit Tieren sprechen', 'Alle Sprachen können'], ['Festival', 'Wellnesstag'], ['Regen', 'Hitze'],
+    ['Barfuß', 'Dicke Socken'], ['Brettspiel', 'Videospiel'], ['Vanille', 'Schokolade'], ['Eiswaffel', 'Eisbecher'], ['Nur noch flüstern', 'Nur noch rufen'],
+    ['Weltraumflug', 'Tiefseetauchen'], ['Frühstück im Bett', 'Mitternachtssnack'], ['Fenster offen schlafen', 'Fenster zu schlafen'], ['Rolltreppe', 'Treppe'],
+    ['Fahrrad', 'E-Scooter'], ['Krimi', 'Komödie'], ['Spontan losfahren', 'Alles vorher planen'], ['Gurke', 'Tomate'], ['Nie wieder Stau', 'Nie wieder Schlange stehen'],
+    ['Immer 10 Grad', 'Immer 35 Grad'], ['Lagerfeuer', 'Kerzenschein'], ['Wandern', 'Faulenzen'], ['Chips', 'Schokoriegel'], ['Konzert', 'Stadion'],
+    ['Ein Tag ohne Handy', 'Eine Woche ohne Süßes'], ['Erster sein', 'Letzter sein'], ['Hausboot', 'Baumhaus'], ['Lakritz', 'Marzipan'], ['Butter', 'Margarine'],
+    ['Geschenke machen', 'Geschenke bekommen'], ['Knusprige Brezel', 'Weiches Brötchen'], ['Fünf Stunden Museum', 'Fünf Stunden Baumarkt'], ['Superstark', 'Superschnell'],
+    ['Alles vergessen', 'Nichts vergessen'], ['Popcorn süß', 'Popcorn salzig'], ['Montag frei', 'Freitag frei']
+  ],
+
+  /* Stirnraten: Wörter nach Kategorie. Eine neue Kategorie erscheint von selbst zur Auswahl */
+  stirnraten: {
+    'Tiere': [
+      'Elefant', 'Pinguin', 'Schlange', 'Känguru', 'Schildkröte', 'Affe', 'Krokodil', 'Biene', 'Hai', 'Huhn', 'Faultier', 'Frosch', 'Giraffe', 'Igel', 'Kamel', 'Katze',
+      'Krebs', 'Kuh', 'Löwe', 'Maulwurf', 'Maus', 'Nashorn', 'Oktopus', 'Papagei', 'Pfau', 'Pferd', 'Schaf', 'Schmetterling', 'Schnecke', 'Schwan', 'Schwein', 'Seepferdchen',
+      'Spinne', 'Specht', 'Storch', 'Tiger', 'Waschbär', 'Wal', 'Ziege', 'Zebra'
+    ],
+    'Berufe': [
+      'Arzt', 'Bäckerin', 'Bauer', 'Clown', 'Dachdecker', 'Detektivin', 'Dirigent', 'DJ', 'Fahrlehrerin', 'Feuerwehrmann', 'Fotografin', 'Friseur', 'Gärtnerin', 'Hausmeister',
+      'Hebamme', 'Imker', 'Kapitänin', 'Kellner', 'Koch', 'Lehrerin', 'Maler', 'Model', 'Optikerin', 'Pfarrer', 'Pilotin', 'Polizist', 'Postbotin', 'Rapper', 'Reporterin',
+      'Richter', 'Schiedsrichterin', 'Schneider', 'Stuntfrau', 'Taucher', 'Tierpflegerin', 'Türsteher', 'Verkäuferin', 'Wahrsager', 'Zahnärztin', 'Zauberer'
+    ],
+    'Essen und Trinken': [
+      'Spaghetti', 'Sushi', 'Hamburger', 'Currywurst', 'Brezel', 'Eis am Stiel', 'Fischstäbchen', 'Kaugummi', 'Suppe', 'Wassermelone', 'Pfannkuchen', 'Käsefondue', 'Popcorn',
+      'Artischocke', 'Spiegelei', 'Lebkuchen', 'Zwiebel', 'Zitrone', 'Chili', 'Banane', 'Knoblauch', 'Smoothie', 'Milchshake', 'Raclette', 'Döner', 'Maultasche', 'Müsli', 'Senf',
+      'Zuckerwatte', 'Avocado', 'Kokosnuss', 'Kürbis', 'Lakritz', 'Marmelade', 'Nussecke', 'Pudding', 'Radler', 'Sauerkraut', 'Schnitzel', 'Tiramisu'
+    ],
+    'Gegenstände': [
+      'Regenschirm', 'Zahnbürste', 'Staubsauger', 'Rasenmäher', 'Toaster', 'Schere', 'Luftballon', 'Hängematte', 'Leiter', 'Lupe', 'Megafon', 'Nudelholz', 'Kopfhörer', 'Fernbedienung',
+      'Wärmflasche', 'Wecker', 'Bügeleisen', 'Fernglas', 'Feuerlöscher', 'Föhn', 'Gießkanne', 'Hammer', 'Jo-Jo', 'Kaktus', 'Kamera', 'Kettensäge', 'Klobürste', 'Koffer', 'Kompass',
+      'Korkenzieher', 'Krawatte', 'Luftpumpe', 'Schneekugel', 'Seifenblasen', 'Taschenlampe', 'Trampolin', 'Trillerpfeife', 'Waage', 'Wäscheklammer', 'Würfel'
+    ],
+    'Zum Vorspielen': [
+      'Zähne putzen', 'Reifen wechseln', 'Angeln', 'Bowling spielen', 'Eis essen', 'Fahrrad fahren', 'Fenster putzen', 'Fliegen fangen', 'Gewichte heben', 'Gitarre spielen', 'Kellnern',
+      'Klettern', 'Koffer packen', 'Kontaktlinsen einsetzen', 'Kuchen backen', 'Lkw fahren', 'Melken', 'Minigolf spielen', 'Möbel aufbauen', 'Nägel lackieren', 'Pfannkuchen wenden', 'Reiten',
+      'Rudern', 'Schlafwandeln', 'Schlange stehen', 'Schlittschuh laufen', 'Schnee schippen', 'Seil springen', 'Selfie machen', 'Skifahren', 'Spinne entdecken', 'Stricken', 'Surfen', 'Tanzen',
+      'Tapezieren', 'Tauchen', 'Tauziehen', 'Tippen', 'Wäsche aufhängen', 'Zwiebeln schneiden'
+    ],
+    'Figuren und Berühmte': [
+      'Harry Potter', 'Micky Maus', 'Albert Einstein', 'Rotkäppchen', 'Darth Vader', 'Kleopatra', 'Batman', 'Pippi Langstrumpf', 'Sherlock Holmes', 'Spider-Man', 'Dracula', 'Pinocchio',
+      'Schneewittchen', 'Super Mario', 'Biene Maja', 'James Bond', 'Wolfgang Amadeus Mozart', 'Homer Simpson', 'Der Weihnachtsmann', 'Tarzan', 'Asterix', 'Obelix', 'Shrek', 'Elsa', 'Robin Hood',
+      'Aladdin', 'Arielle', 'Peter Pan', 'Frankensteins Monster', 'Julius Cäsar', 'Leonardo da Vinci', 'Goethe', 'Beethoven', 'Napoleon', 'King Kong', 'Godzilla', 'Der Osterhase', 'Pumuckl',
+      'Winnetou', 'Rapunzel'
+    ]
+  },
+
+  /* Wahr oder falsch: info erscheint nach der Auflösung */
+  wahrOderFalsch: [
+    { aussage: 'Bananen sind botanisch gesehen Beeren.', wahr: true, info: 'Erdbeeren dagegen gehören botanisch nicht zu den Beeren.' },
+    { aussage: 'Honig wird bei guter Lagerung praktisch nie schlecht.', wahr: true, info: 'Er enthält so wenig Wasser, dass Keime darin kaum überleben.' },
+    { aussage: 'Auf der Venus dauert eine Drehung um sich selbst länger als ein Jahr.', wahr: true, info: 'Eine Drehung dauert 243 Erdentage, ein Umlauf um die Sonne nur 225.' },
+    { aussage: 'Wombats machen würfelförmigen Kot.', wahr: true, info: 'Die Form entsteht im Darm. So rollen die Häufchen nicht weg.' },
+    { aussage: 'Das Blut von Kraken ist blau.', wahr: true, info: 'Es transportiert Sauerstoff mit Kupfer statt mit Eisen.' },
+    { aussage: 'Das Nationaltier von Schottland ist das Einhorn.', wahr: true, info: 'Es steht schon seit Jahrhunderten im schottischen Wappen.' },
+    { aussage: 'Der Eiffelturm wird im Sommer ein paar Zentimeter höher.', wahr: true, info: 'Metall dehnt sich in der Wärme aus.' },
+    { aussage: 'Haie gab es schon, bevor es Bäume gab.', wahr: true, info: 'Haie gibt es seit über 400 Millionen Jahren, Bäume etwas kürzer.' },
+    { aussage: 'Kleopatra lebte näher an der Mondlandung als am Bau der Cheops-Pyramide.', wahr: true, info: 'Die Pyramide war zu ihrer Zeit schon rund 2500 Jahre alt.' },
+    { aussage: 'Die Universität Oxford ist älter als das Reich der Azteken.', wahr: true, info: 'In Oxford wurde schon im 11. Jahrhundert unterrichtet.' },
+    { aussage: 'Bei Seepferdchen tragen die Männchen den Nachwuchs aus.', wahr: true, info: 'Das Weibchen legt die Eier in eine Tasche am Bauch des Männchens.' },
+    { aussage: 'Seeotter halten sich im Schlaf manchmal an den Pfoten.', wahr: true, info: 'So treiben sie nicht auseinander.' },
+    { aussage: 'Eisbären haben unter dem Fell schwarze Haut.', wahr: true, info: 'Auch das Fell ist nicht wirklich weiß, die Haare sind durchsichtig.' },
+    { aussage: 'Tomaten sind botanisch gesehen Früchte.', wahr: true, info: 'Genau genommen sind es sogar Beeren.' },
+    { aussage: 'Der Vatikan ist der kleinste Staat der Welt.', wahr: true, info: 'Er ist nicht einmal einen halben Quadratkilometer groß.' },
+    { aussage: 'Diamanten bestehen aus Kohlenstoff.', wahr: true, info: 'Genau wie die Mine im Bleistift, nur anders angeordnet.' },
+    { aussage: 'Auf dem Mond gibt es noch Fußabdrücke von Astronauten.', wahr: true, info: 'Dort weht kein Wind, der sie verwischen könnte.' },
+    { aussage: 'Australien ist breiter als der Mond.', wahr: true, info: 'Der Mond misst rund 3500 Kilometer, Australien etwa 4000.' },
+    { aussage: 'In der Schweiz darf man ein Meerschweinchen nicht allein halten.', wahr: true, info: 'Die Tiere brauchen Gesellschaft, so steht es in der Tierschutzverordnung.' },
+    { aussage: 'Giraffen haben genauso viele Halswirbel wie Menschen.', wahr: true, info: 'Es sind jeweils sieben, bei Giraffen nur viel längere.' },
+    { aussage: 'Schmetterlinge schmecken mit den Füßen.', wahr: true, info: 'So merken sie sofort, ob sie auf der richtigen Pflanze sitzen.' },
+    { aussage: 'Teile der Niederlande liegen unter dem Meeresspiegel.', wahr: true, info: 'Das gilt für etwa ein Viertel des Landes. Deiche halten das Wasser ab.' },
+    { aussage: 'Istanbul liegt auf zwei Kontinenten.', wahr: true, info: 'Der Bosporus trennt den europäischen vom asiatischen Teil.' },
+    { aussage: 'Mozart komponierte schon mit fünf Jahren.', wahr: true, info: 'Sein Vater schrieb die ersten kleinen Stücke für ihn auf.' },
+    { aussage: 'Ketchup wurde früher in den USA als Medizin verkauft.', wahr: true, info: 'Das war in den 1830er-Jahren, unter anderem gegen Magenprobleme.' },
+    { aussage: 'Das erste veröffentlichte Computerprogramm stammt von einer Frau.', wahr: true, info: 'Ada Lovelace schrieb es 1843, lange vor dem ersten Computer.' },
+    { aussage: 'Ein Blitz ist heißer als die Oberfläche der Sonne.', wahr: true, info: 'Er wird bis zu 30.000 Grad heiß, die Sonnenoberfläche etwa 5500.' },
+    { aussage: 'Schall ist im Wasser schneller als in der Luft.', wahr: true, info: 'Er ist dort sogar mehr als viermal so schnell.' },
+    { aussage: 'Der höchste bekannte Vulkan im Sonnensystem steht auf dem Mars.', wahr: true, info: 'Olympus Mons ist über 20 Kilometer hoch.' },
+    { aussage: 'Gummibärchen wurden in Deutschland erfunden.', wahr: true, info: 'Hans Riegel aus Bonn stellte sie in den 1920er-Jahren her.' },
+    { aussage: 'Bei Olympia gab es früher Medaillen für Kunst.', wahr: true, info: 'Von 1912 bis 1948 zählten auch Malerei, Musik und Literatur.' },
+    { aussage: 'Es gibt mehr mögliche Schachpartien als Atome im sichtbaren Universum.', wahr: true, info: 'Zumindest nach gängigen Schätzungen, und zwar mit riesigem Abstand.' },
+    { aussage: 'Ein gut gemischtes Kartendeck liegt fast sicher in einer nie dagewesenen Reihenfolge.', wahr: true, info: 'Für 52 Karten gibt es eine Zahl von Möglichkeiten mit 68 Stellen.' },
+    { aussage: 'Kolibris können rückwärts fliegen.', wahr: true, info: 'Sie sind die einzigen Vögel, die das richtig gut können.' },
+    { aussage: 'Die Stadt Bielefeld gibt es wirklich.', wahr: true, info: 'Auch wenn ein alter Witz seit Jahren das Gegenteil behauptet.' },
+    { aussage: 'Ausgewachsene Elefanten können nicht springen.', wahr: true, info: 'Sie sind zu schwer, um alle vier Füße gleichzeitig vom Boden zu bekommen.' },
+    { aussage: 'Afrika hat mehr Länder als Europa.', wahr: true, info: 'In Afrika sind es 54 anerkannte Staaten.' },
+    { aussage: 'Die Chinesische Mauer sieht man vom Mond aus mit bloßem Auge.', wahr: false, info: 'Sie ist zwar lang, aber dafür viel zu schmal.' },
+    { aussage: 'Goldfische vergessen alles nach drei Sekunden.', wahr: false, info: 'Sie können sich Dinge monatelang merken.' },
+    { aussage: 'Menschen nutzen nur zehn Prozent ihres Gehirns.', wahr: false, info: 'Über den Tag sind praktisch alle Bereiche aktiv.' },
+    { aussage: 'Ein Blitz schlägt nie zweimal an derselben Stelle ein.', wahr: false, info: 'Das Empire State Building trifft es etwa 20-mal im Jahr.' },
+    { aussage: 'Fledermäuse sind blind.', wahr: false, info: 'Alle Arten können sehen. Viele finden sich zusätzlich mit Ultraschall zurecht.' },
+    { aussage: 'Stiere werden wütend, weil das Tuch rot ist.', wahr: false, info: 'Sie können Rot kaum erkennen. Sie reagieren auf die Bewegung.' },
+    { aussage: 'Strauße stecken bei Gefahr den Kopf in den Sand.', wahr: false, info: 'Sie laufen weg oder legen sich flach auf den Boden.' },
+    { aussage: 'Napoleon war für seine Zeit auffällig klein.', wahr: false, info: 'Mit knapp 1,70 Meter war er damals ganz normal groß.' },
+    { aussage: 'Erdnüsse gehören botanisch zu den Nüssen.', wahr: false, info: 'Sie sind Hülsenfrüchte, wie Erbsen und Bohnen.' },
+    { aussage: 'Flamingos sind von Geburt an rosa.', wahr: false, info: 'Die Küken sind grau. Die Farbe kommt später aus der Nahrung.' },
+    { aussage: 'Auf Englisch heißt das Mobiltelefon „handy“.', wahr: false, info: 'Dort bedeutet das Wort „praktisch“. Man sagt „mobile“ oder „cell phone“.' },
+    { aussage: 'Haare wachsen nach dem Rasieren dicker nach.', wahr: false, info: 'Die Stoppeln fühlen sich nur kräftiger an, weil sie stumpf sind.' },
+    { aussage: 'Glas ist eine Flüssigkeit, die sehr langsam fließt.', wahr: false, info: 'Glas ist fest. Alte Scheiben sind ungleich dick, weil sie so hergestellt wurden.' },
+    { aussage: 'Wikinger trugen im Kampf Helme mit Hörnern.', wahr: false, info: 'Das Bild stammt aus dem 19. Jahrhundert, vor allem aus der Oper.' },
+    { aussage: 'Im Weltall sind Explosionen besonders laut.', wahr: false, info: 'Ohne Luft gibt es keinen Schall. Man hört gar nichts.' },
+    { aussage: 'Vom Fuß bis zum Gipfel gemessen ist der Mount Everest der höchste Berg.', wahr: false, info: 'Der Mauna Kea auf Hawaii misst ab dem Meeresboden über 10.000 Meter.' },
+    { aussage: 'Spinat enthält zehnmal so viel Eisen wie anderes Gemüse.', wahr: false, info: 'Er liegt im normalen Bereich. Linsen enthalten zum Beispiel mehr.' },
+    { aussage: 'Verschluckter Kaugummi bleibt sieben Jahre im Magen.', wahr: false, info: 'Er kommt nach ein paar Tagen auf normalem Weg wieder heraus.' },
+    { aussage: 'Teilt man einen Regenwurm, leben beide Hälften weiter.', wahr: false, info: 'Höchstens das vordere Stück kann überleben.' },
+    { aussage: 'Koalas sind Bären.', wahr: false, info: 'Sie sind Beuteltiere, wie Kängurus und Wombats.' },
+    { aussage: 'Die Hauptstadt von Australien ist Sydney.', wahr: false, info: 'Es ist Canberra.' },
+    { aussage: 'Rio de Janeiro ist die Hauptstadt von Brasilien.', wahr: false, info: 'Seit 1960 ist es Brasília.' },
+    { aussage: 'Albert Einstein war in der Schule schlecht in Mathe.', wahr: false, info: 'Er war in dem Fach von Anfang an sehr gut.' },
+    { aussage: 'Glückskekse stammen aus China.', wahr: false, info: 'Das Rezept kommt aus Japan, bekannt wurden sie in Kalifornien.' },
+    { aussage: 'Saturn ist der einzige Planet mit Ringen.', wahr: false, info: 'Auch Jupiter, Uranus und Neptun haben welche, nur viel schwächere.' },
+    { aussage: 'Goldmedaillen bei Olympia sind aus reinem Gold.', wahr: false, info: 'Sie bestehen fast ganz aus Silber und sind nur vergoldet.' },
+    { aussage: 'Am Nordpol leben Pinguine.', wahr: false, info: 'Pinguine leben fast nur auf der Südhalbkugel, Eisbären im Norden.' },
+    { aussage: 'Das Matterhorn liegt ganz in der Schweiz.', wahr: false, info: 'Über den Gipfel verläuft die Grenze zu Italien.' },
+    { aussage: 'Kaffee entzieht dem Körper mehr Wasser, als er liefert.', wahr: false, info: 'In üblichen Mengen zählt er ganz normal zur Flüssigkeit dazu.' }
+  ],
+
+  /* Stille Post: Startbegriffe zum Zeichnen */
+  stillePost: [
+    'Ein Elefant auf einem Skateboard', 'Ein Schneemann am Strand', 'Eine Katze, die Klavier spielt', 'Ein Pirat beim Zahnarzt', 'Ein Hund mit Sonnenbrille', 'Ein Huhn im Weltall',
+    'Ein Drache, der Kerzen auspustet', 'Eine Schnecke mit Raketenantrieb', 'Ein Haus auf Beinen', 'Ein Pinguin in der Sauna', 'Ein Kaktus mit Hut', 'Ein Fisch auf dem Fahrrad',
+    'Ein Geist, der Angst hat', 'Ein Roboter beim Friseur', 'Eine Kuh auf dem Mond', 'Ein Hai im Schwimmbad', 'Ein König auf dem Klo', 'Eine Banane beim Sport', 'Ein Bär beim Picknick',
+    'Ein Vampir beim Sonnenbaden', 'Eine Giraffe im Fahrstuhl', 'Ein Clown im Regen', 'Ein Frosch mit Krone', 'Zwei verliebte Würste', 'Ein Ufo entführt ein Schaf', 'Ein Maulwurf mit Brille',
+    'Ein Schwein mit Flügeln', 'Eine Pizza mit Gesicht', 'Ein Krokodil beim Zähneputzen', 'Der Weihnachtsmann im Stau', 'Ein Affe am Steuer', 'Ein Dinosaurier im Supermarkt',
+    'Eine Spinne mit acht Schuhen', 'Ein Baum, der umarmt wird', 'Ein Koffer, der wegläuft', 'Ein Löwe beim Yoga', 'Eine Maus, die eine Katze jagt', 'Ein Ritter auf einem Roller',
+    'Ein schlafender Vulkan', 'Ein Toaster, der Brote wirft', 'Eine Meerjungfrau beim Angeln', 'Ein Eis, das in der Sonne schmilzt', 'Ein Zauberer mit Hasenproblem', 'Ein Astronaut beim Grillen',
+    'Ein Igel im Ballonladen', 'Eine Ampel mit schlechter Laune', 'Ein Oktopus beim Kochen', 'Ein Boot voller Enten', 'Ein Gespenst in der Waschmaschine', 'Ein Detektiv sucht seine Brille',
+    'Ein Storch mit einem Paket', 'Ein Wal in der Badewanne', 'Ein Cowboy auf einem Schaukelpferd', 'Eine Kartoffel auf dem Sofa', 'Ein Papagei am Telefon', 'Ein Einhorn an der Tankstelle',
+    'Ein Tisch mit Schuhen', 'Ein Regenschirm, unter dem es regnet', 'Ein Schiff in einer Flasche', 'Ein Hamster beim Marathon'
+  ],
+
+  /* Werwolf: was man nachts träumt, wenn man keine Nachricht bekommt */
+  werwolfTraeume: [
+    'Du träumst von einem sprechenden Käse.', 'Du zählst Schafe. Eines zählt zurück.', 'Du schläfst tief und schnarchst leise.', 'Du hörst ein Heulen und ziehst die Decke hoch.',
+    'Du träumst, du wärst ein Toaster.', 'Der Mond scheint dir ins Gesicht.', 'Du wachst auf und hast das Kissen auf dem Boden.', 'Du träumst vom Urlaub am Meer.',
+    'Eine Eule schaut durchs Fenster.', 'Du suchst im Traum deine Schuhe.', 'Es raschelt. Es war nur eine Maus.', 'Du träumst von einem Berg Pfannkuchen.', 'Du drehst dich um und schläfst weiter.',
+    'Irgendwo knarrt eine Tür.', 'Du träumst, du könntest fliegen.', 'Dein Magen knurrt lauter als jeder Wolf.', 'Du hast vergessen, die Kerze auszumachen.', 'Du träumst vom Bürgermeisteramt.',
+    'Ein Hahn kräht viel zu früh.', 'Du träumst von einem Huhn mit Hut.', 'Die Turmuhr schlägt dreizehn.', 'Du schläfst mit einem offenen Auge.', 'Du träumst, alle Dorfbewohner wären Enten.',
+    'Der Wind pfeift durchs Dach.', 'Du träumst von einer sehr langen Schlange beim Bäcker.', 'Du murmelst im Schlaf ein Suppenrezept.', 'Der Nachbarshund bellt den Mond an.',
+    'Du träumst, du hättest eine Prüfung verpasst.', 'Unter dem Bett ist nichts. Du hast nachgesehen.', 'Du träumst von einem tanzenden Schrank.', 'Du wachst kurz auf und trinkst einen Schluck Wasser.',
+    'Eine Katze schläft auf deinen Füßen.', 'Du träumst, du gewinnst beim Kartoffelwettbewerb.', 'Nebel zieht durch das Dorf.', 'Du träumst von einem Schneesturm im Juli.',
+    'Du hörst Schritte. Es sind deine eigenen.', 'Du träumst von einem Fisch, der Ratschläge gibt.', 'Die Dielen knarren im Takt.', 'Du träumst, du wärst unsichtbar.',
+    'Du schläfst so fest wie ein Stein.', 'Du träumst von einem Schatz im Garten.', 'Ein Fensterladen klappert die halbe Nacht.', 'Du träumst, die Kühe hätten das Dorf übernommen.', 'Du schläfst ein, bevor du „Gute Nacht“ sagen kannst.'
+  ],
+
+  /* Pferderennen: Namen der Pferde */
+  pferdenamen: [
+    'Hafergold', 'Donnerhuf', 'Lahme Ente', 'Möhrchen', 'Blitzbirne', 'Kaffeepause', 'Rakete Rita', 'Bummelzug', 'Heuschnupfen', 'Turbo-Toni', 'Sir Trabalot', 'Zuckerstück', 'Galoppel',
+    'Morgenmuffel', 'Windbeutel', 'Flotte Lotte', 'Sofaheld', 'Apfelstrudel', 'Hoppla', 'Wackelpudding', 'Graf Zahn', 'Stolperstein', 'Schnelle Schnecke', 'Hufnagel', 'Pustekuchen',
+    'Kanonenkugel', 'Mitternacht', 'Schaukelpferd', 'Brausepulver', 'Käpt’n Mähne', 'Sahneschnitte', 'Dauerläufer', 'Pfefferminz', 'Wilde Hilde', 'Klappergestell', 'Kopfsteinpflaster',
+    'Goldlöckchen', 'Überholspur', 'Feierabend', 'Sauseschritt', 'Rübennase', 'Gewitterziege', 'Senfkorn', 'Letzter Bus', 'Knallbonbon', 'Seitenstechen', 'Zimtstern', 'Vollgas-Volker'
+  ],
+
+  /* Reaktionsduell: bei „ja“ wird getippt, bei „nein“ nicht */
+  reaktion: [
+    { regel: 'ein Tier', ja: ['Igel', 'Biber', 'Dachs', 'Esel', 'Wal'], nein: ['Stuhl', 'Gabel', 'Wolke', 'Lampe', 'Hose', 'Brücke', 'Geige', 'Eimer'] },
+    { regel: 'etwas zu essen', ja: ['Brezel', 'Nudeln', 'Käse', 'Gurke', 'Pudding'], nein: ['Hammer', 'Teppich', 'Reifen', 'Zange', 'Fenster', 'Kissen', 'Bagger', 'Kerze'] },
+    { regel: 'eine Farbe', ja: ['Rot', 'Lila', 'Türkis', 'Grün', 'Beige'], nein: ['Wand', 'Pinsel', 'Leinwand', 'Rasen', 'Bild', 'Maler', 'Brot', 'Stift'] },
+    { regel: 'eine Stadt', ja: ['Rom', 'Hamburg', 'Tokio', 'Wien', 'Köln'], nein: ['Italien', 'Rhein', 'Alpen', 'Afrika', 'Ostsee', 'Schweiz', 'Sahara', 'Bayern'] },
+    { regel: 'ein Land', ja: ['Peru', 'Japan', 'Norwegen', 'Kenia', 'Polen'], nein: ['Berlin', 'Paris', 'Donau', 'Europa', 'Zürich', 'Nordsee', 'Madrid', 'Alaska'] },
+    { regel: 'ein Vorname', ja: ['Paul', 'Lena', 'Emil', 'Klara', 'Jonas'], nein: ['Tisch', 'Montag', 'Zucker', 'Berg', 'Hafen', 'Wolle', 'Blech', 'Kreide'] },
+    { regel: 'eine Zahl über 50', ja: ['87', '64', '99', '51', '73'], nein: ['12', '49', '33', '7', '28', '45', '19', '36'] },
+    { regel: 'ein Fahrzeug', ja: ['Traktor', 'Roller', 'Fähre', 'Bus', 'Moped'], nein: ['Garage', 'Ampel', 'Tunnel', 'Schraube', 'Fahrplan', 'Parkplatz', 'Lenkrad', 'Bahnhof'] },
+    { regel: 'ein Getränk', ja: ['Kakao', 'Limo', 'Tee', 'Cola', 'Saft'], nein: ['Becher', 'Strohhalm', 'Flasche', 'Toast', 'Löffel', 'Salz', 'Kanne', 'Keks'] },
+    { regel: 'ein Körperteil', ja: ['Knie', 'Daumen', 'Nase', 'Ellbogen', 'Ohr'], nein: ['Schuh', 'Brille', 'Mütze', 'Kette', 'Socke', 'Gürtel', 'Jacke', 'Tasche'] },
+    { regel: 'ein Wochentag', ja: ['Montag', 'Freitag', 'Sonntag', 'Dienstag', 'Mittwoch'], nein: ['März', 'Ostern', 'Abend', 'Sommer', 'Juli', 'Urlaub', 'Mittag', 'Feiertag'] },
+    { regel: 'ein Musikinstrument', ja: ['Flöte', 'Harfe', 'Trompete', 'Cello', 'Banjo'], nein: ['Radio', 'Konzert', 'Sänger', 'Disko', 'Notenblatt', 'Applaus', 'Bühne', 'Refrain'] },
+    { regel: 'eine Sportart', ja: ['Judo', 'Rudern', 'Handball', 'Turnen', 'Tennis'], nein: ['Kochen', 'Stadion', 'Pokal', 'Schlafen', 'Pfeife', 'Trikot', 'Tribüne', 'Trainer'] }
   ]
 };
 </script>
@@ -1274,6 +1571,36 @@ function striche(n) {
     Array.from({ length: n }, (_, i) => h('span', { svg: `<svg viewBox="0 0 9 30" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"><path d="${wege[i % 3]}"/></svg>` })));
 }
 const schluckText = n => mehrzahl(n, 'Schluck', 'Schlucke');
+
+/* ---- Spielkarten ---- */
+const KARTENFARBEN = {
+  Herz: '<path d="M12 21C5 15 2.500 11.500 2.500 8A5 5 0 0112 5.700 5 5 0 0121.500 8C21.500 11.500 19 15 12 21Z"/>',
+  Karo: '<path d="M12 2l7.500 10L12 22 4.500 12Z"/>',
+  Pik: '<path d="M12 2c5 5.500 9 8.500 9 12.500a4.600 4.600 0 01-7.800 3.200L14.500 22h-5l1.300-4.300A4.600 4.600 0 013 14.500C3 10.500 7 7.500 12 2Z"/>',
+  Kreuz: '<circle cx="12" cy="7" r="4.600"/><circle cx="6.800" cy="14" r="4.600"/><circle cx="17.200" cy="14" r="4.600"/><path d="M12 10l2.500 12h-5z"/>'
+};
+const KARTENWERTE = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Bube', 'Dame', 'König', 'Ass'];
+const kartenkuerzel = wert => ({ Bube: 'B', Dame: 'D', König: 'K', Ass: 'A' })[wert] || wert;
+const farbzeichen = farbe => h('span', { klasse: 'farbzeichen', svg: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${KARTENFARBEN[farbe]}</svg>` });
+const istRot = karte => karte.farbe === 'Herz' || karte.farbe === 'Karo';
+/* 52 gemischte Karten { farbe, wert, hoehe }, die 2 ist am niedrigsten, das Ass am höchsten */
+const neuesDeck = () => mische(Object.keys(KARTENFARBEN).flatMap(farbe => KARTENWERTE.map((wert, hoehe) => ({ farbe, wert, hoehe }))));
+/* Große Karte, die sich beim Erscheinen umdreht */
+function kartenblatt(karte) {
+  const el = h('div', { klasse: 'deckel blatt', role: 'img', 'aria-label': `${karte.farbe} ${karte.wert}` }, h('div', { klasse: 'dreher' },
+    h('div', { klasse: 'seite hinten spielblatt' }),
+    h('div', { klasse: `seite vorne spielblatt offenes ${istRot(karte) ? 'rot' : ''}` }, h('b', null, kartenkuerzel(karte.wert)), farbzeichen(karte.farbe))));
+  setTimeout(() => el.classList.add('offen'), Zustand.einstellungen.animation ? 90 : 0);
+  return el;
+}
+/* Kleine Karten nebeneinander, fehlende liegen verdeckt */
+function kartenreihe(karten, gesamt = karten.length) {
+  return h('div', { klasse: 'kartenreihe' }, Array.from({ length: gesamt }, (_, i) => {
+    const k = karten[i];
+    return k ? h('span', { klasse: `kaertchen offenes ${istRot(k) ? 'rot' : ''}`, role: 'img', 'aria-label': `${k.farbe} ${k.wert}` }, h('b', null, kartenkuerzel(k.wert)), farbzeichen(k.farbe))
+      : h('span', { klasse: 'kaertchen', role: 'img', 'aria-label': 'verdeckte Karte' });
+  }));
+}
 
 /* Schrift so groß wie möglich, aber immer vollständig im Feld */
 function passeAn(wurzel = document) {
@@ -1703,6 +2030,7 @@ addEventListener('beforeunload', e => { if (ort === 'spiel') e.preventDefault();
    t.trinken([{spieler, schlucke}])  Schlucke oder Ersatzaufgaben
    t.trinkHinweis(2)            Schluckzahl zum Einsetzen in inhalt
    t.verteilen(spieler, 3)      Schlucke an andere verteilen
+   t.zeituhr(60)                Countdown: el zum Einsetzen, um wartet aufs Ende
    t.punktetafel(punkte)        Rangliste zum Einsetzen in inhalt
    t.ende({titel, punkte})      Schlussbild mit Nochmal
    t.warte(ms), t.intervall(fn, ms), t.ton
@@ -1757,8 +2085,29 @@ function deckeTisch(spiel) {
       return text.replaceAll('{spieler}', zufall(andere.length ? andere : t.spieler).name);
     },
 
-    /* Bild aufbauen und auf eine Antwort warten */
-    zeige({ titel, name, text, inhalt, knoepfe = [], paar = false, oben = false }) {
+    /* Countdown mit Balken. um ist ein Versprechen, das bei 0 'um' liefert */
+    zeituhr(sekunden) {
+      const ende = Date.now() + sekunden * 1000;
+      const zahl = h('b'), balken = h('i');
+      const el = h('div', { klasse: 'zeituhr' }, zahl, h('span', null, balken));
+      let letzte = sekunden, schluss;
+      const um = new Promise(ok => { schluss = ok; });
+      const ticken = () => {
+        const rest = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+        zahl.textContent = rest;
+        balken.style.transform = `scaleX(${Math.max(0, (ende - Date.now()) / 1000 / sekunden)})`;
+        el.classList.toggle('knapp', rest <= 10);
+        if (rest !== letzte && rest <= 5 && rest > 0) Ton.tick(true);
+        letzte = rest;
+        if (!rest) { halt(); schluss('um'); }
+      };
+      const halt = t.intervall(ticken, 200);
+      ticken();
+      return { el, um, halt };
+    },
+
+    /* Bild aufbauen und auf eine Antwort warten. voll: das Bild nutzt den ganzen Platz ohne Knopfleiste */
+    zeige({ titel, name, text, inhalt, knoepfe = [], paar = false, oben = false, voll = false }) {
       if (!lebt) return nie();
       return new Promise(ok => {
         let offen = true;
@@ -1769,11 +2118,15 @@ function deckeTisch(spiel) {
         buehne.replaceChildren(...[
           kopf,
           text && h('p', { klasse: 'unter' }, text),
-          h('div', { klasse: `inhalt ${oben ? 'oben' : ''}` }, teile),
+          h('div', { klasse: `inhalt ${oben ? 'oben' : ''} ${voll ? 'voll' : ''}` }, teile),
           knoepfe.length && h('div', { klasse: `leiste ${paar ? 'paar' : ''}` }, knoepfe.map(k => knopf({
             ...k,
             // kurze Sperre, damit ein Doppeltipp nicht das nächste Bild überspringt
-            klick: () => { if (performance.now() - seit > 250) fertig(k.wert === undefined ? k.text : k.wert); }
+            klick: () => {
+              if (performance.now() - seit <= 250) return;
+              if (k.sofort) k.sofort();        // für Erlaubnisse, die nur direkt beim Tippen gefragt werden dürfen
+              fertig(k.wert === undefined ? k.text : k.wert);
+            }
           })))
         ].filter(Boolean));
         passeAn(buehne);
@@ -1795,7 +2148,7 @@ function deckeTisch(spiel) {
     },
 
     /* Verdeckte Karte: nur sichtbar, solange sie gehalten wird */
-    geheim({ spieler, oben, gross, unten, hinweis, weiter = 'Gesehen und verdeckt', extra }) {
+    geheim({ spieler, titel = 'Gib das Handy an', oben, gross, unten, hinweis, weiter = 'Gesehen und verdeckt', extra }) {
       const vorne = h('div', { klasse: 'seite vorne' });
       const aufruf = h('p', null, 'Gedrückt halten');
       const el = h('div', { klasse: `deckel halten ${spiel.kategorie}`, role: 'button', tabindex: '0', 'aria-label': 'Zum Anzeigen gedrückt halten' },
@@ -1826,7 +2179,7 @@ function deckeTisch(spiel) {
       document.addEventListener('visibilitychange', weg);
       uhren.add(() => document.removeEventListener('visibilitychange', weg));
       return t.zeige({
-        titel: 'Gib das Handy an', name: spieler.name, text: hinweis, inhalt: el,
+        titel, name: spieler.name, text: hinweis, inhalt: el,
         knoepfe: [{ text: weiter, wert: 'weiter', art: 'haupt', inaktiv: true }, ...(extra ? [{ text: extra, wert: 'extra', inaktiv: true }] : [])]
       });
     },
@@ -1856,13 +2209,14 @@ function deckeTisch(spiel) {
     },
     ersatz() { return t.ziehe('ersatzaufgaben'); },
 
-    /* Bekannte Personen trinken oder bekommen eine kleine Aufgabe */
-    trinken(liste, { titel, text, weiter = 'Weiter' } = {}) {
+    /* Bekannte Personen trinken oder bekommen eine kleine Aufgabe.
+       genau: die Zahl steht schon fest und wird bei „leicht“ nicht noch einmal halbiert */
+    trinken(liste, { titel, text, weiter = 'Weiter', genau = false, auchEnde = false } = {}) {
       return t.zeige({
         titel, text,
         inhalt: [
           h('ul', { klasse: 'liste' }, liste.filter(e => e.schlucke > 0).map(({ spieler, schlucke }) => {
-            const n = t.schlucke(schlucke);
+            const n = genau ? Math.min(schlucke, t.schlucke(MAX_SCHLUCKE)) : t.schlucke(schlucke);
             if (spieler.trinkt) {
               return h('li', { klasse: 'eintrag' }, h('div', { klasse: 'zeile' }, h('strong', null, spieler.name), h('span', { klasse: 'menge' }, striche(n), schluckText(n))));
             }
@@ -1870,7 +2224,7 @@ function deckeTisch(spiel) {
           })),
           h('p', { klasse: 'erlaubt' }, 'Aussetzen ist immer erlaubt.')
         ],
-        knoepfe: [{ text: weiter, art: 'haupt', wert: 'weiter' }]
+        knoepfe: [{ text: weiter, art: 'haupt', wert: 'weiter' }, ...(auchEnde ? [{ text: 'Spiel beenden', wert: 'ende', art: 'leise' }] : [])]
       });
     },
     ersatzEintrag(name, art = 'li') {
@@ -1896,8 +2250,8 @@ function deckeTisch(spiel) {
     },
 
     /* Jemand verteilt Schlucke an die anderen */
-    async verteilen(von, anzahl, { titel, text } = {}) {
-      const n = t.schlucke(anzahl);
+    async verteilen(von, anzahl, { titel, text, genau = false } = {}) {
+      const n = genau ? Math.min(anzahl, t.schlucke(MAX_SCHLUCKE)) : t.schlucke(anzahl);
       const andere = t.spieler.filter(s => s !== von);
       let verteilt = new Map();
       if (andere.length === 1) verteilt.set(andere[0], n);
@@ -2255,15 +2609,7 @@ SPIELE.push({
 <!-- ---------- Saufspiel: Kings Cup ---------- -->
 <script>
 (() => {
-  const WERTE = INHALTE.kingsCup.regeln.map(r => r.karte);
-  const FARBEN = {
-    Herz: '<path d="M12 21C5 15 2.500 11.500 2.500 8A5 5 0 0112 5.700 5 5 0 0121.500 8C21.500 11.500 19 15 12 21Z"/>',
-    Karo: '<path d="M12 2l7.500 10L12 22 4.500 12Z"/>',
-    Pik: '<path d="M12 2c5 5.500 9 8.500 9 12.500a4.600 4.600 0 01-7.800 3.200L14.500 22h-5l1.300-4.300A4.600 4.600 0 013 14.500C3 10.500 7 7.500 12 2Z"/>',
-    Kreuz: '<circle cx="12" cy="7" r="4.600"/><circle cx="6.800" cy="14" r="4.600"/><circle cx="17.200" cy="14" r="4.600"/><path d="M12 10l2.500 12h-5z"/>'
-  };
-  const kuerzel = wert => ({ Bube: 'B', Dame: 'D', König: 'K', Ass: 'A' })[wert] || wert;
-  const farbzeichen = farbe => h('span', { klasse: 'farbzeichen', svg: `<svg viewBox="0 0 24 24" fill="currentColor">${FARBEN[farbe]}</svg>` });
+
 
   /* Eigene Regeln liegen im Speicher und ersetzen die Startregeln */
   function regelnLaden() {
@@ -2307,8 +2653,8 @@ SPIELE.push({
       const regeln = regelnLaden();
       const wahl = await dialog({
         titel: 'Kartenregeln',
-        inhalt: zu => h('ul', { klasse: 'liste' }, WERTE.map(w => h('li', null, h('button', { type: 'button', klasse: 'kartenregel', onclick: () => zu(w) },
-          h('b', null, kuerzel(w)), h('span', null, h('strong', null, regeln[w].titel), h('small', null, regeln[w].text)))))),
+        inhalt: zu => h('ul', { klasse: 'liste' }, KARTENWERTE.map(w => h('li', null, h('button', { type: 'button', klasse: 'kartenregel', onclick: () => zu(w) },
+          h('b', null, kartenkuerzel(w)), h('span', null, h('strong', null, regeln[w].titel), h('small', null, regeln[w].text)))))),
         knoepfe: [{ text: 'Fertig', art: 'haupt', wert: null }, { text: 'Startregeln wiederherstellen', art: 'leise', wert: 'zurueck' }]
       });
       if (!wahl) return;
@@ -2337,7 +2683,7 @@ SPIELE.push({
 
     async start(t) {
       const regeln = regelnLaden();
-      const deck = t.mische(Object.keys(FARBEN).flatMap(farbe => WERTE.map(wert => ({ farbe, wert }))));
+      const deck = neuesDeck();
       const aktiv = new Map();
       let koenige = 0;
 
@@ -2362,16 +2708,12 @@ SPIELE.push({
 
         const liste = regel.ideen && INHALTE.kingsCup[regel.ideen];
         const idee = t.h('strong', null, liste ? t.ziehe(`kingsCup.${regel.ideen}`, { liste }) : '');
-        const rot = karte.farbe === 'Herz' || karte.farbe === 'Karo';
-        const blatt = t.h('div', { klasse: 'deckel blatt', role: 'img', 'aria-label': `${karte.farbe} ${karte.wert}` }, t.h('div', { klasse: 'dreher' },
-          t.h('div', { klasse: 'seite hinten spielblatt' }),
-          t.h('div', { klasse: `seite vorne spielblatt offenes ${rot ? 'rot' : ''}` }, t.h('b', null, kuerzel(karte.wert)), farbzeichen(karte.farbe))));
-        setTimeout(() => blatt.classList.add('offen'), Zustand.einstellungen.animation ? 90 : 0);
+
 
         await t.zeige({
           titel: regel.titel, text: regel.text,
           inhalt: [
-            blatt,
+            kartenblatt(karte),
             liste && t.h('div', { klasse: 'eintrag' }, t.h('div', { klasse: 'zeile' }, t.h('span', null, 'Vorschlag'), idee),
               t.h('div', { klasse: 'mini' }, t.h('button', { type: 'button', onclick: () => { idee.textContent = t.ziehe(`kingsCup.${regel.ideen}`, { liste }); } }, 'Anderer Vorschlag'))),
             t.trinkHinweis(regel.schlucke, 'Wen es trifft')
@@ -2385,6 +2727,348 @@ SPIELE.push({
     }
   });
 })();
+</script>
+
+<!-- ---------- Saufspiel: Mäxchen ---------- -->
+<script>
+(() => {
+  /* Vom kleinsten zum größten Ergebnis: erst die Zahlen, dann die Paschs, ganz oben das Mäxchen */
+  const WERTE = [31, 32, 41, 42, 43, 51, 52, 53, 54, 61, 62, 63, 64, 65, 11, 22, 33, 44, 55, 66, 21];
+  const rang = wert => WERTE.indexOf(wert);
+  const nenne = wert => wert === 21 ? 'Mäxchen' : wert % 11 === 0 ? `${wert / 11}er-Pasch` : String(wert);
+  const wirf = () => {
+    const [a, b] = [1, 2].map(() => 1 + Math.floor(Math.random() * 6)).sort((x, y) => y - x);
+    return a * 10 + b;
+  };
+  const AUGEN = [[], [[32, 32]], [[19, 19], [45, 45]], [[18, 18], [32, 32], [46, 46]], [[19, 19], [45, 19], [19, 45], [45, 45]],
+    [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]], [[19, 16], [19, 32], [19, 48], [45, 16], [45, 32], [45, 48]]];
+  const wuerfel = n => `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#F2F6EC" stroke="currentColor" stroke-width="4"/><g fill="currentColor">${AUGEN[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.600"/>`).join('')}</g></svg>`;
+  const wurfbild = wert => h('span', { klasse: 'wuerfelpaar', role: 'img', 'aria-label': nenne(wert) }, h('span', { svg: wuerfel(Math.floor(wert / 10)) }), h('span', { svg: wuerfel(wert % 10) }));
+
+  SPIELE.push({
+    id: 'maexchen',
+    name: 'Mäxchen',
+    kategorie: 'saufen',
+    minSpieler: 2,
+    maxSpieler: 12,
+    dauer: '10–30 Min.',
+    kurzbeschreibung: 'Verdeckt würfeln und lügen, ohne rot zu werden.',
+    farbe: '#FFB199',
+    symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-12 22 38)"><rect x="5" y="21" width="33" height="33" rx="8" fill="currentColor"/><g fill="#F2F6EC"><circle cx="14.500" cy="30.500" r="3.800"/><circle cx="28.500" cy="44.500" r="3.800"/></g></g><g transform="rotate(14 46 21)"><rect x="33" y="8" width="26" height="26" rx="7" fill="#F2F6EC" stroke="currentColor" stroke-width="3.400"/><circle cx="46" cy="21" r="3.800" fill="currentColor"/></g></svg>',
+    regeln: [
+      'Würfle verdeckt mit zwei Würfeln. Die höhere Zahl steht vorn: Eine 3 und eine 5 sind 53.',
+      'Sag laut ein Ergebnis an, das höher ist als das letzte. Ob es stimmt, weißt nur du.',
+      'Die Reihenfolge: erst 31 bis 65, dann die Paschs, ganz oben die 21. Das ist das Mäxchen.',
+      'Wer dir glaubt, würfelt selbst und muss höher ansagen. Wer zweifelt, deckt auf.',
+      'War es gelogen, trinkst du 2 Schlucke. War es wahr, trinkt die Person, die gezweifelt hat. Beim Mäxchen sind es 3.'
+    ],
+
+    async start(t) {
+      const verloren = new Map(t.spieler.map(s => [s, 0]));
+      const nach = s => t.spieler[(t.spieler.indexOf(s) + 1) % t.spieler.length];
+      let dran = t.zufall(t.spieler);
+
+      for (;;) {
+        let ansage = 0, wurf, verlierer, schlucke, grund;
+        while (!verlierer) {
+          wurf = wirf();
+          await t.geheim({
+            spieler: dran, oben: 'Dein Wurf', gross: wurfbild(wurf), unten: nenne(wurf), weiter: 'Ansagen',
+            hinweis: ansage ? `Du musst mehr ansagen als ${nenne(ansage)}.` : 'Du fängst an und darfst alles ansagen.'
+          });
+          ansage = await t.zeige({
+            titel: 'Was sagst du an?', text: ansage ? `Mehr als ${nenne(ansage)}. Schwindeln ist erlaubt.` : 'Die Wahrheit oder geschwindelt.', oben: true,
+            inhalt: fertig => {
+              const taste = w => t.h('button', { type: 'button', onclick: () => fertig(w) }, nenne(w));
+              const frei = WERTE.filter(w => !ansage || rang(w) > rang(ansage)), zahlen = frei.filter(w => w % 11 && w !== 21), paschs = frei.filter(w => w % 11 === 0);
+              return [
+                zahlen.length > 0 && t.h('div', { klasse: 'ansagen' }, zahlen.map(taste)),
+                paschs.length > 0 && t.h('div', { klasse: 'ansagen paschs' }, paschs.map(taste)),
+                t.h('div', { klasse: 'ansagen krone' }, taste(21))
+              ];
+            }
+          });
+          const gegenueber = nach(dran);
+          const glaubt = await t.zeige({
+            titel: 'Gib das Handy an', name: gegenueber.name, text: `${dran.name} sagt an:`,
+            inhalt: t.karte(nenne(ansage)),
+            knoepfe: [
+              { text: 'Das ist gelogen', wert: false, art: 'haupt' },
+              { text: ansage === 21 ? 'Glauben und 1 Schluck trinken' : 'Glauben und selbst würfeln', wert: true }
+            ]
+          });
+          if (glaubt && ansage !== 21) { dran = gegenueber; continue; }
+          if (glaubt) { verlierer = gegenueber; schlucke = 1; grund = 'Ein Mäxchen kann niemand überbieten.'; break; }
+
+          const wahr = rang(wurf) >= rang(ansage);
+          verlierer = wahr ? gegenueber : dran;
+          schlucke = ansage === 21 ? 3 : 2;
+          grund = wahr ? `${dran.name} hat nicht gelogen.` : `${gegenueber.name} hat den Schwindel bemerkt.`;
+          wahr ? t.ton.tick() : t.ton.gong();
+          await t.zeige({
+            titel: wahr ? 'Das war die Wahrheit' : 'Gelogen!', text: `Angesagt: ${nenne(ansage)}. Unter dem Becher lag:`,
+            inhalt: t.karte(wurfbild(wurf), { unten: nenne(wurf) }), knoepfe: [{ text: 'Wer trinkt?', art: 'haupt' }]
+          });
+        }
+        verloren.set(verlierer, verloren.get(verlierer) + 1);
+        dran = verlierer;
+        const weiter = await t.trinken([{ spieler: verlierer, schlucke }], { titel: `Runde verloren: ${verlierer.name}`, text: grund, weiter: 'Nächste Runde', auchEnde: true });
+        if (weiter === 'ende') {
+          return t.ende({ text: 'So oft habt ihr verloren:', punkte: t.spieler.map(s => ({ name: s.name, wert: verloren.get(s) })), einheit: ['Mal', 'Mal'], wenigerIstBesser: true });
+        }
+      }
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Saufspiel: Pferderennen ---------- -->
+<script>
+(() => {
+  const ZIEL = 7, HUERDEN = [1, 2, 3, 4, 5];
+  const FARBE = { Herz: '#FF7A69', Karo: '#FFB03B', Pik: '#F2F6EC', Kreuz: '#A9D8C4' };
+  const PFERD = '<path d="M19 59h31c2-15-1-31-10-39l2-11-9 5C20 16 13 26 7 37c-1.500 3-.5 6 2 7.500l5 2.500c3-4 7-6 12-6-1 7-6 9-7 18Z" fill="currentColor"/><circle cx="27" cy="27" r="3" fill="#F2F6EC"/><path d="M43 24c5 9 6 20 5.500 30" fill="none" stroke="#F2F6EC" stroke-width="3.200" stroke-linecap="round" opacity=".7"/>';
+
+  SPIELE.push({
+    id: 'pferderennen',
+    name: 'Pferderennen',
+    kategorie: 'saufen',
+    minSpieler: 2,
+    maxSpieler: 12,
+    dauer: '10–25 Min.',
+    kurzbeschreibung: 'Schlucke setzen und das eigene Pferd anfeuern.',
+    farbe: '#D9A066',
+    symbol: `<svg viewBox="0 0 64 64" aria-hidden="true">${PFERD}</svg>`,
+    regeln: [
+      'Vier Pferde treten an, jedes gehört zu einer Kartenfarbe. Jeder setzt auf ein Pferd, bis zu 3 Schlucke.',
+      'Dann läuft das Rennen von selbst: Jede gezogene Karte bringt ihr Pferd ein Feld weiter.',
+      'Haben alle Pferde ein Feld hinter sich, fällt dort ein zufälliges Pferd um ein Feld zurück.',
+      'Wer aufs richtige Pferd gesetzt hat, verteilt den Einsatz. Alle anderen trinken ihren eigenen.'
+    ],
+
+    async start(t) {
+      const siege = new Map(t.spieler.map(s => [s, 0]));
+      const letzterEinsatz = new Map();
+      const hoechstens = t.schlucke(3);
+
+      for (let rennen = 1; ; rennen++) {
+        const pferde = [];
+        for (const farbe of Object.keys(KARTENFARBEN)) pferde.push({ farbe, name: t.ziehe('pferdenamen', { ausser: pferde.map(p => p.name) }), feld: 0 });
+        const wetten = [];
+
+        for (const s of t.spieler) {
+          let einsatz = letzterEinsatz.get(s) || 1;
+          const pferd = await t.zeige({
+            titel: 'Jetzt setzt', name: s.name, oben: true,
+            inhalt: fertig => [
+              t.h('div', { klasse: 'block' }, t.h('p', null, 'Dein Einsatz in Schlucken'),
+                segmente('Einsatz', Array.from({ length: hoechstens }, (_, i) => [i + 1, String(i + 1)]), einsatz, w => { einsatz = w; })),
+              t.h('div', { klasse: 'pferdewahl' }, pferde.map(p => t.h('button', { type: 'button', vars: { '--f': FARBE[p.farbe] }, onclick: () => fertig(p) },
+                farbzeichen(p.farbe), t.h('span', null, t.h('strong', null, p.name),
+                  t.h('small', null, wetten.filter(w => w.pferd === p).map(w => w.spieler.name).join(', ') || 'Noch keine Wette')))))
+            ],
+            knoepfe: [{ text: 'Nicht mitwetten', wert: null, art: 'leise' }]
+          });
+          if (!pferd) continue;
+          letzterEinsatz.set(s, einsatz);
+          wetten.push({ spieler: s, pferd, einsatz });
+        }
+
+        /* Das Rennen: Karte ziehen, Pferd bewegen, an Hürden fällt eins zurück */
+        const deck = neuesDeck().filter(k => k.wert !== 'Ass');
+        const ansage = t.h('p', { klasse: 'rennansage', role: 'status' }, 'Auf die Plätze …');
+        const karte = t.h('div', null, kartenreihe([], 1));
+        for (const p of pferde) {
+          p.el = t.h('span', { klasse: 'laeufer', svg: `<svg viewBox="0 0 64 64" aria-hidden="true">${PFERD}</svg>` });
+          p.bahn = t.h('div', { klasse: 'bahn', vars: { '--f': FARBE[p.farbe] } }, t.h('div', { klasse: 'strecke' }, p.el),
+            t.h('small', null, farbzeichen(p.farbe), t.h('strong', null, p.name), wetten.filter(w => w.pferd === p).map(w => w.spieler.name).join(', ')));
+        }
+        const bewege = (p, schritte) => { p.feld = Math.max(0, p.feld + schritte); p.el.style.setProperty('--p', p.feld / ZIEL); };
+        const bild = t.h('div', { klasse: 'rennen' }, t.h('div', { klasse: 'renntafel' }, karte, ansage), pferde.map(p => p.bahn));
+        t.zeige({ inhalt: bild, oben: true });
+        await t.warte(1400);
+        const offeneHuerden = [...HUERDEN];
+        let sieger;
+        while (!sieger) {
+          const gezogen = deck.pop();
+          const p = pferde.find(x => x.farbe === gezogen.farbe);
+          karte.replaceChildren(kartenreihe([gezogen]));
+          bewege(p, 1);
+          ansage.textContent = `${p.name} zieht vor`;
+          t.ton.tick(p.feld >= ZIEL - 1);
+          await t.warte(p.feld >= ZIEL - 1 ? 1100 : 800);
+          if (p.feld >= ZIEL) { sieger = p; break; }
+          if (offeneHuerden.length && pferde.every(x => x.feld >= offeneHuerden[0])) {
+            offeneHuerden.shift();
+            const zurueck = deck.pop();
+            const pech = pferde.find(x => x.farbe === zurueck.farbe);
+            karte.replaceChildren(kartenreihe([zurueck]));
+            ansage.textContent = `${pech.name} stolpert zurück`;
+            t.ton.klang(300, .3, 'triangle', .2, 140);
+            bewege(pech, -1);
+            await t.warte(1400);
+          }
+        }
+        t.ton.gong();
+        sieger.bahn.classList.add('sieger');
+        bild.firstChild.remove();
+        await t.zeige({ titel: `${sieger.name} gewinnt`, inhalt: bild, oben: true, knoepfe: [{ text: 'Zu den Wetten', art: 'haupt' }] });
+
+        const richtig = wetten.filter(w => w.pferd === sieger), falsch = wetten.filter(w => w.pferd !== sieger);
+        if (falsch.length) await t.trinken(falsch.map(w => ({ spieler: w.spieler, schlucke: w.einsatz })), { titel: 'Aufs falsche Pferd gesetzt', genau: true });
+        for (const w of richtig) {
+          siege.set(w.spieler, siege.get(w.spieler) + 1);
+          await t.verteilen(w.spieler, w.einsatz, { text: `${sieger.name} war ein guter Tipp.`, genau: true });
+        }
+        const weiter = await t.zeige({
+          titel: richtig.length ? `Richtig getippt: ${richtig.length > 3 ? t.mehrzahl(richtig.length, 'Person', 'Personen') : t.aufzaehlung(richtig.map(w => w.spieler.name))}` : 'Niemand hat richtig getippt', oben: true,
+          inhalt: t.punktetafel(t.spieler.map(s => ({ name: s.name, wert: siege.get(s) })), { einheit: ['Treffer', 'Treffer'] }),
+          knoepfe: [{ text: 'Nächstes Rennen', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+        });
+        if (!weiter) return t.ende({ text: `Nach ${t.mehrzahl(rennen, 'Rennen', 'Rennen')}:`, punkte: t.spieler.map(s => ({ name: s.name, wert: siege.get(s) })), einheit: ['Treffer', 'Treffer'] });
+      }
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Saufspiel: Busfahrer ---------- -->
+<script>
+(() => {
+  const FRAGEN = [
+    { titel: 'Rot oder Schwarz?', wahl: ['Rot', 'Schwarz'], stimmt: (k, _, w) => istRot(k) === (w === 'Rot') },
+    { titel: 'Höher oder tiefer?', wahl: ['Höher', 'Tiefer'], stimmt: (k, [a], w) => w === 'Höher' ? k.hoehe > a.hoehe : k.hoehe < a.hoehe },
+    { titel: 'Dazwischen oder außerhalb?', wahl: ['Dazwischen', 'Außerhalb'], stimmt: (k, [a, b], w) => {
+      const [von, bis] = [Math.min(a.hoehe, b.hoehe), Math.max(a.hoehe, b.hoehe)];
+      return w === 'Dazwischen' ? k.hoehe > von && k.hoehe < bis : k.hoehe < von || k.hoehe > bis;
+    } },
+    { titel: 'Welches Zeichen?', wahl: ['Herz', 'Karo', 'Pik', 'Kreuz'], stimmt: (k, _, w) => k.farbe === w }
+  ];
+  const HALTESTELLEN = 5, FAHRTEN = 3;
+
+  SPIELE.push({
+    id: 'busfahrer',
+    name: 'Busfahrer',
+    kategorie: 'saufen',
+    minSpieler: 2,
+    maxSpieler: 12,
+    dauer: '10–25 Min.',
+    kurzbeschreibung: 'Karten erraten. Wer am schlechtesten rät, fährt Bus.',
+    farbe: '#FFE98A',
+    symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 22v11M60 22v11" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/><path d="M14 50h10v7a2.500 2.500 0 01-2.500 2.500h-5A2.500 2.500 0 0114 57ZM40 50h10v7a2.500 2.500 0 01-2.500 2.500h-5A2.500 2.500 0 0140 57Z" fill="currentColor"/><rect x="9" y="6" width="46" height="47" rx="9" fill="currentColor"/><rect x="15" y="17" width="34" height="18" rx="3.500" fill="#F2F6EC"/><path d="M24 11.500h16M28 44h8" stroke="#F2F6EC" stroke-width="3" stroke-linecap="round"/><circle cx="18.500" cy="44" r="3.600" fill="#F2F6EC"/><circle cx="45.500" cy="44" r="3.600" fill="#F2F6EC"/></svg>',
+    regeln: [
+      'Reihum beantwortet jeder vier Fragen zu vier Karten: Rot oder Schwarz, höher oder tiefer, dazwischen oder außerhalb, welches Zeichen.',
+      'Danach trinkst du 1 Schluck pro Fehler, höchstens 3. Ohne Fehler verteilst du 2.',
+      'Wer am Ende die meisten Fehler hat, fährt Bus: viermal hintereinander richtig „höher“ oder „tiefer“ sagen.',
+      'Ein Fehler kostet 1 Schluck, dann geht es von vorn los. Nach drei Fahrten ist Endstation.',
+      'Die 2 ist am niedrigsten, das Ass am höchsten. Der gleiche Wert zählt immer als falsch.'
+    ],
+
+    async start(t) {
+      let deck = [];
+      const zieh = () => { if (!deck.length) deck = neuesDeck(); return deck.pop(); };
+      const fehler = new Map(t.spieler.map(s => [s, 0]));
+      const stand = () => ({ text: 'So oft lagt ihr daneben:', punkte: t.spieler.map(s => ({ name: s.name, wert: fehler.get(s) })), einheit: ['Fehler', 'Fehler'], wenigerIstBesser: true });
+
+      for (const s of t.spieler) {
+        const karten = [];
+        let falsch = 0;
+        for (const [i, frage] of FRAGEN.entries()) {
+          const wahl = await t.zeige({
+            titel: s.name, name: frage.titel, text: `Karte ${i + 1} von 4`,
+            inhalt: kartenreihe(karten, 4), paar: true,
+            knoepfe: [...frage.wahl.map(w => ({ text: w, wert: w, art: 'haupt' })), { text: 'Spiel beenden', wert: 'ende', art: 'leise', breit: true }]
+          });
+          if (wahl === 'ende') return t.ende(stand());
+          const karte = zieh();
+          const richtig = frage.stimmt(karte, karten, wahl);
+          karten.push(karte);
+          if (!richtig) falsch++;
+          richtig ? t.ton.klang(660, .25, 'triangle', .25, 990) : t.ton.klang(240, .35, 'triangle', .25, 130);
+          await t.zeige({ titel: richtig ? 'Richtig' : 'Falsch', text: `${s.name} hat „${wahl}“ gesagt.`, inhalt: kartenblatt(karte), knoepfe: [{ text: 'Weiter', art: 'haupt' }] });
+        }
+        fehler.set(s, falsch);
+        if (falsch) await t.trinken([{ spieler: s, schlucke: Math.min(3, falsch) }], { titel: `${falsch} von 4 falsch` });
+        else await t.verteilen(s, 2, { text: 'Alle vier richtig, stark!' });
+      }
+
+      const meiste = Math.max(...fehler.values());
+      if (!meiste) return t.ende({ ...stand(), titel: 'Niemand muss Bus fahren' });
+      const kandidaten = t.spieler.filter(s => fehler.get(s) === meiste);
+      const fahrer = t.zufall(kandidaten);
+      await t.zeige({
+        titel: 'Bus fahren muss', name: fahrer.name,
+        text: kandidaten.length > 1 ? `Gleich viele Fehler bei ${t.aufzaehlung(kandidaten.map(s => s.name))}. Das Los hat entschieden.` : `${t.mehrzahl(meiste, 'Fehler', 'Fehler')} waren die meisten.`,
+        inhalt: t.karte('Bitte einsteigen', { unten: 'Viermal richtig hintereinander, dann darfst du aussteigen.' }), knoepfe: [{ text: 'Abfahrt', art: 'haupt' }]
+      });
+
+      deck = neuesDeck();
+      for (let fahrt = 1; fahrt <= FAHRTEN; fahrt++) {
+        const strecke = [zieh()];
+        let daneben = false;
+        while (!daneben && strecke.length < HALTESTELLEN) {
+          const wahl = await t.zeige({
+            titel: fahrer.name, name: 'Höher oder tiefer?', text: `Fahrt ${fahrt} von ${FAHRTEN}, noch ${t.mehrzahl(HALTESTELLEN - strecke.length, 'Haltestelle', 'Haltestellen')}`,
+            inhalt: kartenreihe(strecke, HALTESTELLEN), paar: true,
+            knoepfe: [{ text: 'Höher', wert: 'Höher', art: 'haupt' }, { text: 'Tiefer', wert: 'Tiefer', art: 'haupt' }]
+          });
+          const karte = zieh();
+          daneben = !FRAGEN[1].stimmt(karte, [strecke[strecke.length - 1]], wahl);
+          strecke.push(karte);
+          daneben ? t.ton.klang(240, .35, 'triangle', .25, 130) : t.ton.klang(660, .25, 'triangle', .25, 990);
+          await t.zeige({ titel: daneben ? 'Falsch' : 'Richtig', text: `${fahrer.name} hat „${wahl}“ gesagt.`, inhalt: kartenblatt(karte), knoepfe: [{ text: 'Weiter', art: 'haupt' }] });
+        }
+        if (!daneben) return t.ende({ ...stand(), titel: `${fahrer.name} darf aussteigen` });
+        await t.trinken([{ spieler: fahrer, schlucke: 1 }], { titel: fahrt < FAHRTEN ? 'Zurück zum Start' : 'Letzter Schluck', weiter: fahrt < FAHRTEN ? 'Nächste Fahrt' : 'Aussteigen' });
+      }
+      return t.ende({ ...stand(), titel: 'Endstation, alle aussteigen' });
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Saufspiel: Dies oder das ---------- -->
+<script>
+SPIELE.push({
+  id: 'dies-oder-das',
+  name: 'Dies oder das',
+  kategorie: 'saufen',
+  minSpieler: 3,
+  maxSpieler: 12,
+  dauer: '10–30 Min.',
+  kurzbeschreibung: 'Zwei Möglichkeiten, die Minderheit trinkt.',
+  farbe: '#FFC2D9',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="28.500" y="4" width="7" height="56" rx="3" fill="currentColor"/><path d="M12 10h32l11 9-11 9H12a3 3 0 01-3-3V13a3 3 0 013-3Z" fill="currentColor"/><path d="M52 33H21l-11 9 11 9h31a3 3 0 003-3V36a3 3 0 00-3-3Z" fill="#F2F6EC" stroke="currentColor" stroke-width="3.400" stroke-linejoin="round"/></svg>',
+  regeln: [
+    'Lest beide Möglichkeiten laut vor.',
+    'Zählt bis drei. Daumen hoch heißt oben, Daumen runter heißt unten. Alle zeigen gleichzeitig.',
+    'Die kleinere Gruppe trinkt 1 Schluck. Bei Gleichstand trinkt niemand.',
+    'Sind sich alle einig, stoßt ihr einfach gemeinsam an.'
+  ],
+
+  async start(t) {
+    for (let gespielt = 0; ;) {
+      const [oben, unten] = t.ziehe('diesOderDas');
+      const wahl = await t.zeige({
+        text: 'Auf drei zeigen alle: Daumen hoch oder Daumen runter?',
+        inhalt: [
+          t.h('div', { klasse: 'gegensatz' },
+            t.h('div', null, t.h('div', { klasse: 'passt', 'data-max': 46 }, oben)),
+            t.h('span', null, 'oder'),
+            t.h('div', null, t.h('div', { klasse: 'passt', 'data-max': 46 }, unten))),
+          t.trinkHinweis(1, 'Die Minderheit')
+        ],
+        paar: true,
+        knoepfe: [
+          { text: 'Nächste Frage', wert: 'weiter', art: 'haupt', breit: true },
+          { text: 'Überspringen', wert: 'aus' }, { text: 'Beenden', wert: 'ende' }
+        ]
+      });
+      if (wahl !== 'aus') gespielt++;
+      if (wahl === 'ende') return t.ende({ titel: 'Genug entschieden', text: `Ihr habt ${t.mehrzahl(gespielt, 'Frage', 'Fragen')} gespielt.` });
+    }
+  }
+});
 </script>
 
 <!-- ---------- Normales Spiel: Impostor ---------- -->
@@ -2631,35 +3315,19 @@ SPIELE.push({
       });
       if (!los) break;
 
-      const ende = Date.now() + 60000;
       const gespielt = [];
-      const zahl = t.h('b'), balken = t.h('i');
-      const uhr = t.h('div', { klasse: 'zeituhr' }, zahl, t.h('span', null, balken));
-      let letzteSekunde = 60, schluss;
-      const zeitUm = new Promise(ok => { schluss = ok; });
-      const ticken = () => {
-        const rest = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
-        zahl.textContent = rest;
-        balken.style.transform = `scaleX(${Math.max(0, (ende - Date.now()) / 60000)})`;
-        uhr.classList.toggle('knapp', rest <= 10);
-        if (rest !== letzteSekunde && rest <= 5 && rest > 0) t.ton.tick(true);
-        letzteSekunde = rest;
-        if (!rest) schluss('um');
-      };
-      ticken();
-      const halt = t.intervall(ticken, 200);
+      const uhr = t.zeituhr(60);
 
       for (;;) {
         const begriff = t.ziehe('begriffe');
-        const antwort = await Promise.race([zeitUm, t.zeige({
+        const antwort = await Promise.race([uhr.um, t.zeige({
           paar: true, oben: true,
-          inhalt: [uhr, t.h('div', { klasse: 'begriff' }, t.h('h1', null, begriff.wort), t.h('ul', { 'aria-label': 'Verboten' }, begriff.verboten.map(w => t.h('li', null, w))))],
+          inhalt: [uhr.el, t.h('div', { klasse: 'begriff' }, t.h('h1', null, begriff.wort), t.h('ul', { 'aria-label': 'Verboten' }, begriff.verboten.map(w => t.h('li', null, w))))],
           knoepfe: [{ text: 'Erraten', wert: 1, art: 'haupt', breit: true }, { text: 'Verboten gesagt', wert: -1 }, { text: 'Überspringen', wert: 0 }]
         })]);
         if (antwort === 'um') { gespielt.push({ wort: begriff.wort, wert: 0 }); break; }
         gespielt.push({ wort: begriff.wort, wert: antwort });
       }
-      halt();
       t.ton.gong();
 
       /* Im Eifer verdrückt? Antippen ändert die Wertung */
@@ -3001,6 +3669,609 @@ SPIELE.push({
     }
   });
 })();
+</script>
+
+<!-- ---------- Normales Spiel: Stirnraten ---------- -->
+<script>
+(() => {
+  const SEKUNDEN = 60;
+
+  /* Neigung unabhängig von Hoch- oder Querformat: 1 = Bildschirm zeigt nach oben, -1 = nach unten, 0 = steht senkrecht */
+  function beobachteNeigung(beiSignal) {
+    let bereit = false, gemeldet = false;
+    const pruefe = e => {
+      if (e.beta === null || e.gamma === null) return;
+      gemeldet = true;
+      const z = Math.cos(e.beta * Math.PI / 180) * Math.cos(e.gamma * Math.PI / 180);
+      if (Math.abs(z) < .35) bereit = true;              // erst wieder aufrichten, dann zählt die nächste Bewegung
+      else if (bereit && Math.abs(z) > .7) { bereit = false; beiSignal(z < 0 ? 1 : 0); }
+    };
+    addEventListener('deviceorientation', pruefe);
+    return { halt: () => removeEventListener('deviceorientation', pruefe), get geht() { return gemeldet; } };
+  }
+  function frageNeigung() {
+    const E = window.DeviceOrientationEvent;
+    if (E && typeof E.requestPermission === 'function') E.requestPermission().catch(() => {});
+  }
+
+  SPIELE.push({
+    id: 'stirnraten',
+    name: 'Stirnraten',
+    kategorie: 'normal',
+    minSpieler: 2,
+    maxSpieler: 12,
+    dauer: '10–25 Min.',
+    kurzbeschreibung: 'Handy an die Stirn, die anderen helfen beim Raten.',
+    farbe: '#7FA6FF',
+    symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 30h40v8a20 22 0 01-40 0Z" fill="currentColor"/><circle cx="24" cy="39" r="3" fill="#F2F6EC"/><circle cx="40" cy="39" r="3" fill="#F2F6EC"/><path d="M25 49c4 4 10 4 14 0" fill="none" stroke="#F2F6EC" stroke-width="3.200" stroke-linecap="round"/><rect x="8" y="7" width="48" height="24" rx="5" fill="#F2F6EC" stroke="currentColor" stroke-width="3.600"/><path d="M28 16c.5-5 8-4.500 7.500 0-.3 2.500-3.700 2.500-3.700 5M31.800 25.300v.1" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg>',
+    regeln: [
+      'Wer dran ist, hält sich das Handy mit dem Bildschirm nach vorn an die Stirn.',
+      'Die anderen erklären das Wort oder spielen es vor. Das Wort selbst zu sagen ist verboten.',
+      'Rechts tippen heißt erraten, links tippen heißt weiter. Beides geht blind mit den Daumen.',
+      'Beim Neigen gilt: nach vorn kippen heißt erraten, nach hinten kippen heißt weiter.',
+      `Nach ${SEKUNDEN} Sekunden ist die nächste Person dran. Jedes erratene Wort bringt 1 Punkt.`
+    ],
+    optionen: [
+      { id: 'runden', name: 'Durchgänge pro Person', werte: [[1, '1'], [2, '2'], [3, '3']], standard: 1 },
+      { id: 'steuerung', name: 'Steuerung', werte: [['tippen', 'Tippen'], ['neigen', 'Neigen']], standard: 'tippen' }
+    ],
+
+    async start(t) {
+      const kategorien = Object.keys(INHALTE.stirnraten);
+      const punkte = new Map(t.spieler.map(s => [s, 0]));
+      const stand = () => t.spieler.map(s => ({ name: s.name, wert: punkte.get(s) }));
+      const neigen = t.option.steuerung === 'neigen';
+
+      for (let zug = 0; zug < t.option.runden * t.spieler.length; zug++) {
+        const s = t.spieler[zug % t.spieler.length];
+        const kategorie = await t.zeige({
+          titel: 'Als Nächstes rät', name: s.name, text: 'Welche Kategorie?', oben: true,
+          inhalt: fertig => t.h('div', { klasse: 'wahl' }, [...kategorien, 'Alles gemischt'].map(k => t.h('button', { type: 'button', onclick: () => fertig(k) }, k))),
+          knoepfe: [{ text: 'Spiel beenden', wert: null, art: 'leise' }]
+        });
+        if (!kategorie) break;
+        const zieh = () => {
+          const k = INHALTE.stirnraten[kategorie] ? kategorie : t.zufall(kategorien);
+          return t.ziehe(`stirnraten.${k}`, { liste: INHALTE.stirnraten[k] });
+        };
+        await t.zeige({
+          titel: 'Handy an die Stirn', text: 'Bildschirm nach vorn, sodass nur die anderen ihn sehen.',
+          inhalt: t.h('ul', { klasse: 'liste' },
+            t.h('li', { klasse: 'eintrag' }, t.h('strong', null, 'Erraten'), t.h('p', null, neigen ? 'Nach vorn kippen, danach wieder aufrichten.' : 'Mit dem Daumen auf die rechte Hälfte tippen.')),
+            t.h('li', { klasse: 'eintrag' }, t.h('strong', null, 'Weiter'), t.h('p', null, neigen ? 'Nach hinten kippen, danach wieder aufrichten.' : 'Mit dem Daumen auf die linke Hälfte tippen.'))),
+          knoepfe: [{ text: 'Bereit', art: 'haupt', sofort: neigen ? frageNeigung : null }]
+        });
+        for (const wort of ['3', '2', '1']) {
+          t.zeige({ inhalt: t.h('p', { klasse: 'riesig', role: 'status' }, wort) });
+          t.ton.tick();
+          await t.warte(900);
+        }
+
+        const uhr = t.zeituhr(SEKUNDEN);
+        const gespielt = [];
+        let melden = () => {};
+        const neigung = neigen && beobachteNeigung(wert => melden(wert));
+        if (neigen) t.warte(4000).then(() => { if (!neigung.geht) melde('Dieses Gerät meldet keine Neigung. Tippt rechts oder links.'); });
+        for (;;) {
+          const wort = zieh();
+          const antwort = await Promise.race([uhr.um, t.zeige({
+            voll: true,
+            inhalt: fertig => {
+              const seit = performance.now();
+              melden = wert => { if (performance.now() - seit > 350) fertig(wert); };
+              const letzte = gespielt.length ? gespielt[gespielt.length - 1].wert : null;
+              return [uhr.el, t.h('div', { klasse: `stirn ${letzte === 1 ? 'erraten' : letzte === 0 ? 'weiter' : ''}` },
+                t.h('div', { klasse: 'stirnwort' }, t.h('div', { klasse: 'passt', 'data-max': 130 }, wort)),
+                t.h('button', { type: 'button', onclick: () => melden(0) }, 'Weiter'),
+                t.h('button', { type: 'button', onclick: () => melden(1) }, 'Erraten'))];
+            }
+          })]);
+          gespielt.push({ wort, wert: antwort === 'um' ? 0 : antwort });
+          if (antwort === 'um') break;
+          antwort ? t.ton.klang(660, .2, 'triangle', .3, 990) : t.ton.klang(330, .2, 'triangle', .25, 220);
+          t.ton.brumm(antwort ? 60 : [30, 40, 30]);
+        }
+        if (neigung) neigung.halt();
+        t.ton.gong();
+
+        const summe = () => gespielt.filter(g => g.wert).length;
+        const zahl = t.h('p', { klasse: 'riesig klein', role: 'status' }, String(summe()));
+        await t.zeige({
+          titel: 'Die Zeit ist um', text: 'Verdrückt? Antippen ändert die Wertung.', oben: true,
+          inhalt: [zahl, t.h('div', { klasse: 'wahl' }, gespielt.map(g => {
+            const text = t.h('small', null, g.wert ? 'Erraten, +1' : 'Zählt nicht');
+            return t.h('button', { type: 'button', 'aria-pressed': String(g.wert === 1), onclick: e => {
+              g.wert = g.wert ? 0 : 1;
+              text.textContent = g.wert ? 'Erraten, +1' : 'Zählt nicht';
+              e.currentTarget.setAttribute('aria-pressed', String(g.wert === 1));
+              zahl.textContent = summe();
+            } }, g.wort, text);
+          }))],
+          knoepfe: [{ text: `Punkte für ${s.name}`, art: 'haupt' }]
+        });
+        punkte.set(s, punkte.get(s) + summe());
+      }
+      return t.ende({ punkte: stand() });
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Normales Spiel: Stille Post mit Bildern ---------- -->
+<script>
+(() => {
+  const FARBEN = [['Schwarz', '#14211D'], ['Rot', '#D3202F'], ['Blau', '#1E6FD9'], ['Grün', '#2A9A4C'], ['Gelb', '#F2A900'], ['Braun', '#8A5A34']];
+  const NS = 'http://www.w3.org/2000/svg';
+  const pfad = l => l.punkte.length === 1 ? `M${l.punkte[0].join(' ')}h.01` : `M${l.punkte.map(p => p.join(' ')).join('L')}`;
+  function linie(l) {
+    const el = document.createElementNS(NS, 'path');
+    for (const [name, wert] of Object.entries({ d: pfad(l), stroke: l.farbe, 'stroke-width': l.dicke, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) el.setAttribute(name, wert);
+    return el;
+  }
+  function leinwand(bild) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.append(...bild.map(linie));
+    return svg;
+  }
+  const zeigeBild = (bild, klasse = '') => h('span', { klasse: `zeichnung ${klasse}`, role: 'img', 'aria-label': 'Zeichnung' }, leinwand(bild));
+
+  /* Zeichenfläche. bild ist die Liste der Linien und bleibt erhalten, wenn man zwischendurch das Wort ansieht */
+  function zeichne(t, bild, uhr) {
+    let farbe = FARBEN[0][1], dicke = 2, offen = null;
+    const svg = leinwand(bild);
+    const papier = h('div', { klasse: 'papier', 'aria-label': 'Zeichenfläche' }, svg);
+    const stelle = e => {
+      const r = papier.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top].map((v, i) => Math.round(Math.max(0, Math.min(100, v / (i ? r.height : r.width) * 100)) * 10) / 10);
+    };
+    papier.addEventListener('pointerdown', e => {
+      if (offen || e.button) return;
+      offen = { id: e.pointerId, linie: { farbe, dicke, punkte: [stelle(e)] } };
+      offen.el = linie(offen.linie);
+      svg.append(offen.el);
+      bild.push(offen.linie);
+      try { papier.setPointerCapture(e.pointerId); } catch { /* egal */ }
+      t.hauptknopf(true);
+    });
+    papier.addEventListener('pointermove', e => {
+      if (!offen || e.pointerId !== offen.id) return;
+      const p = stelle(e), q = offen.linie.punkte[offen.linie.punkte.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) < .6) return;
+      offen.linie.punkte.push(p);
+      offen.el.setAttribute('d', pfad(offen.linie));
+    });
+    for (const art of ['pointerup', 'pointercancel']) papier.addEventListener(art, e => { if (offen && e.pointerId === offen.id) offen = null; });
+    papier.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+
+    const toepfe = h('div', { klasse: 'farbtoepfe', role: 'group', 'aria-label': 'Farbe' }, FARBEN.map(([name, wert]) => h('button', {
+      type: 'button', 'aria-label': name, 'aria-pressed': String(wert === farbe), vars: { '--f': wert },
+      onclick: e => { farbe = wert; for (const b of toepfe.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); }
+    })));
+    const zurueck = () => { if (offen || !bild.length) return; bild.pop(); svg.lastChild.remove(); t.hauptknopf(bild.length > 0); };
+    return t.zeige({
+      oben: true, paar: true,
+      inhalt: [
+        uhr && uhr.el, papier, toepfe,
+        h('div', { klasse: 'stiftzeile' },
+          segmente('Stift', [[2, 'Dünn'], [5.5, 'Dick']], dicke, w => { dicke = w; }),
+          h('button', { type: 'button', klasse: 'knopf', onclick: zurueck }, 'Rückgängig'))
+      ],
+      knoepfe: [{ text: 'Fertig', wert: 'fertig', art: 'haupt', inaktiv: !bild.length }, { text: 'Wort ansehen', wert: 'wort' }]
+    });
+  }
+
+  SPIELE.push({
+    id: 'stille-post',
+    name: 'Stille Post',
+    kategorie: 'normal',
+    minSpieler: 4,
+    maxSpieler: 12,
+    dauer: '10–30 Min.',
+    kurzbeschreibung: 'Zeichnen, raten, weiterzeichnen. Am Ende stimmt nichts mehr.',
+    farbe: '#9BF0D0',
+    symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 51c6-13 11 5 18-5s9 5 15-3" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/><g transform="rotate(38 43 24)"><path d="M36 37h14l-7 13Z" fill="#F2F6EC" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M41 46h4l-2 4Z" fill="currentColor"/><path d="M36 6a4 4 0 014-4h6a4 4 0 014 4v31H36Z" fill="currentColor"/><path d="M36 11h14" stroke="#F2F6EC" stroke-width="3"/></g></svg>',
+    regeln: [
+      'Die erste Person sieht verdeckt einen Begriff und zeichnet ihn. Buchstaben und Zahlen sind verboten.',
+      'Die nächste Person sieht nur die Zeichnung und schreibt auf, was sie erkennt.',
+      'Danach wird gezeichnet, was dort steht, und so weiter. Jeder kommt höchstens einmal dran.',
+      'Am Ende schaut ihr euch gemeinsam an, was aus dem Begriff geworden ist.'
+    ],
+    optionen: [
+      { id: 'kette', name: 'Leute pro Kette', werte: [[4, '4'], [6, '6'], [8, '8'], [12, 'Alle']], standard: 6 },
+      { id: 'zeit', name: 'Zeit zum Zeichnen', werte: [[60, '60 Sek.'], [90, '90 Sek.'], [0, 'Ohne Limit']], standard: 60 }
+    ],
+
+    async start(t) {
+      let anfang = Math.floor(Math.random() * t.spieler.length);
+      for (let runde = 1; ; runde++) {
+        const laenge = Math.min(t.option.kette, t.spieler.length);
+        const leute = Array.from({ length: laenge }, (_, i) => t.spieler[(anfang + i) % t.spieler.length]);
+        anfang = (anfang + laenge) % t.spieler.length;
+
+        const kette = [];
+        let wort = t.ziehe('stillePost');
+        const start = () => kette.length ? kette[kette.length - 1].text : wort;
+
+        for (const [i, s] of leute.entries()) {
+          if (i % 2 === 0) {
+            /* Zeichnen */
+            const bild = [];
+            let uhr = null;
+            for (let gesehen = false; ;) {
+              const karte = t.geheim({
+                spieler: s, oben: 'Zeichne', gross: start(), weiter: gesehen ? 'Weiterzeichnen' : 'Zeichnen',
+                hinweis: i ? 'Zeichne, was die Person vor dir erkannt hat.' : `Du beginnst die Kette mit ${laenge} Leuten.`,
+                extra: !i && !gesehen ? 'Anderer Begriff' : null
+              });
+              const blick = await (uhr ? Promise.race([uhr.um, karte]) : karte);
+              if (blick === 'um') break;
+              if (blick === 'extra') { wort = t.ziehe('stillePost'); continue; }
+              gesehen = true;
+              if (!uhr && t.option.zeit) uhr = t.zeituhr(t.option.zeit);
+              const blatt = zeichne(t, bild, uhr);
+              const antwort = await (uhr ? Promise.race([uhr.um, blatt]) : blatt);
+              if (antwort !== 'wort') break;
+            }
+            if (uhr) uhr.halt();
+            t.ton.tick(true);
+            kette.push({ s, bild });
+          } else {
+            /* Raten */
+            const bild = kette[kette.length - 1].bild;
+            let text = '';
+            for (;;) {
+              await t.geheim({ spieler: s, oben: 'Was ist das?', gross: zeigeBild(bild, 'gross'), weiter: 'Aufschreiben', hinweis: 'Schau dir die Zeichnung an. Danach schreibst du auf, was du erkennst.' });
+              const eingabe = t.h('input', { klasse: 'feldchen', type: 'text', maxlength: 40, autocomplete: 'off', placeholder: 'Zum Beispiel: Hund im Regen', 'aria-label': 'Was hast du erkannt?', enterkeyhint: 'done' });
+              eingabe.value = text;
+              const antwort = await t.zeige({
+                titel: 'Was hast du erkannt?', text: 'Schreib es so auf, dass man es zeichnen kann.', oben: true,
+                inhalt: fertig => {
+                  eingabe.addEventListener('input', () => { text = eingabe.value; t.hauptknopf(text.trim() !== ''); });
+                  return t.h('form', { onsubmit: e => { e.preventDefault(); if (text.trim()) fertig('fertig'); } }, eingabe);
+                },
+                knoepfe: [{ text: 'Abgeben', wert: 'fertig', art: 'haupt', inaktiv: !text.trim() }, { text: 'Bild nochmal ansehen', wert: 'bild' }]
+              });
+              if (antwort === 'fertig') break;
+            }
+            kette.push({ s, text: text.replace(/\s+/g, ' ').trim() });
+          }
+        }
+
+        /* Auflösung Schritt für Schritt, danach die ganze Kette auf einen Blick */
+        t.ton.gong();
+        await t.zeige({ titel: 'Die Kette ist fertig', text: 'Holt alle zusammen. So hat es angefangen:', inhalt: t.karte(wort, { oben: 'Der Begriff war' }), knoepfe: [{ text: 'Und dann?', art: 'haupt' }] });
+        for (const k of kette) {
+          await t.zeige(k.bild
+            ? { titel: `${k.s.name} hat gezeichnet`, inhalt: zeigeBild(k.bild, 'voll'), knoepfe: [{ text: 'Und dann?', art: 'haupt' }] }
+            : { titel: `${k.s.name} hat erkannt`, inhalt: t.karte(k.text), knoepfe: [{ text: 'Und dann?', art: 'haupt' }] });
+        }
+        const letzterText = [...kette].reverse().find(k => k.text).text;
+        const weiter = await t.zeige({
+          titel: 'Die ganze Kette', text: `Aus „${wort}“ wurde „${letzterText}“.`, oben: true,
+          inhalt: t.h('ol', { klasse: 'kette' }, kette.map(k => t.h('li', { klasse: 'eintrag' }, t.h('small', null, k.s.name), k.bild ? zeigeBild(k.bild) : t.h('strong', null, k.text)))),
+          knoepfe: [{ text: 'Nächste Kette', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+        });
+        if (!weiter) return t.ende({ titel: 'Post ausgetragen', text: `Ihr habt ${t.mehrzahl(runde, 'Kette', 'Ketten')} gespielt.` });
+      }
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Normales Spiel: Werwolf ---------- -->
+<script>
+(() => {
+  const AUFTRAG = {
+    Werwolf: 'Wähl gleich, wen ihr fressen wollt.',
+    Seherin: 'Wähl gleich, wessen Rolle du sehen willst.',
+    Schutzengel: 'Wähl gleich, wen du heute Nacht beschützt.',
+    Dorfbewohner: 'Tipp gleich an, wen du verdächtigst.'
+  };
+
+  SPIELE.push({
+    id: 'werwolf',
+    name: 'Werwolf',
+    kategorie: 'normal',
+    minSpieler: 5,
+    maxSpieler: 12,
+    dauer: '20–45 Min.',
+    kurzbeschreibung: 'Geheime Rollen. Das Handy erzählt, das Dorf rät.',
+    farbe: '#9FB4C9',
+    symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 5l14 11c7-2.500 15-2.500 22 0L57 5l-1 25c0 5-2 9-6 13L32 60 14 43c-4-4-6-8-6-13Z" fill="currentColor"/><path d="M17 27l11 5-8.500 4.500ZM47 27l-11 5 8.500 4.500Z" fill="#F2F6EC"/><path d="M27 48h10l-5 6Z" fill="#F2F6EC"/></svg>',
+    regeln: [
+      'Jeder bekommt verdeckt eine Rolle. Die Werwölfe wollen das Dorf fressen, das Dorf will sie finden.',
+      'Nachts geht das Handy reihum. Alle halten die Karte gedrückt und tippen danach einen Namen an. So merkt niemand, wer eine besondere Rolle hat.',
+      'Die Seherin sieht jede Nacht, ob eine Person ein Werwolf ist. Der Schutzengel rettet eine Person vor den Wölfen.',
+      'Tagsüber beratet ihr und stimmt ab, wen das Dorf verbannt. Wer raus ist, schweigt.',
+      'In der ersten Nacht wird niemand gefressen. Das Dorf gewinnt, wenn alle Werwölfe weg sind. Die Werwölfe gewinnen, sobald sie so viele sind wie der Rest.'
+    ],
+
+    async start(t) {
+      const n = t.spieler.length;
+      const woelfe = n >= 10 ? 3 : n >= 6 ? 2 : 1;
+      const rollen = t.mische([...Array(woelfe).fill('Werwolf'), 'Seherin', 'Schutzengel', ...Array(n - woelfe - 2).fill('Dorfbewohner')]);
+      const rolle = new Map(t.spieler.map((s, i) => [s, rollen[i]]));
+      let leben = [...t.spieler];
+      const istWolf = s => rolle.get(s) === 'Werwolf';
+      const lebenArt = () => t.h('ul', { klasse: `tafel ${leben.length > 5 ? 'zweispaltig' : ''}` }, leben.map(s => t.h('li', null, t.h('span', { klasse: 'name' }, s.name))));
+      const schluss = () => {
+        const w = leben.filter(istWolf).length;
+        return w === 0 ? 'dorf' : w >= leben.length - w ? 'wolf' : '';
+      };
+      const auflösung = sieger => t.ende({
+        titel: sieger === 'dorf' ? 'Das Dorf gewinnt' : 'Die Werwölfe gewinnen', text: 'Das waren eure Rollen:',
+        inhalt: t.h('ul', { klasse: 'tafel' }, t.spieler.map(s => t.h('li', { klasse: istWolf(s) ? 'erster' : '' }, t.h('span', { klasse: 'name' }, s.name), t.h('span', null, rolle.get(s)))))
+      });
+
+      await t.zeige({
+        titel: 'Das Dorf schläft ein',
+        text: `Unter euch: ${t.mehrzahl(woelfe, 'Werwolf', 'Werwölfe')}, eine Seherin, ein Schutzengel und ${t.mehrzahl(n - woelfe - 2, 'Dorfbewohner', 'Dorfbewohner')}.`,
+        inhalt: t.karte('Erste Nacht', { unten: 'Schaut nur auf eure eigene Karte und verzieht keine Miene.' }),
+        knoepfe: [{ text: 'Handy herumgeben', art: 'haupt' }]
+      });
+
+      for (let nacht = 1; ; nacht++) {
+        /* Nacht: für alle derselbe Ablauf, damit niemand auffällt */
+        let beute = null, beuteVon = null, beschuetzt = null;
+        const verdacht = new Map();
+        for (const s of leben) {
+          const r = rolle.get(s);
+          const rudel = leben.filter(x => x !== s && istWolf(x)).map(x => x.name);
+          let auftrag = AUFTRAG[r];
+          if (r === 'Werwolf') {
+            auftrag = `${rudel.length ? `Dein Rudel: ${t.aufzaehlung(rudel)}.` : 'Du jagst allein.'} ${nacht === 1 ? 'Heute wird noch nicht gefressen, tipp irgendeinen Namen an.' : beute ? `Vorschlag von ${beuteVon.name}: ${beute.name}. Dein Tipp zählt.` : AUFTRAG.Werwolf}`;
+          }
+          if (r === 'Schutzengel' && nacht === 1) auftrag = 'Heute passiert noch nichts, tipp irgendeinen Namen an.';
+          await t.geheim({ spieler: s, oben: 'Du bist', gross: r, unten: auftrag, hinweis: `Nacht ${nacht}`, weiter: 'Weiter' });
+          const ziel = await t.waehle({ titel: 'Tipp einen Namen an', text: 'Alle machen das, egal mit welcher Rolle.', spieler: leben.filter(x => x !== s) });
+          if (r === 'Werwolf') { beute = ziel; beuteVon = s; }
+          if (r === 'Schutzengel') beschuetzt = ziel;
+          if (r === 'Dorfbewohner') verdacht.set(ziel, (verdacht.get(ziel) || 0) + 1);
+          await t.geheim({
+            spieler: s, titel: 'Noch eine Karte für', hinweis: 'Ansehen, verdecken, weitergeben.', weiter: 'Verdeckt und weiter',
+            ...(r === 'Seherin' ? { oben: `${ziel.name} ist`, gross: istWolf(ziel) ? 'ein Werwolf' : 'kein Werwolf' } : { oben: 'Deine Nacht', gross: t.ziehe('werwolfTraeume') })
+          });
+        }
+
+        /* Morgen */
+        t.ton.gong();
+        const opfer = nacht > 1 && beute !== beschuetzt ? beute : null;
+        if (opfer) leben = leben.filter(s => s !== opfer);
+        const oft = Math.max(0, ...verdacht.values());
+        const verdaechtig = [...verdacht].filter(([s, m]) => m === oft && leben.includes(s)).map(([s]) => s.name);
+        await t.zeige({
+          titel: `Der ${nacht}. Morgen`, text: verdaechtig.length === 1 && oft > 1 ? `Im Schlaf fiel immer wieder ein Name: ${verdaechtig[0]}.` : 'Legt das Handy in die Mitte.',
+          inhalt: opfer ? t.karte(opfer.name, { oben: 'Gefressen wurde', unten: `Rolle: ${rolle.get(opfer)}` }) : t.karte('Alle sind noch da', { unten: nacht === 1 ? 'Doch mindestens ein Werwolf sitzt unter euch.' : 'Das Rudel ging leer aus.' }),
+          knoepfe: [{ text: 'Beratung beginnen', art: 'haupt' }]
+        });
+        if (schluss()) return auflösung(schluss());
+
+        /* Tag */
+        await t.zeige({
+          titel: 'Das Dorf berät', text: 'Wer verhält sich verdächtig? Redet, bis ihr euch entscheiden wollt.', oben: true,
+          inhalt: lebenArt(), knoepfe: [{ text: 'Zur Abstimmung', art: 'haupt' }]
+        });
+        const verbannt = await t.waehle({
+          titel: 'Wen verbannt ihr?', text: 'Zählt bis drei und zeigt gleichzeitig. Tippt an, wer die meisten Stimmen hat.', spieler: leben,
+          knoepfe: [{ text: 'Gleichstand, niemand geht', wert: 'niemand' }]
+        });
+        if (verbannt !== 'niemand') {
+          leben = leben.filter(s => s !== verbannt);
+          await t.zeige({
+            titel: 'Das Dorf hat entschieden', inhalt: t.karte(istWolf(verbannt) ? 'Ein Werwolf!' : 'Unschuldig', { oben: `${verbannt.name} war`, unten: `Rolle: ${rolle.get(verbannt)}` }),
+            knoepfe: [{ text: 'Weiter', art: 'haupt' }]
+          });
+          if (schluss()) return auflösung(schluss());
+        }
+        await t.zeige({ titel: 'Es wird dunkel', text: `${t.mehrzahl(leben.length, 'Person ist', 'Leute sind')} noch im Dorf.`, inhalt: t.karte(`Nacht ${nacht + 1}`, { unten: 'Jetzt wird gefressen.' }), knoepfe: [{ text: 'Handy herumgeben', art: 'haupt' }] });
+      }
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Normales Spiel: Reaktionsduell ---------- -->
+<script>
+(() => {
+  const TOENE = { Rot: '#FF6A58', Blau: '#4DBBFF', Grün: '#8EE04A', Gelb: '#FFD034', Lila: '#C99BFF' };
+
+  /* Eine Aufgabe: erst einige falsche Reize, dann der richtige */
+  function baueAufgabe(t) {
+    const falsche = 2 + Math.floor(Math.random() * 6);
+    const art = Math.random();
+    if (art < .2) {
+      const namen = Object.keys(TOENE);
+      const reize = Array.from({ length: falsche }, () => { const [wort, ton] = t.mische(namen); return { text: wort, farbe: TOENE[ton] }; });
+      const echt = t.zufall(namen);
+      return { regel: 'Wort und Farbe passen zusammen', hilfe: 'Zum Beispiel: Das Wort „Rot“ ist rot geschrieben.', reize, ziel: { text: echt, farbe: TOENE[echt] } };
+    }
+    if (art < .4) {
+      const rechnung = stimmt => {
+        const a = 2 + Math.floor(Math.random() * 8), b = 2 + Math.floor(Math.random() * 8);
+        return { text: `${a} + ${b} = ${a + b + (stimmt ? 0 : t.zufall([-2, -1, 1, 2]))}` };
+      };
+      return { regel: 'Die Rechnung stimmt', hilfe: 'Falsche Rechnungen lasst ihr vorbeiziehen.', reize: Array.from({ length: falsche }, () => rechnung(false)), ziel: rechnung(true) };
+    }
+    const a = t.ziehe('reaktion');
+    return { regel: a.regel, wort: true, hilfe: 'Alles andere lasst ihr vorbeiziehen.', reize: t.mische(a.nein).slice(0, falsche).map(text => ({ text })), ziel: { text: t.zufall(a.ja) } };
+  }
+
+  /* Alle Felder zeigen denselben Reiz, die oberen auf dem Kopf für die Leute gegenüber */
+  async function spiele(t, dabei, aufgabe) {
+    let jetzt = null, vorbei = false, fertig;
+    const zonen = dabei.map((s, i) => {
+      const text = t.h('div', { klasse: 'passt', 'data-max': 60 }, 'Bereit …');
+      const el = t.h('div', { klasse: `zone ${i < dabei.length / 2 && dabei.length > 1 ? 'gegenueber' : ''}`, role: 'button', 'aria-label': s.name }, t.h('div', { klasse: 'reiz' }, text), t.h('strong', null, s.name));
+      return { s, el, text, raus: false };
+    });
+    const feld = t.h('div', { klasse: `duell zu-${dabei.length}` }, zonen.map(z => z.el));
+    const ergebnis = t.zeige({ voll: true, inhalt: f => { fertig = f; return feld; } });
+    const buehne = feld.closest('.buehne');
+    buehne.classList.add('belegt');
+    const schreibe = reiz => { for (const z of zonen) if (!z.raus) { z.text.textContent = reiz.text; z.text.style.color = reiz.farbe || ''; } passeAn(feld); };
+    const beende = async (sieger, grund, dauer) => {
+      vorbei = true;
+      await t.warte(dauer);
+      buehne.classList.remove('belegt');
+      fertig({ sieger, grund });
+    };
+    for (const z of zonen) {
+      z.el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (vorbei || z.raus || !jetzt) return;
+        if (jetzt !== aufgabe.ziel) {
+          z.raus = true;
+          z.el.classList.add('raus');
+          z.text.textContent = 'Zu früh!'; z.text.style.color = '';
+          passeAn(z.el);
+          t.ton.klang(240, .3, 'triangle', .25, 130);
+          t.ton.brumm(120);
+          if (zonen.every(x => x.raus)) beende(null, 'Alle waren zu früh.', 1100);
+          return;
+        }
+        z.el.classList.add('sieg');
+        z.text.textContent = 'Punkt!'; z.text.style.color = '';
+        passeAn(z.el);
+        t.ton.gong();
+        beende(z.s, `Gesucht war: ${aufgabe.ziel.text}`, 1300);
+      });
+      z.el.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+      z.el.addEventListener('contextmenu', e => e.preventDefault());
+    }
+    (async () => {
+      await t.warte(1500);
+      for (const reiz of [...aufgabe.reize, aufgabe.ziel]) {
+        if (vorbei) return;
+        schreibe(reiz);
+        t.ton.tick();
+        jetzt = reiz;
+        await t.warte(reiz === aufgabe.ziel ? 3000 : 850 + Math.random() * 650);
+      }
+      if (!vorbei) beende(null, `Verpasst! Gesucht war: ${aufgabe.ziel.text}`, 0);
+    })();
+    return ergebnis;
+  }
+
+  SPIELE.push({
+    id: 'reaktionsduell',
+    name: 'Reaktionsduell',
+    kategorie: 'normal',
+    minSpieler: 2,
+    maxSpieler: 12,
+    dauer: '5–15 Min.',
+    kurzbeschreibung: 'Handy in die Mitte. Wer zuerst richtig tippt, punktet.',
+    farbe: '#D3F25A',
+    symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M37 3L13 36h15l-5 25 27-35H34Z" fill="currentColor"/><path d="M35 15L22 32h11l-2 11" fill="none" stroke="#F2F6EC" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18l6 4M3 46l6-3M60 14l-6 4M61 44l-6-3" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
+    regeln: [
+      'Legt das Handy in die Mitte. Bis zu vier Leute spielen gleichzeitig, jeder hat ein eigenes Feld. Seid ihr mehr, wechselt ihr euch ab.',
+      'Vor jeder Runde steht da, worauf ihr achten müsst, zum Beispiel „ein Tier“.',
+      'Dann erscheinen nacheinander Wörter. Tippt auf euer Feld, sobald das Richtige kommt.',
+      'Wer zuerst richtig tippt, bekommt 1 Punkt. Wer zu früh tippt, ist für diese Runde raus.'
+    ],
+    optionen: [
+      { id: 'ziel', name: 'Punkte zum Sieg', werte: [[3, '3'], [5, '5'], [10, '10']], standard: 5 }
+    ],
+
+    async start(t) {
+      const punkte = new Map(t.spieler.map(s => [s, 0]));
+      const stand = () => t.spieler.map(s => ({ name: s.name, wert: punkte.get(s) }));
+      const plaetze = Math.min(4, t.spieler.length);
+      let vorn = 0;
+      for (let runde = 1; ; runde++) {
+        const dabei = Array.from({ length: plaetze }, (_, i) => t.spieler[(vorn + i) % t.spieler.length]);
+        if (t.spieler.length > plaetze) vorn = (vorn + plaetze) % t.spieler.length;
+        const aufgabe = baueAufgabe(t);
+        const los = await t.zeige({
+          titel: `Runde ${runde}`, text: t.spieler.length > plaetze ? `Jetzt spielen ${t.aufzaehlung(dabei.map(s => s.name))}.` : 'Handy in die Mitte, jeder an sein Feld.',
+          inhalt: t.karte(aufgabe.regel, { oben: aufgabe.wort ? 'Tippt, sobald das kommt:' : 'Tippt, sobald gilt:', unten: aufgabe.hilfe }),
+          knoepfe: [{ text: 'Los', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+        });
+        if (!los) break;
+        const { sieger, grund } = await spiele(t, dabei, aufgabe);
+        if (sieger) punkte.set(sieger, punkte.get(sieger) + 1);
+        if (sieger && punkte.get(sieger) >= t.option.ziel) break;
+        const weiter = await t.zeige({
+          titel: sieger ? `Punkt für ${sieger.name}` : 'Kein Punkt', text: grund, oben: true,
+          inhalt: t.punktetafel(stand()),
+          knoepfe: [{ text: 'Nächste Runde', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+        });
+        if (!weiter) break;
+      }
+      return t.ende({ punkte: stand() });
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Normales Spiel: Wahr oder falsch ---------- -->
+<script>
+SPIELE.push({
+  id: 'wahr-oder-falsch',
+  name: 'Wahr oder falsch',
+  kategorie: 'normal',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '10–25 Min.',
+  kurzbeschreibung: 'Kuriose Behauptungen. Wer lässt sich reinlegen?',
+  farbe: '#D9C8FF',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="21" cy="22" r="18" fill="currentColor"/><path d="M12.500 22.500l6 6.500L29.500 16" fill="none" stroke="#F2F6EC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="43" cy="42" r="17" fill="#F2F6EC" stroke="currentColor" stroke-width="3.400"/><path d="M36.500 35.500l13 13M49.500 35.500l-13 13" stroke="#D3202F" stroke-width="5" stroke-linecap="round"/></svg>',
+  regeln: [
+    'Lest die Behauptung laut vor.',
+    'Entscheidet euch, ohne euch abzusprechen: am Handy reihum oder alle gleichzeitig per Daumen.',
+    'Danach kommt die Auflösung mit einer kurzen Erklärung.',
+    'Wer richtig lag, bekommt 1 Punkt.'
+  ],
+  optionen: [
+    { id: 'fragen', name: 'Behauptungen', werte: [[5, '5'], [10, '10'], [15, '15']], standard: 10 },
+    { id: 'abgabe', name: 'So wird geantwortet', werte: [['handy', 'Am Handy'], ['daumen', 'Per Daumen']], standard: 'handy' }
+  ],
+
+  async start(t) {
+    const punkte = new Map(t.spieler.map(s => [s, 0]));
+    const stand = () => t.spieler.map(s => ({ name: s.name, wert: punkte.get(s) }));
+    const daumen = t.option.abgabe === 'daumen';
+
+    for (let runde = 1; runde <= t.option.fragen; runde++) {
+      const frage = t.ziehe('wahrOderFalsch');
+      await t.zeige({
+        titel: `Behauptung ${runde} von ${t.option.fragen}`, text: daumen ? 'Auf drei: Daumen hoch heißt wahr, Daumen runter heißt falsch.' : 'Laut vorlesen, dann reihum verdeckt antworten.',
+        inhalt: t.karte(frage.aussage), knoepfe: [{ text: daumen ? 'Auflösen' : 'Antworten', art: 'haupt' }]
+      });
+
+      const start = (runde - 1) % t.spieler.length;
+      let richtige = [];
+      if (!daumen) {
+        for (const s of [...t.spieler.slice(start), ...t.spieler.slice(0, start)]) {
+          const antwort = await t.zeige({
+            titel: 'Gib das Handy an', name: s.name, text: frage.aussage,
+            inhalt: fertig => t.h('div', { klasse: 'entscheidung' },
+              t.h('button', { type: 'button', onclick: () => fertig(true) }, 'Wahr'),
+              t.h('button', { type: 'button', onclick: () => fertig(false) }, 'Falsch'))
+          });
+          if (antwort === frage.wahr) richtige.push(s);
+        }
+      }
+      t.ton.gong();
+      await t.zeige({
+        text: frage.aussage,
+        inhalt: [t.karte(frage.wahr ? 'Wahr' : 'Falsch', { oben: 'Das ist' }), t.h('p', { klasse: 'erklaerung' }, frage.info)],
+        knoepfe: [{ text: 'Wer lag richtig?', art: 'haupt' }]
+      });
+      if (daumen) richtige = await t.waehle({ titel: 'Wer lag richtig?', text: 'Alle antippen, die richtig lagen.', mehrere: true, auchNiemand: true });
+      for (const s of richtige) punkte.set(s, punkte.get(s) + 1);
+
+      const letzte = runde === t.option.fragen;
+      const weiter = await t.zeige({
+        titel: richtige.length === t.spieler.length ? 'Alle lagen richtig' : richtige.length > 3 ? `${richtige.length} von euch lagen richtig` : richtige.length ? `Richtig: ${t.aufzaehlung(richtige.map(s => s.name))}` : 'Niemand lag richtig', oben: true,
+        inhalt: t.punktetafel(stand()),
+        knoepfe: letzte ? [{ text: 'Zum Ergebnis', wert: true, art: 'haupt' }] : [{ text: 'Nächste Behauptung', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+      });
+      if (!weiter) break;
+    }
+    return t.ende({ punkte: stand() });
+  }
+});
 </script>
 
 

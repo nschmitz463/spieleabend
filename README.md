@@ -15,7 +15,12 @@ Browser öffnen.
 | Ich hab noch nie | Begriffe erklären |
 | Wer würde eher | Wahrheit oder Pflicht |
 | Kings Cup | Bombe |
-| | Chooser |
+| Mäxchen | Chooser |
+| Pferderennen | Stirnraten |
+| Busfahrer | Stille Post |
+| Dies oder das | Werwolf |
+| | Reaktionsduell |
+| | Wahr oder falsch |
 
 Bei Saufspielen gilt: höchstens 3 Schlucke auf einmal, jede Aufgabe darf
 ausfallen, und wer alkoholfrei spielt, bekommt kleine Aufgaben statt Schlucken.
@@ -39,6 +44,15 @@ kopieren und ändern:
 ```js
 { frage: 'Wie viele Tasten hat ein normales Klavier?', antwort: 88, einheit: 'Tasten' },
 { wort: 'Regenbogen', verboten: ['Farben', 'Regen', 'Sonne', 'Himmel', 'bunt'] },
+{ aussage: 'Koalas sind Bären.', wahr: false, info: 'Sie sind Beuteltiere, wie Kängurus und Wombats.' },
+['Pizza', 'Döner'],
+```
+
+Bei Stirnraten ist jede Kategorie eine eigene Liste. Eine neue Kategorie
+erscheint von selbst zur Auswahl:
+
+```js
+'Bei uns zu Hause': ['Omas Sessel', 'Der alte Toaster', 'Balkon'],
 ```
 
 `{spieler}` in einem Text wird im Spiel durch den Namen einer anderen Person
