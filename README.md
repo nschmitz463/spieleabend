@@ -1,0 +1,92 @@
+# Spieleabend
+
+Partyspiele für 2 bis 12 Leute. Ein Handy genügt, es wird herumgegeben.
+Keine Anmeldung, keine Werbung, keine Installation.
+
+Alles steckt in einer einzigen Datei: `index.html`. Zum Spielen die Datei im
+Browser öffnen.
+
+## Spiele
+
+| Saufspiele | Normale Spiele |
+| --- | --- |
+| Verräter | Impostor |
+| Eskalation | Schätzduell |
+| Ich hab noch nie | Begriffe erklären |
+| Wer würde eher | Wahrheit oder Pflicht |
+| Kings Cup | Bombe |
+
+Bei Saufspielen gilt: höchstens 3 Schlucke auf einmal, jede Aufgabe darf
+ausfallen, und wer alkoholfrei spielt, bekommt kleine Aufgaben statt Schlucken.
+
+## Neue Fragen hinzufügen
+
+1. `index.html` in einem Texteditor öffnen.
+2. Nach `1. INHALTE` suchen. Dort steht für jedes Spiel eine Liste.
+3. Eine neue Zeile in die passende Liste schreiben, in Anführungszeichen und
+   mit Komma am Ende:
+
+```js
+ichHabNochNie: [
+  'im Kino geschlafen.',
+  'mein eigenes Handy angerufen, um es zu finden.',   // neu
+```
+
+Manche Listen haben mehrere Angaben pro Eintrag. Am einfachsten eine Zeile
+kopieren und ändern:
+
+```js
+{ frage: 'Wie viele Tasten hat ein normales Klavier?', antwort: 88, einheit: 'Tasten' },
+{ wort: 'Regenbogen', verboten: ['Farben', 'Regen', 'Sonne', 'Himmel', 'bunt'] },
+```
+
+`{spieler}` in einem Text wird im Spiel durch den Namen einer anderen Person
+ersetzt (bei Verräter, Eskalation und Wahrheit oder Pflicht).
+
+## Neues Spiel hinzufügen
+
+In `index.html` nach `NEUE SPIELE HIER` suchen, diesen Block direkt darunter
+einfügen und anpassen. Startseite, Suche und Filter übernehmen das Spiel von selbst.
+
+```html
+<script>
+SPIELE.push({
+  id: 'komplimente',                 // eindeutig, ohne Leerzeichen
+  name: 'Komplimente',
+  kategorie: 'normal',               // 'normal' oder 'saufen'
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '5 Min.',
+  kurzbeschreibung: 'Reihum etwas Nettes sagen.',
+  farbe: '#FFB3C7',                  // helle Farbe, die Schrift darauf ist dunkel
+  regeln: ['Wer dran ist, liest die Karte vor und antwortet.'],
+
+  async start(t) {
+    for (const person of t.mische(t.spieler)) {
+      await t.zeige({
+        titel: 'An der Reihe ist', name: person.name,
+        inhalt: t.karte(t.ziehe('komplimente')),
+        knoepfe: [{ text: 'Weiter', art: 'haupt' }]
+      });
+    }
+    return t.ende({ titel: 'Das war schön' });
+  }
+});
+</script>
+```
+
+Dazu gehört eine eigene Liste, direkt unter der Zeile `const INHALTE = {`:
+
+```js
+komplimente: [
+  'Was kann die Person links von dir besonders gut?',
+  'Wer hat dich zuletzt zum Lachen gebracht?'
+],
+```
+
+`t.ziehe('name')` nimmt immer den nächsten Eintrag und wiederholt nichts, bis
+alle dran waren. Weitere Bausteine wie verdeckte Karten, Namen antippen oder
+Schlucke verteilen sind in `index.html` unter `DER TISCH` aufgelistet.
+
+Ein eigenes Symbol ist freiwillig: `symbol: '<svg viewBox="0 0 64 64">…</svg>'`.
+Ohne Angabe erscheint ein Würfel.

@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082E27">
+<meta name="description" content="Partyspiele für 2 bis 12 Leute, ein Handy genügt.">
+<title>Spieleabend</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='24' y='24' width='36' height='36' rx='8' fill='%234DBBFF'/%3E%3Ccircle cx='24' cy='24' r='20' fill='%23FF9130'/%3E%3C/svg%3E">
+<style>
+/* =====================================================================
+   GESTALTUNG
+   Grundidee: ein flaschengrüner Tisch. Saufspiele sind runde Bierdeckel
+   in warmen Farben, normale Spiele sind eckige Karten in kühlen Farben.
+   --g ist immer die Farbe des gerade gezeigten Spiels.
+   ===================================================================== */
+:root {
+  --tisch: #082E27;
+  --boden: var(--tisch);
+  --dialog: #17433A;
+  --kreide: #F2F6EC;
+  --leise: #B4CFC5;
+  --tinte: #081C18;
+  --flaeche: rgb(150 255 215 / .09);
+  --flaeche-hell: rgb(165 255 220 / .17);
+  --linie: rgb(255 255 255 / .2);
+  --g: var(--kreide);
+  --ecke: 14px;
+  --gross: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", system-ui, sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  background: var(--tisch); color: var(--kreide);
+  font: 400 17px/1.45 var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+body.im-spiel {
+  --flaeche: color-mix(in srgb, var(--g) 13%, transparent);
+  --flaeche-hell: color-mix(in srgb, var(--g) 24%, transparent);
+  background: var(--boden);
+}
+/* Im Spiel bekommt der Tisch einen dunklen Ton der Spielfarbe */
+@supports (color: oklch(from red l c h)) {
+  body.im-spiel { --leise: oklch(from var(--g) .84 calc(c * .3) h); --boden: oklch(from var(--g) .235 calc(c * .42) h); --dialog: oklch(from var(--g) .3 calc(c * .42) h); }
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+p, li { text-wrap: pretty; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--gross); font-stretch: 75%; font-weight: 700; line-height: 1.05; text-wrap: balance; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+svg { display: block; width: 100%; height: 100%; }
+:focus-visible { outline: 3px solid var(--kreide); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+[hidden] { display: none !important; }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { display: inline-block; width: 1.25em; height: 1.25em; flex: none; }
+
+/* ---- Knöpfe ---- */
+.knopf {
+  display: flex; align-items: center; justify-content: center; gap: .5em;
+  width: 100%; min-height: 60px; padding: 10px 20px;
+  border-radius: var(--ecke); background: var(--flaeche-hell);
+  font-size: 19px; font-weight: 700; line-height: 1.2; text-align: center;
+}
+.knopf.haupt { background: var(--g); color: var(--tinte); }
+.knopf.leise { min-height: 52px; background: none; color: var(--leise); font-size: 17px; font-weight: 600; }
+.knopf:active:not(:disabled) { transform: translateY(2px); }
+.knopf:disabled { opacity: .38; cursor: default; }
+.rundknopf {
+  display: grid; place-items: center; width: 48px; height: 48px; flex: none;
+  border-radius: 50%; background: var(--flaeche-hell);
+}
+.rundknopf .icon { width: 24px; height: 24px; }
+
+/* ---- Startseite ---- */
+.start { max-width: 1120px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.kopf h1 { font-size: clamp(50px, 15vw, 92px); line-height: .95; letter-spacing: -.01em; }
+.runde { margin-top: 20px; }
+.zeile { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.zeile h2 { font-size: 26px; }
+.zeile span { color: var(--leise); font-size: 16px; }
+.namen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.namen:empty { display: none; }
+.namensschild {
+  display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 14px;
+  border-radius: 10px; background: var(--kreide); color: var(--tinte); font-weight: 700;
+}
+.namensschild .icon { width: 17px; height: 17px; opacity: .65; }
+.namensschild .tropfen { opacity: 1; color: #0878B8; }
+.eintragen { display: flex; gap: 8px; margin-top: 12px; }
+.feldchen {
+  width: 100%; min-width: 0; min-height: 54px; padding: 8px 16px; border-radius: 12px;
+  border: 2px solid var(--linie); background: rgb(0 0 0 / .22); color: var(--kreide); font-size: 18px;
+}
+.feldchen::placeholder { color: var(--leise); opacity: 1; }
+.feldchen:focus { outline: none; border-color: var(--kreide); }
+.eintragen .knopf { width: auto; min-height: 54px; background: var(--kreide); color: var(--tinte); }
+.meldung { min-height: 1.45em; margin-top: 8px; color: var(--leise); font-size: 16px; }
+.meldung.wichtig { color: #FFD034; font-weight: 600; }
+
+.werkzeug { display: grid; gap: 10px; margin-top: 14px; }
+.suche { position: relative; }
+.suche .icon { position: absolute; left: 15px; top: 16px; width: 22px; height: 22px; color: var(--leise); pointer-events: none; }
+.suche .feldchen { padding-left: 48px; }
+.filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter button {
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 0 9px; border-radius: 10px; background: var(--flaeche);
+  font: 600 18px/1 var(--gross); font-stretch: 75%; white-space: nowrap;
+}
+.filter button[aria-pressed="true"] { background: var(--kreide); color: var(--tinte); }
+.filter .icon { width: 22px; height: 22px; }
+@media (max-width: 479px) {
+  .filter { gap: 5px; }
+  .filter button { padding: 0 6px; font-size: 16.5px; }
+  .filter .favoriten { flex: 0 0 44px; }
+  .filter .favoriten > span:last-child { display: none; }
+}
+.form { display: inline-block; width: .72em; height: .72em; flex: none; }
+.form.saufen { border-radius: 50%; background: #FF9130; }
+.form.normal { border-radius: 3px; background: #4DBBFF; }
+
+.gruppe { margin-top: 28px; }
+.gruppe h2 { display: flex; align-items: center; gap: 10px; font-size: 32px; }
+.regal { display: grid; gap: 10px; margin-top: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.spielkarte { position: relative; display: flex; border-radius: 20px; background: var(--flaeche); }
+.spielkarte-haupt { display: flex; gap: 14px; flex: 1; min-width: 0; padding: 14px; text-align: left; border-radius: inherit; }
+.spielkarte-haupt:active .marke { transform: rotate(0) scale(.95); }
+.spielkarte h3 { padding-right: 38px; font-size: 25px; }
+.spielkarte p { margin-top: 3px; color: var(--leise); font-size: 16px; line-height: 1.35; }
+.daten { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 16px; font-weight: 600; }
+.daten span { display: flex; align-items: center; gap: 6px; }
+.daten .icon { width: 18px; height: 18px; }
+.grund { margin-top: 8px; color: var(--kreide); font-size: 16px; font-weight: 700; }
+.stern { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--leise); }
+.stern .icon { width: 25px; height: 25px; }
+.stern[aria-pressed="true"] { color: #FFD034; }
+.stern[aria-pressed="true"] svg { fill: currentColor; }
+.gesperrt .marke { filter: grayscale(1); opacity: .42; }
+.gesperrt h3, .gesperrt p, .gesperrt .daten { opacity: .55; }
+.leer { margin-top: 28px; padding: 26px 20px; border-radius: 20px; background: var(--flaeche); }
+.leer p { margin-bottom: 16px; }
+.fuss { margin-top: 36px; color: var(--leise); font-size: 15px; }
+
+/* Marke: das kleine Spielsymbol, rund = Saufspiel, eckig = normales Spiel */
+.marke {
+  position: relative; display: grid; place-items: center; flex: none; align-self: flex-start;
+  width: 88px; height: 88px; padding: 16px; background: var(--g); color: var(--tinte);
+  transform: rotate(var(--dreh, 0deg)); transition: transform .15s;
+}
+.marke::after { content: ""; position: absolute; inset: 5px; border: 2px solid currentColor; opacity: .28; border-radius: inherit; }
+.marke.saufen { border-radius: 50%; }
+.marke.normal { border-radius: 16px; }
+.marke.normal::after { border-radius: 11px; }
+
+/* ---- Spielbühne ---- */
+.buehne { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; max-width: 600px; margin: 0 auto; }
+.spielkopf { display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 14px 6px; }
+.spielkopf strong { flex: 1; min-width: 0; font: 700 clamp(19px, 5.5vw, 24px)/1.1 var(--gross); font-stretch: 75%; color: var(--g); }
+.spielkopf .knopf { width: auto; min-height: 48px; padding: 0 16px; font-size: 16px; }
+.bild { flex: 1; display: flex; flex-direction: column; padding: 8px 16px 0; }
+.bild > h1 { font-size: clamp(32px, 9.4vw, 46px); }
+.bild > h1.person { font-size: clamp(38px, 12vw, 58px); overflow-wrap: anywhere; }
+.bild > h1.person small { font-size: 23px; }
+.bild > h1 small { display: block; font-size: .62em; font-weight: 600; color: var(--leise); }
+.bild > .unter { margin-top: 8px; color: var(--leise); font-size: 18px; }
+.inhalt { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 16px 0; }
+.inhalt.oben { justify-content: flex-start; }
+.leiste {
+  position: sticky; bottom: 0; display: grid; gap: 8px; z-index: 2; margin: 0 -16px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--boden) 14px);
+}
+.leiste.paar { grid-template-columns: 1fr 1fr; }
+.leiste.paar .breit { grid-column: 1 / -1; }
+
+/* Der große Deckel: Rückseite mit Symbol, Vorderseite mit Text */
+.deckel { width: clamp(240px, min(84vw, 45vh), 400px); aspect-ratio: 1; margin: 4px auto 10px; perspective: 1100px; }
+@supports (height: 1dvh) { .deckel { width: clamp(240px, min(84vw, 45dvh), 400px); } }
+.dreher { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .38s cubic-bezier(.3, 1.3, .5, 1); }
+.offen > .dreher { transform: rotateY(180deg); }
+.seite {
+  position: absolute; inset: 0; display: grid; place-items: center; align-content: center;
+  background: var(--g); color: var(--tinte); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 7px 0 rgb(0 0 0 / .34); text-align: center;
+}
+.seite::before { content: ""; position: absolute; inset: 3.4%; border: 2px solid currentColor; opacity: .28; border-radius: inherit; pointer-events: none; }
+.deckel.saufen .seite { border-radius: 50%; }
+.deckel.normal .seite { border-radius: 30px; }
+.deckel.normal .seite::before { border-radius: 21px; }
+.vorne { transform: rotateY(180deg); }
+.hinten .symbol { width: 38%; margin: 0 auto; }
+.hinten p { margin-top: 10px; font: 700 23px/1.1 var(--gross); font-stretch: 75%; }
+.feld { position: absolute; inset: 9% 7%; display: flex; align-items: center; justify-content: center; }
+.deckel.saufen .feld { inset: 20% 11%; }
+.passt { max-width: 100%; font: 700 32px/1.14 var(--gross); font-stretch: 75%; text-wrap: balance; }
+.passt small { display: block; font: 600 max(15px, .46em)/1.25 var(--text); }
+.passt small:first-child { margin-bottom: .35em; }
+.passt small:last-child { margin-top: .4em; }
+.halten { cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 30px; }
+.halten.saufen { border-radius: 50%; }
+
+/* Namen zum Antippen */
+.wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wahl button {
+  min-width: 0; min-height: 64px; padding: 8px 12px; border-radius: var(--ecke); background: var(--flaeche-hell);
+  font-size: 19px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere;
+}
+.wahl button small { display: block; margin-top: 3px; color: var(--leise); font-size: 15px; font-weight: 500; }
+.wahl button[aria-pressed="true"] { background: var(--g); color: var(--tinte); }
+.wahl button[aria-pressed="true"] small { color: inherit; }
+.wahl .striche { justify-content: center; margin-top: 4px; }
+
+/* Strichliste: ein Strich pro Schluck */
+.striche { display: inline-flex; gap: 3px; vertical-align: middle; }
+.striche svg { width: 9px; height: 30px; }
+.liste { display: grid; gap: 8px; }
+.eintrag { padding: 14px 16px; border-radius: 16px; background: var(--flaeche); }
+.eintrag .zeile { align-items: center; }
+.eintrag .zeile strong { font-size: 20px; overflow-wrap: anywhere; min-width: 0; }
+.eintrag .zeile .menge { display: flex; align-items: center; gap: 10px; flex: none; color: var(--kreide); font-size: 18px; font-weight: 700; }
+.eintrag .striche { color: var(--g); }
+.eintrag p { margin-top: 4px; }
+.eintrag.uebersprungen p { text-decoration: line-through; opacity: .5; }
+.mini { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.mini button { min-height: 44px; color: var(--g); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.erlaubt { color: var(--leise); font-size: 16px; text-align: center; }
+
+/* Tabellen, Regeln, Schalter */
+.tafel { display: grid; gap: 6px; }
+.tafel li { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; background: var(--flaeche); font-size: 19px; }
+.tafel li.erster { background: var(--g); color: var(--tinte); }
+.tafel.zweispaltig { grid-template-columns: 1fr 1fr; }
+.tafel.zweispaltig li { gap: 4px; min-width: 0; padding: 10px 8px 10px 12px; font-size: 17px; line-height: 1.2; }
+.tafel .platz { width: 1.6em; font: 700 22px/1 var(--gross); font-stretch: 75%; }
+.tafel .name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.regeln { display: grid; gap: 10px; }
+.regeln li { position: relative; padding-left: 24px; }
+.regeln li::before { content: ""; position: absolute; left: 0; top: .42em; width: 11px; height: 11px; background: var(--g); border-radius: 3px; }
+.saufen .regeln li::before, .regeln.saufen li::before { border-radius: 50%; }
+.vorschau { display: flex; align-items: center; gap: 16px; }
+.vorschau .marke { width: 96px; height: 96px; align-self: center; }
+.vorschau h1 { font-size: clamp(34px, 10vw, 48px); }
+.vorschau .daten { margin-top: 6px; }
+.block { display: grid; gap: 10px; }
+.block h2 { font-size: 23px; }
+.block > p { color: var(--leise); font-size: 16px; }
+.segmente { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgb(0 0 0 / .25); }
+.segmente button { min-height: 48px; padding: 4px 6px; border-radius: 11px; font-size: 17px; font-weight: 600; line-height: 1.15; }
+.segmente button[aria-pressed="true"] { background: var(--g); color: var(--tinte); font-weight: 700; }
+.schalter { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 56px; text-align: left; font-weight: 600; }
+.schalter i { position: relative; width: 56px; height: 32px; flex: none; border-radius: 99px; background: var(--flaeche-hell); box-shadow: inset 0 0 0 2px var(--linie); }
+.schalter i::after { content: ""; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; background: var(--leise); transition: transform .15s; }
+.schalter[aria-checked="true"] i { background: var(--g); box-shadow: none; }
+.schalter[aria-checked="true"] i::after { transform: translateX(24px); background: var(--tinte); }
+
+/* Dialoge und Kurzmeldung */
+dialog {
+  width: min(94vw, 460px); max-height: 88vh; padding: 22px 20px 18px; border: 0; border-radius: 24px;
+  background: var(--dialog); color: var(--kreide); overflow: auto; overscroll-behavior: contain;
+}
+dialog::backdrop { background: rgb(3 14 12 / .74); }
+dialog h2 { font-size: 30px; }
+dialog .dialog-inhalt { display: grid; gap: 14px; margin: 12px 0 18px; }
+dialog .leiste { position: static; margin: 0; padding: 0; background: none !important; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20; width: max-content; max-width: min(92vw, 440px);
+  padding: 14px 18px; border-radius: 14px; background: var(--kreide); color: var(--tinte); font-weight: 700;
+  transform: translate(-50%, 30px); opacity: 0; pointer-events: none; transition: .2s;
+}
+.toast.da { transform: translate(-50%, 0); opacity: 1; }
+
+/* Konfetti am Spielende */
+.konfetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.konfetti i { position: absolute; top: -20px; width: 14px; height: 14px; animation: fallen 1.7s cubic-bezier(.3, .2, .7, 1) forwards; }
+.konfetti.saufen i { border-radius: 50%; }
+.konfetti.normal i { border-radius: 3px; }
+@keyframes fallen { to { transform: translate(var(--x), 105vh) rotate(var(--r)); } }
+
+/* ---- Einzelne Spiele ---- */
+.riesig { font: 700 clamp(90px, 34vw, 190px)/1 var(--gross); font-stretch: 75%; color: var(--g); text-align: center; animation: aufploppen .28s cubic-bezier(.3, 1.6, .5, 1); }
+.riesig.klein { font-size: 68px; animation: none; }
+.riesig.bumm { font-size: clamp(80px, 27vw, 170px); color: #FF5A48; }
+@keyframes aufploppen { from { transform: scale(.6); } }
+
+/* Eskalation */
+.regelzeile { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.regelzeile span { flex: 1; }
+.regelzeile button { min-height: 44px; padding: 0 12px; color: var(--leise); font-size: 15px; font-weight: 600; }
+
+/* Kings Cup */
+.spielblatt {
+  position: relative; display: grid; place-items: center; align-content: center; width: 146px; height: 204px; margin: 0 auto; border-radius: 14px;
+  background: var(--g); color: var(--tinte); box-shadow: 0 7px 0 rgb(0 0 0 / .34); font-weight: 600;
+}
+.spielblatt b { font: 700 62px/1 var(--gross); font-stretch: 75%; }
+.spielblatt.stapel::after { content: ""; position: absolute; inset: 9px; border: 2px solid currentColor; border-radius: 8px; opacity: .3; }
+.deckel.blatt { width: 146px; height: 204px; aspect-ratio: auto; margin-bottom: 12px; }
+.deckel.blatt .spielblatt { position: absolute; width: auto; height: auto; }
+.deckel.blatt .seite::before { inset: 9px; border-radius: 8px; }
+.spielblatt.offenes { background: #FBFCF6; }
+.spielblatt.offenes b { font-size: 88px; }
+.deckel.blatt .offenes::before { opacity: 0; }
+.spielblatt.rot { color: #D3202F; }
+.farbzeichen { width: 52px; height: 52px; margin-top: 6px; }
+.kartenregel { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 14px; border-radius: 14px; background: var(--flaeche); text-align: left; }
+.kartenregel b { width: 38px; flex: none; font: 700 32px/1 var(--gross); font-stretch: 75%; color: var(--g); text-align: center; }
+.kartenregel strong, .kartenregel small { display: block; }
+.kartenregel small { color: var(--leise); font-size: 15px; line-height: 1.3; }
+textarea.feldchen { padding: 12px 16px; line-height: 1.35; resize: vertical; }
+
+/* Schätzduell */
+.anzeige { display: block; padding: 6px 12px; border-radius: var(--ecke); background: rgb(0 0 0 / .28); font: 700 46px/1.25 var(--gross); font-stretch: 75%; text-align: center; }
+.anzeige.leerfeld { color: var(--leise); font-weight: 400; }
+.tasten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tasten button { min-height: 56px; border-radius: var(--ecke); background: var(--flaeche-hell); font: 700 28px/1 var(--gross); font-stretch: 75%; }
+.tasten button:last-child { font-size: 20px; }
+.tasten button:active { background: var(--g); color: var(--tinte); }
+
+/* Begriffe erklären */
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.teams > div { display: grid; gap: 8px; }
+.teams h2 { padding-bottom: 6px; border-bottom: 4px solid var(--team); font-size: 24px; }
+.teams button { min-width: 0; min-height: 52px; padding: 6px 10px; border-radius: var(--ecke); background: var(--flaeche-hell); font-weight: 700; overflow-wrap: anywhere; }
+.spielstand { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spielstand > div { padding: 14px; border-radius: 18px; background: var(--team); color: var(--tinte); text-align: center; font-weight: 700; }
+.spielstand b { display: block; font: 700 72px/1.05 var(--gross); font-stretch: 75%; }
+.zeituhr { display: flex; align-items: center; gap: 14px; }
+.zeituhr b { width: 1.3em; font: 700 48px/1 var(--gross); font-stretch: 75%; color: var(--g); }
+.zeituhr span { flex: 1; height: 14px; border-radius: 99px; background: var(--flaeche-hell); overflow: hidden; }
+.zeituhr i { display: block; height: 100%; background: var(--g); transform-origin: left; transition: transform .2s linear; }
+.zeituhr.knapp b { color: #FF7A69; }
+.zeituhr.knapp i { background: #FF7A69; }
+.begriff { padding: 20px 16px 18px; border-radius: 26px; background: var(--g); color: var(--tinte); text-align: center; box-shadow: 0 7px 0 rgb(0 0 0 / .34); }
+.begriff h1 { font-size: clamp(36px, 11vw, 56px); }
+.begriff ul { margin-top: 12px; padding-top: 8px; border-top: 3px solid currentColor; }
+.begriff li { font-size: 23px; font-weight: 600; line-height: 1.5; }
+.begriff li::before { content: "\00d7"; margin-right: .35em; color: #B3180C; font-weight: 800; }
+
+/* Wahrheit oder Pflicht */
+.entscheidung { display: grid; gap: 12px; }
+.entscheidung button { min-height: 118px; border-radius: 26px; font: 700 42px/1 var(--gross); font-stretch: 75%; }
+.entscheidung button:first-child { background: var(--g); color: var(--tinte); box-shadow: 0 7px 0 rgb(0 0 0 / .34); }
+.entscheidung button:last-child { background: var(--kreide); color: var(--tinte); box-shadow: 0 7px 0 rgb(0 0 0 / .34); }
+
+/* Bombe */
+.bombe { width: min(70vw, 300px); margin: 0 auto; padding: 34px; border-radius: 40px; background: var(--g); color: var(--tinte); animation: beben .34s linear infinite; }
+@keyframes beben { 25% { transform: rotate(-1.800deg) scale(1.010); } 75% { transform: rotate(1.800deg) scale(.99); } }
+
+/* Handy im Querformat: Knöpfe rechts neben dem Inhalt statt darüber */
+@media (orientation: landscape) and (max-height: 500px) {
+  .buehne { max-width: 900px; }
+  .bild { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 32%); grid-template-rows: auto auto 1fr; column-gap: 20px; align-content: start; }
+  .bild > * { grid-column: 1; }
+  .bild > .leiste { grid-column: 2; grid-row: 1 / span 3; align-self: start; position: sticky; top: 8px; bottom: auto; margin: 0; padding: 0 0 10px; background: none; }
+  .bild > .leiste.paar { grid-template-columns: 1fr; }
+  .bild > .leiste .knopf { min-height: 48px; font-size: 17px; }
+  .bild > h1.person { font-size: 38px; }
+  .inhalt { justify-content: flex-start; padding: 8px 0 14px; }
+  .deckel:not(.blatt), .bombe { width: 210px; }
+  .bombe { padding: 24px; }
+  .begriff { padding: 10px 14px; }
+  .begriff h1 { font-size: 38px; }
+  .begriff ul { display: grid; grid-template-columns: 1fr 1fr; margin-top: 6px; }
+}
+
+/* Animationen aus */
+.ruhig *, .ruhig *::before, .ruhig *::after { animation: none !important; transition: none !important; }
+
+@media (min-width: 760px) {
+  .start { padding-left: 28px; padding-right: 28px; }
+  .eintragen { max-width: 520px; }
+  .werkzeug { grid-template-columns: minmax(200px, 1fr) auto; align-items: center; }
+  .werkzeug .filter { grid-column: 1 / -1; }
+  .filter button { flex: none; padding: 0 18px; }
+  .werkzeug > .knopf { width: auto; min-height: 54px; }
+}
+</style>
+</head>
+<body>
+
+<main id="app"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Für den Spieleabend muss JavaScript eingeschaltet sein.</p></noscript>
+
+
+<!-- ===================================================================
+     1. INHALTE
+     Hier stehen alle Fragen, Aufgaben und Wörter. Zum Ergänzen einfach
+     eine neue Zeile in die passende Liste schreiben und das Komma am
+     Zeilenende nicht vergessen. {spieler} wird im Spiel durch den Namen
+     einer zufälligen anderen Person ersetzt.
+     =================================================================== -->
+<script>
+const INHALTE = {
+
+  /* Kleine Aufgaben für alle, die alkoholfrei spielen */
+  ersatzaufgaben: [
+    'Nenne in 10 Sekunden fünf Obstsorten.',
+    'Mach ein Tiergeräusch, bis jemand das Tier errät.',
+    'Erfinde einen Namen für eine Band aus dieser Runde.',
+    'Steh 10 Sekunden lang auf einem Bein.',
+    'Sprich deinen nächsten Satz wie in den Nachrichten.',
+    'Erzähl einen richtig schlechten Witz.',
+    'Zähl von 20 rückwärts bis 0, ohne zu stocken.',
+    'Finde drei Reime auf „Tisch“.',
+    'Beschreib dein Getränk wie ein Weinkenner.',
+    'Sag dreimal schnell „Blaukraut bleibt Blaukraut“.',
+    'Summ ein Lied, bis es jemand errät. Nach 30 Sekunden ist Schluss.',
+    'Friere 10 Sekunden lang als Statue ein.',
+    'Nenne drei Dinge im Raum, die mit B anfangen.',
+    'Gib der Runde einen völlig nutzlosen Lebenstipp.',
+    'Bilde einen Satz, in dem jedes Wort mit S anfängt.',
+    'Stell mit den Händen ein Tier dar, bis es jemand errät.',
+    'Verrate, welche Superkraft du gern hättest und wofür.',
+    'Kommentiere 10 Sekunden lang wie beim Fußball, was gerade im Raum passiert.',
+    'Verkauf der Runde in einem Satz einen Gegenstand vom Tisch.',
+    'Nenne vier Hauptstädte in 10 Sekunden.',
+    'Buchstabiere deinen Namen rückwärts.',
+    'Flüstere, bis du wieder dran bist.',
+    'Mal mit dem Finger ein Tier in die Luft, bis es jemand errät.',
+    'Mach das Geräusch einer Maschine nach, bis sie jemand erkennt.',
+    'Erfinde eine glaubwürdige Ausrede fürs Zuspätkommen.',
+    'Nenne drei Dinge, die auf einer einsamen Insel völlig nutzlos wären.',
+    'Klatsch einen Rhythmus vor, den alle nachklatschen.',
+    'Sag „Danke“ in vier Sprachen.',
+    'Mach jemandem in der Runde ein ehrliches Kompliment.',
+    'Beschreib deinen Tag in genau drei Wörtern.',
+    'Erfinde einen Werbespruch für Leitungswasser.',
+    'Zähl in Dreierschritten bis 30.',
+    'Zeig deine beste Siegerpose.',
+    'Spiel einen bekannten Film in 10 Sekunden nach.',
+    'Erkläre einen Toaster, ohne „Brot“ oder „Toast“ zu sagen.',
+    'Erfinde ein neues Wort und erkläre, was es bedeutet.',
+    'Erzähl, was du mit einem geschenkten freien Tag machen würdest.',
+    'Dirigiere 10 Sekunden lang ein unsichtbares Orchester.',
+    'Denk dir einen Trinkspruch fürs Wassertrinken aus.',
+    'Nenne das ganze Alphabet, aber überspring jeden Vokal.',
+    'Sag die Monate rückwärts auf.',
+    'Lob den Gegenstand links von dir 10 Sekunden lang in den höchsten Tönen.'
+  ],
+
+  /* Verräter: geheime Aufgaben */
+  verraeter: [
+    'Bring jemanden dazu, dir sein Glas zu geben.',
+    'Bring jemanden dazu, ein Lied zu summen oder zu singen.',
+    'Bring jemanden dazu, das Wort „Urlaub“ zu sagen.',
+    'Bring jemanden dazu aufzustehen, ohne direkt darum zu bitten.',
+    'Bring jemanden dazu, dir ein Foto auf dem Handy zu zeigen.',
+    'Bring jemanden dazu, auf die Uhr zu schauen.',
+    'Bring jemanden dazu, dir etwas zu essen oder zu trinken zu holen.',
+    'Antworte dreimal hintereinander mit einer Gegenfrage.',
+    'Bring jemanden dazu, ein Tiergeräusch zu machen.',
+    'Bau das Wort „theoretisch“ in drei verschiedene Sätze ein.',
+    'Erzähl eine erfundene Geschichte, die dir jemand glaubt.',
+    'Lenk das Gespräch aufs Wetter, bis jemand anderes mitredet.',
+    'Bring jemanden dazu, dir bei offensichtlichem Quatsch recht zu geben.',
+    'Bring jemanden dazu, ein Wort zu buchstabieren.',
+    'Bring jemanden dazu, laut etwas auszurechnen.',
+    'Mach eine Geste so lange, bis jemand sie unbewusst nachmacht.',
+    'Bring jemanden dazu, dir seinen Platz zu überlassen.',
+    'Bring jemanden dazu, „Hä?“ oder „Wie bitte?“ zu sagen.',
+    'Bring jemanden dazu, einen Witz zu erzählen.',
+    'Bring jemanden dazu, etwas im Internet nachzuschlagen.',
+    'Bring jemanden dazu, den Namen eines Promis zu nennen.',
+    'Bring jemanden dazu, eine Tür oder ein Fenster auf- oder zuzumachen.',
+    'Bring jemanden dazu, von der Schulzeit zu erzählen.',
+    'Bring jemanden dazu, dir einen Film oder eine Serie zu empfehlen.',
+    'Lass dir von jemandem erklären, wie man ein Gericht kocht.',
+    'Bring jemanden dazu, eine Zahl über hundert zu sagen.',
+    'Stoß mit jemandem auf einen völlig absurden Anlass an.',
+    'Gähne so überzeugend, dass jemand mitgähnt.',
+    'Bring jemanden dazu, dir ein Kompliment zu machen.',
+    'Bring jemanden dazu, etwas für dich aufzuheben.',
+    'Verwickle jemanden in eine Diskussion darüber, ob Suppe ein Getränk ist.',
+    'Bring jemanden dazu, an etwas zu riechen.',
+    'Bring jemanden dazu, in die Hände zu klatschen.',
+    'Bring jemanden dazu, einen Dialekt nachzumachen.',
+    'Erwähne drei verschiedene Tiere, ohne dass jemand nachfragt.',
+    'Bring jemanden dazu, zur Decke zu schauen.',
+    'Bring jemanden dazu, dir etwas zu leihen.',
+    'Bring jemanden dazu, eine harmlose Wette mit dir einzugehen.',
+    'Bring jemanden dazu, ein Wort auf Spanisch, Italienisch oder Französisch zu sagen.',
+    'Bring jemanden dazu, die Uhrzeit zu schätzen.',
+    'Finde ein Lieblingsessen heraus, ohne direkt danach zu fragen.',
+    'Bring jemanden dazu, dir zweimal hintereinander mit „Nein“ zu antworten.',
+    'Bring jemanden dazu, die Musik oder das Licht zu ändern.',
+    'Sag dreimal „Das erinnert mich an früher“, ohne dass es jemand anspricht.',
+    'Bring {spieler} dazu, vom letzten Einkauf zu erzählen.',
+    'Bring {spieler} dazu, „Stimmt“ zu sagen.',
+    'Bring {spieler} zum Lachen, ohne einen Witz zu erzählen.',
+    'Bring {spieler} dazu, dir etwas zu erklären, das du längst weißt.',
+    'Plane mit jemandem eine Reise, die nie stattfinden wird.',
+    'Bring jemanden dazu, sein Glas hochzuheben, ohne daraus zu trinken.'
+  ],
+
+  /* Impostor: geheime Wörter, sortiert nach Kategorie */
+  impostor: {
+    'Essen und Trinken': ['Döner', 'Spiegelei', 'Wassermelone', 'Brezel', 'Käsefondue', 'Popcorn', 'Spaghetti', 'Kaffee', 'Currywurst', 'Zuckerwatte'],
+    'Haushalt': ['Zahnbürste', 'Staubsauger', 'Regenschirm', 'Toaster', 'Kühlschrank', 'Wecker', 'Kopfkissen', 'Klobürste', 'Bügeleisen', 'Schlüsselbund'],
+    'Orte': ['Flughafen', 'Schwimmbad', 'Zahnarztpraxis', 'Baumarkt', 'Campingplatz', 'Bibliothek', 'Kino', 'Friseursalon', 'Freizeitpark', 'Tankstelle'],
+    'Tiere': ['Pinguin', 'Igel', 'Giraffe', 'Qualle', 'Papagei', 'Faultier', 'Mücke', 'Eichhörnchen', 'Krokodil', 'Goldfisch'],
+    'Berufe': ['Pilot', 'Bäcker', 'Detektiv', 'Lehrerin', 'Tierärztin', 'Gärtner', 'Clown', 'Richterin', 'Taxifahrer', 'Astronautin'],
+    'Freizeit und Sport': ['Bowling', 'Karaoke', 'Skifahren', 'Schach', 'Yoga', 'Angeln', 'Minigolf', 'Tischtennis', 'Fallschirmspringen', 'Puzzle'],
+    'Feste und Anlässe': ['Hochzeit', 'Silvester', 'Karneval', 'Weihnachtsmarkt', 'Abiball', 'Umzug', 'Kindergeburtstag', 'Oktoberfest', 'Ostern', 'Musikfestival'],
+    'Unterwegs': ['Fahrrad', 'Rolltreppe', 'Stau', 'Koffer', 'Wohnmobil', 'Ampel', 'Zugverspätung', 'Navi', 'Kreuzfahrt', 'Blitzer'],
+    'Fantasie': ['Vampir', 'Zauberstab', 'Zeitmaschine', 'Drache', 'Meerjungfrau', 'Roboter', 'Gespenst', 'Schatzkarte', 'Einhorn', 'Superheld'],
+    'Natur': ['Vulkan', 'Regenbogen', 'Gewitter', 'Schneemann', 'Wasserfall', 'Wüste', 'Mond', 'Kaktus', 'Strand', 'Fliegenpilz']
+  },
+
+  /* Eskalation: Regeln, die bestehen bleiben */
+  eskalation: [
+    'Niemand darf „ja“ oder „nein“ sagen.',
+    'Vor dem Trinken klopfen alle einmal auf den Tisch.',
+    'Gläser werden nur noch mit der linken Hand angefasst.',
+    'Namen sind verboten. Alle heißen ab jetzt „Chef“.',
+    'Wer aufs eigene Handy schaut, bricht die Regel.',
+    'Niemand darf mit dem Finger auf etwas zeigen.',
+    'Alle siezen sich.',
+    'Das Wort „trinken“ ist verboten.',
+    'Steht {spieler} auf, stehen alle auf.',
+    'Wer lacht, sagt danach sofort „Entschuldigung“.',
+    'Fragen dürfen nur mit einer Gegenfrage beantwortet werden.',
+    'Ellbogen auf dem Tisch sind verboten.',
+    'Wer aufstehen will, meldet sich vorher bei {spieler} ab.',
+    'Nach jedem Satz von {spieler} sagen alle „Aha“.',
+    'Englische Wörter sind verboten.',
+    'Niemand darf eine Zahl aussprechen.',
+    'Fluchen ist verboten.',
+    'Niemand darf „ich“ sagen.',
+    'Beim Trinken wird der kleine Finger abgespreizt.',
+    'Niemand darf sich ins Gesicht fassen.',
+    'Überschlagene Beine sind verboten.',
+    '{spieler} darf nur noch flüstern.',
+    'Wer gähnt, wünscht der Runde laut eine gute Nacht.',
+    'Das Wort „aber“ ist verboten.',
+    'Vor jeder Frage muss die Hand gehoben werden.',
+    'Wer sein Glas abstellt, sagt „Gelandet“.',
+    '„Äh“ und „Ähm“ sind verboten.',
+    'Wer den Raum verlässt, verabschiedet sich förmlich.',
+    'Auf jedes „Danke“ antwortet jemand „Sehr gern, Majestät“.',
+    'Tiere dürfen nicht erwähnt werden.',
+    'Kratzt sich {spieler} am Kopf, machen es alle nach. Wer schläft, bricht die Regel.',
+    'Wer jemanden unterbricht, bricht die Regel.',
+    'Arbeit, Schule und Uni sind als Thema verboten.',
+    'Das Wort „Regel“ ist verboten.',
+    'Niemand darf nach der Uhrzeit fragen oder auf die Uhr schauen.',
+    'Dinge werden nur noch mit beiden Händen weitergereicht.',
+    'Das Wort „Handy“ ist verboten.',
+    'Wer etwas vom Tisch nimmt, fragt vorher „Darf ich?“.',
+    'Jedes Getränk heißt ab jetzt „Zaubertrank“.',
+    'Fragen werden gesungen.',
+    'Niemand darf sich anlehnen.',
+    'Wer {spieler} anspricht, beginnt mit einem Kompliment.',
+    'Niemand darf das Wetter erwähnen.',
+    'Beim Reden liegt immer eine Hand auf dem Tisch.',
+    'Wer ein Kompliment bekommt, verbeugt sich.',
+    'Niest jemand, rufen alle „Gesundheit“. Wer es vergisst, bricht die Regel.',
+    'Das Wort „eigentlich“ ist verboten.',
+    'Klatscht {spieler} in die Hände, frieren alle für drei Sekunden ein.'
+  ],
+
+  /* Ich hab noch nie: der Satz geht nach „Ich hab noch nie“ weiter */
+  ichHabNochNie: [
+    'im Kino geschlafen.',
+    'eine Nachricht an die falsche Person geschickt.',
+    'so getan, als hätte ich ein Buch gelesen.',
+    'ein Geschenk weiterverschenkt.',
+    'den Geburtstag eines guten Freundes vergessen.',
+    'im falschen Zug gesessen.',
+    'mich im Supermarkt verlaufen.',
+    'jemanden gegoogelt, den ich gerade erst kennengelernt hatte.',
+    'eine ganze Staffel an einem Tag geschaut.',
+    'eine Ausrede erfunden, um zu Hause zu bleiben.',
+    'unter der Dusche ein ganzes Konzert gegeben.',
+    'über meinen eigenen Witz am lautesten gelacht.',
+    'im Ausland so getan, als könnte ich die Sprache.',
+    'etwas Runtergefallenes trotzdem gegessen.',
+    'mein Handy gesucht, während ich es in der Hand hatte.',
+    'zurückgewunken, obwohl ich gar nicht gemeint war.',
+    'in der Schule gespickt.',
+    'einen Flug oder Zug verpasst.',
+    'eine Pflanze vertrocknen lassen.',
+    'den Streamingzugang von jemand anderem benutzt.',
+    'im Kino mehr für Snacks als fürs Ticket bezahlt.',
+    'nachts um drei noch gekocht.',
+    'zwei verschiedene Socken getragen, ohne es zu merken.',
+    'jemandem die Tür aufgehalten, der viel zu weit weg war.',
+    'mich selbst ausgesperrt.',
+    'ein Kleidungsstück mit Etikett getragen.',
+    'einen ganzen Tag im Schlafanzug verbracht.',
+    'mit einem Haustier ein ernstes Gespräch geführt.',
+    'beim Umzug von Freunden plötzlich keine Zeit gehabt.',
+    'einen Namen vergessen und nie wieder nachgefragt.',
+    'eine Nachricht erst Wochen später beantwortet.',
+    'im Restaurant „sehr lecker“ gesagt und es nicht so gemeint.',
+    'ein Möbelstück falsch zusammengebaut.',
+    'bei einem Spieleabend geschummelt.',
+    'eine Mutprobe bereut.',
+    'den Wecker ausgeschaltet und einfach weitergeschlafen.',
+    'ein Autogramm bekommen.',
+    'im Regen getanzt.',
+    'eine Glastür übersehen.',
+    'mehr als zehn Kilometer am Stück gejoggt.',
+    'etwas im Internet gekauft und nie benutzt.',
+    'mein Essen fotografiert, bevor ich es probiert habe.',
+    'eine Nacht komplett durchgemacht.',
+    'heimlich den letzten Keks gegessen.',
+    'jemandem aus Versehen den falschen Weg erklärt.',
+    'im Stehen geschlafen.',
+    'einen Vortrag komplett improvisiert.',
+    'tagelang einen Ohrwurm von einem Kinderlied gehabt.',
+    'mir selbst die Haare geschnitten.',
+    'auf einer Hochzeit geweint.',
+    'ein Wort jahrelang falsch ausgesprochen.',
+    'nur so getan, als wäre ich sehr beschäftigt.',
+    'an der Kasse gemerkt, dass mein Geld zu Hause liegt.',
+    'ein Flugzeug für ein Ufo gehalten.',
+    'im Fahrstuhl alle Knöpfe gedrückt.',
+    'eine Sprachnachricht von über fünf Minuten verschickt.',
+    'meinen Eltern etwas erst Jahre später gestanden.',
+    'ein Instrument angefangen und wieder aufgegeben.',
+    'bei einem Umzug etwas gefunden, das ich ersetzt hatte.',
+    'eine Einladung angenommen und sofort bereut.'
+  ],
+
+  /* Wer würde eher: die Frage geht nach „Wer würde eher“ weiter */
+  werWuerdeEher: [
+    'eine Zombie-Apokalypse überleben?',
+    'in einer Quizshow eine Million gewinnen?',
+    'aus Versehen berühmt werden?',
+    'den eigenen Geburtstag vergessen?',
+    'im Museum den Alarm auslösen?',
+    'einen Fremden für einen Promi halten?',
+    'sich in der eigenen Stadt verlaufen?',
+    'mit 80 noch auf Festivals gehen?',
+    'ein eigenes Restaurant eröffnen?',
+    'beim Versteckspielen einschlafen?',
+    'ein Huhn als Haustier halten?',
+    'auf einer einsamen Insel als Erstes einen Plan haben?',
+    'trotz drei Stunden Vorsprung einen Flug verpassen?',
+    'im Horrorfilm allein in den Keller gehen?',
+    'spontan nach Island auswandern?',
+    'beim Karaoke das Mikro nicht mehr hergeben?',
+    'sich mit einem Getränkeautomaten streiten?',
+    'heimlich in einer Realityshow mitmachen?',
+    'einen Marathon laufen?',
+    'sich zum Marathon anmelden und dann ausschlafen?',
+    'einen Roman schreiben?',
+    'den Koffer erst eine Stunde vor der Abreise packen?',
+    'mit Tieren reden und eine Antwort erwarten?',
+    'eine Weltreise nur mit Handgepäck machen?',
+    'beim Nudelkochen den Rauchmelder auslösen?',
+    'ins Kanzleramt einziehen?',
+    'ein Geheimnis nach fünf Minuten ausplaudern?',
+    'bei einem Werbespot weinen?',
+    'einen Schatz finden und gleich wieder verlieren?',
+    'mitten in der Nacht anfangen zu putzen?',
+    'im Escape Room die Lösung sofort sehen?',
+    'zur eigenen Party zu spät kommen?',
+    'einen Sommerhit schreiben?',
+    'die Brille suchen, die auf der Nase sitzt?',
+    'zum Mond fliegen, wenn morgen ein Platz frei wäre?',
+    'beim Brettspiel die Regeln neu erfinden?',
+    'alle Passwörter auf einen Zettel schreiben?',
+    'für Milch in den Laden gehen und mit 30 Dingen rauskommen?',
+    'einen Wettbewerb im Nichtstun gewinnen?',
+    'einen Heiratsantrag im Stadion machen?',
+    'zehn Haustiere gleichzeitig haben?',
+    'eine Woche ohne Handy schaffen?',
+    'sich bei einem Stuhl fürs Anrempeln entschuldigen?',
+    'ein Jahr lang auf einem Hausboot leben?',
+    'beim Lügen sofort auffliegen?',
+    'einen Fanclub für Käsebrote gründen?',
+    'einen Sprachkurs anfangen und nach einer Woche aufhören?',
+    'im Winter barfuß zum Briefkasten gehen?',
+    'beim Filmabend als Erstes einschlafen?',
+    'einen Bären durch gutes Zureden vertreiben?',
+    'im Lotto gewinnen und es niemandem erzählen?',
+    'ohne Vorbereitung eine großartige Rede halten?',
+    'beim Tanzen eine neue Bewegung erfinden?',
+    'einem Straßenmusiker spontan Gesellschaft leisten?',
+    'in der Achterbahn die Augen zumachen?'
+  ],
+
+  /* Kings Cup: Startregeln pro Karte und Ideen für einzelne Karten */
+  kingsCup: {
+    regeln: [
+      { karte: '2', titel: 'Du bestimmst', text: 'Such dir eine Person aus. Sie trinkt.', schlucke: 2 },
+      { karte: '3', titel: 'Du selbst', text: 'Diese Karte trifft nur dich.', schlucke: 1 },
+      { karte: '4', titel: 'Hand auf den Tisch', text: 'Alle legen sofort eine Hand flach auf den Tisch. Wer zuletzt dran ist, trinkt.', schlucke: 1 },
+      { karte: '5', titel: 'Daumenmeister', text: 'Leg irgendwann heimlich den Daumen auf den Tisch. Alle machen es nach, wer es zuletzt merkt, trinkt.', schlucke: 1, bleibt: true },
+      { karte: '6', titel: 'Kategorie', text: 'Reihum nennt jeder etwas Passendes. Wem nichts einfällt, trinkt.', schlucke: 2, ideen: 'kategorien' },
+      { karte: '7', titel: 'Himmel', text: 'Alle zeigen sofort nach oben. Wer zuletzt zeigt, trinkt.', schlucke: 1 },
+      { karte: '8', titel: 'Trinkpartner', text: 'Such dir eine Person aus. Trinkt jemand von euch beiden, trinkt die andere Person mit.', schlucke: 1, bleibt: true },
+      { karte: '9', titel: 'Reim', text: 'Reihum sagt jeder einen Reim auf dein Wort. Wem keiner einfällt, trinkt.', schlucke: 2, ideen: 'reimwoerter' },
+      { karte: '10', titel: 'Ich hab noch nie', text: 'Sag etwas, das du noch nie getan hast. Wer es schon getan hat, trinkt.', schlucke: 1 },
+      { karte: 'Bube', titel: 'Neue Regel', text: 'Erfinde eine Regel für alle. Wer sie bricht, trinkt.', schlucke: 1, bleibt: true, ideen: 'regelideen' },
+      { karte: 'Dame', titel: 'Fragenmeister', text: 'Wer dir auf eine Frage antwortet, trinkt.', schlucke: 1, bleibt: true },
+      { karte: 'König', titel: 'Trinkspruch', text: 'Halte einen kurzen Trinkspruch. Danach stoßen alle an und trinken gemeinsam.', schlucke: 1 },
+      { karte: 'Ass', titel: 'Wasserfall', text: 'Aber mit echtem Wasser: Alle trinken ein paar Schlucke Wasser.', schlucke: 0 }
+    ],
+    kategorien: [
+      'Disney-Filme', 'Dinge mit Rädern', 'Biermarken und Limos', 'Comedy-Serien', 'Urlaubsländer', 'Sachen im Handschuhfach', 'Fernsehmoderatoren',
+      'Dinge, die man teilt', 'Kinderspiele', 'Frühstückszutaten', 'Tanzstile', 'Hunderassen', 'Dinge aus Holz', 'Schuhmarken', 'Computerspiele',
+      'Bundesländer', 'Dinge, die kleben', 'Sorten Tee', 'Fußballer', 'Dinge, die man aufbläst', 'Backwaren', 'Olympische Sportarten', 'Lieder über Liebe',
+      'Dinge im Baumarkt', 'Dinosaurier und Urzeittiere', 'Geräusche', 'Dinge, die fliegen', 'Harmlose Schimpfwörter', 'Dinge aus Glas', 'Weltstädte',
+      'Suppen', 'Dinge, die man verleiht', 'Figuren aus Harry Potter', 'Meerestiere', 'Dinge mit Knöpfen', 'Kuchen und Torten', 'Rapper', 'Planeten und Monde',
+      'Hobbys', 'Dinge auf einem Bauernhof', 'Wörter mit doppeltem S', 'Sachen, die man in Folie verpackt'
+    ],
+    reimwoerter: [
+      'Haus', 'Hose', 'Tasse', 'Nacht', 'Bein', 'Tanz', 'Hand', 'Kopf', 'Tisch', 'Baum', 'Licht', 'Hund', 'Dach', 'Glück', 'Stein', 'Wand', 'Socke', 'Katze',
+      'Regen', 'Sonne', 'Ziel', 'Brot', 'Fest', 'Rad', 'Kuchen', 'Schwein', 'Feuer', 'Welt', 'Zug', 'Bett', 'Ball', 'Sand', 'Schuh', 'Geld', 'Reise', 'Zeit',
+      'Ring', 'Laune', 'Kanne', 'Lachen', 'Keller', 'Flasche'
+    ],
+    regelideen: [
+      'Niemand sagt „ich“.', 'Alle trinken mit links.', 'Namen sind verboten.', 'Vor dem Trinken wird gezwinkert.', 'Niemand sagt „nein“.', 'Fragen werden geflüstert.',
+      'Nach dem Trinken sagt man „Köstlich“.', 'Niemand zeigt mit dem Finger.', 'Alle siezen sich.', 'Zahlen sind verboten.', 'Karten zieht man nur mit links.',
+      'Wer lacht, klatscht einmal.', 'Handys bleiben liegen.', 'Vor jeder Karte wird auf den Tisch geklopft.', 'Niemand sagt „Karte“.', 'Jeder Satz endet mit „mein Freund“.',
+      'Wer aufsteht, dreht sich einmal.', 'Niemand sagt „okay“.', 'Gläser werden mit zwei Händen gehalten.', 'Der König wird mit „Majestät“ begrüßt.'
+    ]
+  },
+
+  /* Schätzduell: antwort ist immer eine ganze Zahl. jahr: true schreibt sie ohne Punkt */
+  schaetzduell: [
+    { frage: 'Wie viele Knochen hat ein erwachsener Mensch?', antwort: 206, einheit: 'Knochen' },
+    { frage: 'Wie viele Tasten hat ein normales Klavier?', antwort: 88, einheit: 'Tasten' },
+    { frage: 'Wie hoch ist der Eiffelturm mit Antenne?', antwort: 330, einheit: 'Meter' },
+    { frage: 'Aus wie vielen Steinen besteht ein klassisches Dominospiel?', antwort: 28, einheit: 'Steine' },
+    { frage: 'Wie viele Stufen führen zur Aussichtsplattform im Kölner Dom?', antwort: 533, einheit: 'Stufen' },
+    { frage: 'Wie hoch ist die Zugspitze?', antwort: 2962, einheit: 'Meter' },
+    { frage: 'Wie viele Meter lang ist ein Marathon?', antwort: 42195, einheit: 'Meter' },
+    { frage: 'Wie viele Minuten hat eine Woche?', antwort: 10080, einheit: 'Minuten' },
+    { frage: 'In welchem Jahr wurde die erste SMS verschickt?', antwort: 1992, jahr: true },
+    { frage: 'In welchem Jahr kam das erste iPhone in den Handel?', antwort: 2007, jahr: true },
+    { frage: 'In welchem Jahr sank die Titanic?', antwort: 1912, jahr: true },
+    { frage: 'Wie viele Zähne hat ein erwachsener Hund?', antwort: 42, einheit: 'Zähne' },
+    { frage: 'Wie viele Herzen hat ein Oktopus?', antwort: 3, einheit: 'Herzen' },
+    { frage: 'Wie viele Monate ist eine Elefantenkuh etwa schwanger?', antwort: 22, einheit: 'Monate' },
+    { frage: 'Wie lang ist die Golden Gate Bridge?', antwort: 2737, einheit: 'Meter' },
+    { frage: 'Wie hoch ist der Berliner Fernsehturm?', antwort: 368, einheit: 'Meter' },
+    { frage: 'Wie viele Kilometer ist der Mond im Schnitt von der Erde entfernt?', antwort: 384400, einheit: 'Kilometer' },
+    { frage: 'Wie viele Kilometer lang ist der Äquator?', antwort: 40075, einheit: 'Kilometer' },
+    { frage: 'Wie viele Augen hat ein Spielwürfel insgesamt?', antwort: 21, einheit: 'Augen' },
+    { frage: 'Wie viele Buchstaben hat das griechische Alphabet?', antwort: 24, einheit: 'Buchstaben' },
+    { frage: 'In welchem Jahr begann der Bau der Berliner Mauer?', antwort: 1961, jahr: true },
+    { frage: 'Wie viele Staaten sind Mitglied der Vereinten Nationen?', antwort: 193, einheit: 'Staaten' },
+    { frage: 'Wie viele Kantone hat die Schweiz?', antwort: 26, einheit: 'Kantone' },
+    { frage: 'Wie viele Kilometer lang ist der Rhein?', antwort: 1233, einheit: 'Kilometer' },
+    { frage: 'Wie hoch ist der Mount Everest?', antwort: 8849, einheit: 'Meter' },
+    { frage: 'Wie tief ist der Bodensee an seiner tiefsten Stelle?', antwort: 251, einheit: 'Meter' },
+    { frage: 'In welchem Jahr fand das erste Münchner Oktoberfest statt?', antwort: 1810, jahr: true },
+    { frage: 'Wie viele kleine Würfel sieht man bei einem Zauberwürfel von außen?', antwort: 26, einheit: 'Würfel' },
+    { frage: 'Wie viele Kilometer legt das Licht in einer Sekunde zurück?', antwort: 299792, einheit: 'Kilometer' },
+    { frage: 'In welchem Jahr lief der erste Star-Wars-Film im Kino an?', antwort: 1977, jahr: true },
+    { frage: 'Wie viele Spiele gibt es in einer Saison der Männer-Bundesliga?', antwort: 306, einheit: 'Spiele' },
+    { frage: 'Bei wie viel Grad Fahrenheit kocht Wasser?', antwort: 212, einheit: 'Grad Fahrenheit' },
+    { frage: 'In welchem Jahr ging YouTube online?', antwort: 2005, jahr: true },
+    { frage: 'Wie viele Sekunden hat ein Tag?', antwort: 86400, einheit: 'Sekunden' },
+    { frage: 'Wie viele Halswirbel hat eine Giraffe?', antwort: 7, einheit: 'Halswirbel' },
+    { frage: 'In welcher Höhe hängt ein Basketballkorb?', antwort: 305, einheit: 'Zentimeter' },
+    { frage: 'Wie breit ist ein Fußballtor?', antwort: 732, einheit: 'Zentimeter' },
+    { frage: 'Wie viele Meter über dem Meer liegt Machu Picchu?', antwort: 2430, einheit: 'Meter' },
+    { frage: 'In welchem Jahr wurde LEGO gegründet?', antwort: 1932, jahr: true },
+    { frage: 'In welchem Jahr trat das Grundgesetz in Kraft?', antwort: 1949, jahr: true },
+    { frage: 'Wie viele Zacken haben alle Sterne der EU-Flagge zusammen?', antwort: 60, einheit: 'Zacken' },
+    { frage: 'Wie viele Streifen hat die Flagge der USA?', antwort: 13, einheit: 'Streifen' },
+    { frage: 'Wie hoch ist das Empire State Building ohne Antenne?', antwort: 381, einheit: 'Meter' },
+    { frage: 'Wie lang ist die Chinesische Mauer laut offizieller Messung?', antwort: 21196, einheit: 'Kilometer' },
+    { frage: 'Wie viele Zeitzonen hat Russland?', antwort: 11, einheit: 'Zeitzonen' },
+    { frage: 'Wie viele Meter hat eine Seemeile?', antwort: 1852, einheit: 'Meter' },
+    { frage: 'Wie viele Punkte schafft man höchstens mit drei Dartpfeilen?', antwort: 180, einheit: 'Punkte' },
+    { frage: 'Wie viele Punkte bringt ein perfektes Spiel beim Bowling?', antwort: 300, einheit: 'Punkte' },
+    { frage: 'Wie viele Kugeln liegen zu Beginn auf einem Snookertisch?', antwort: 22, einheit: 'Kugeln' },
+    { frage: 'Wie viele Felder hat ein Monopoly-Brett am Rand?', antwort: 40, einheit: 'Felder' },
+    { frage: 'Wie viele Steine hat ein deutsches Scrabble mit Blankosteinen?', antwort: 102, einheit: 'Steine' },
+    { frage: 'Wie hoch ist die Freiheitsstatue mit Sockel?', antwort: 93, einheit: 'Meter' },
+    { frage: 'In welchem Jahr wurde Google gegründet?', antwort: 1998, jahr: true },
+    { frage: 'Wie viele Jahre dauerte der Hundertjährige Krieg?', antwort: 116, einheit: 'Jahre' },
+    { frage: 'Wie viele Jahre lagen zwischen Baubeginn und Fertigstellung des Kölner Doms?', antwort: 632, einheit: 'Jahre' }
+  ],
+
+  /* Begriffe erklären: das Wort und fünf verbotene Wörter */
+  begriffe: [
+    { wort: 'Regenbogen', verboten: ['Farben', 'Regen', 'Sonne', 'Himmel', 'bunt'] },
+    { wort: 'Pizza', verboten: ['Italien', 'Käse', 'Teig', 'Salami', 'Ofen'] },
+    { wort: 'Zahnarzt', verboten: ['Zähne', 'bohren', 'Praxis', 'Mund', 'Karies'] },
+    { wort: 'Fahrrad', verboten: ['treten', 'zwei', 'Räder', 'Helm', 'Lenker'] },
+    { wort: 'Schneemann', verboten: ['Winter', 'Karotte', 'kalt', 'bauen', 'Kugel'] },
+    { wort: 'Wecker', verboten: ['morgens', 'aufstehen', 'klingeln', 'Uhr', 'schlafen'] },
+    { wort: 'Känguru', verboten: ['Australien', 'hüpfen', 'Beutel', 'Tier', 'springen'] },
+    { wort: 'Führerschein', verboten: ['Auto', 'Prüfung', 'fahren', 'Schule', 'Polizei'] },
+    { wort: 'Popcorn', verboten: ['Kino', 'Mais', 'Film', 'salzig', 'süß'] },
+    { wort: 'Astronaut', verboten: ['Weltraum', 'Mond', 'Rakete', 'All', 'schweben'] },
+    { wort: 'Regenschirm', verboten: ['nass', 'Wetter', 'aufspannen', 'trocken', 'Wasser'] },
+    { wort: 'Spinne', verboten: ['Netz', 'Beine', 'acht', 'Insekt', 'Angst'] },
+    { wort: 'Hochzeit', verboten: ['heiraten', 'Kleid', 'Ring', 'Kirche', 'Braut'] },
+    { wort: 'Kaugummi', verboten: ['kauen', 'Blase', 'kleben', 'Mund', 'Minze'] },
+    { wort: 'Vampir', verboten: ['Blut', 'Dracula', 'beißen', 'Knoblauch', 'Nacht'] },
+    { wort: 'Autobahn', verboten: ['schnell', 'fahren', 'Stau', 'Straße', 'Auto'] },
+    { wort: 'Schokolade', verboten: ['süß', 'braun', 'Kakao', 'Tafel', 'Milch'] },
+    { wort: 'Feuerwehr', verboten: ['löschen', 'rot', 'brennen', 'Schlauch', 'Notruf'] },
+    { wort: 'Pinguin', verboten: ['Vogel', 'Eis', 'Frack', 'Südpol', 'watscheln'] },
+    { wort: 'Oktoberfest', verboten: ['München', 'Bier', 'Dirndl', 'Bayern', 'Zelt'] },
+    { wort: 'Sandburg', verboten: ['Strand', 'Meer', 'bauen', 'Schaufel', 'Eimer'] },
+    { wort: 'Detektiv', verboten: ['Fall', 'Sherlock', 'lösen', 'Lupe', 'Verbrechen'] },
+    { wort: 'Mikrowelle', verboten: ['Essen', 'warm', 'Küche', 'piepen', 'schnell'] },
+    { wort: 'Achterbahn', verboten: ['Freizeitpark', 'Looping', 'schnell', 'schreien', 'Wagen'] },
+    { wort: 'Bibliothek', verboten: ['Bücher', 'leise', 'ausleihen', 'lesen', 'Regal'] },
+    { wort: 'Kaktus', verboten: ['Stacheln', 'Wüste', 'Pflanze', 'grün', 'gießen'] },
+    { wort: 'Schatzkarte', verboten: ['Pirat', 'Kreuz', 'suchen', 'Gold', 'Insel'] },
+    { wort: 'Friseur', verboten: ['Haare', 'schneiden', 'Schere', 'föhnen', 'Salon'] },
+    { wort: 'Gewitter', verboten: ['Blitz', 'Donner', 'Regen', 'Sturm', 'laut'] },
+    { wort: 'Koffer', verboten: ['Reise', 'packen', 'Urlaub', 'Flughafen', 'Rollen'] },
+    { wort: 'Zebrastreifen', verboten: ['Straße', 'überqueren', 'weiß', 'Fußgänger', 'Auto'] },
+    { wort: 'Karaoke', verboten: ['singen', 'Mikrofon', 'Lied', 'Text', 'Bühne'] },
+    { wort: 'Honig', verboten: ['Biene', 'süß', 'Glas', 'Brot', 'gelb'] },
+    { wort: 'Lagerfeuer', verboten: ['Holz', 'warm', 'Stockbrot', 'brennen', 'Zelt'] },
+    { wort: 'Zauberer', verboten: ['Trick', 'Hut', 'Hase', 'Stab', 'Magie'] },
+    { wort: 'Brille', verboten: ['sehen', 'Augen', 'Nase', 'Glas', 'Optiker'] },
+    { wort: 'Adventskalender', verboten: ['Dezember', 'Türchen', 'Weihnachten', '24', 'Schokolade'] },
+    { wort: 'Schiedsrichter', verboten: ['Fußball', 'Pfeife', 'Karte', 'Spiel', 'Foul'] },
+    { wort: 'Eichhörnchen', verboten: ['Nuss', 'Baum', 'Schwanz', 'klettern', 'rot'] },
+    { wort: 'Kopfhörer', verboten: ['Musik', 'Ohren', 'hören', 'Kabel', 'laut'] },
+    { wort: 'Bäckerei', verboten: ['Brötchen', 'Brot', 'kaufen', 'Kuchen', 'morgens'] },
+    { wort: 'Magnet', verboten: ['anziehen', 'Kühlschrank', 'Metall', 'Pol', 'Eisen'] },
+    { wort: 'Dschungel', verboten: ['Urwald', 'Affen', 'Bäume', 'Tarzan', 'Tiere'] },
+    { wort: 'Passwort', verboten: ['geheim', 'Computer', 'einloggen', 'vergessen', 'Zeichen'] },
+    { wort: 'Trampolin', verboten: ['springen', 'hüpfen', 'Garten', 'hoch', 'Netz'] },
+    { wort: 'Muskelkater', verboten: ['Sport', 'Schmerzen', 'Training', 'wehtun', 'Körper'] },
+    { wort: 'Flaschenpost', verboten: ['Meer', 'Brief', 'Nachricht', 'Glas', 'Insel'] },
+    { wort: 'Tankstelle', verboten: ['Benzin', 'Auto', 'Diesel', 'Zapfsäule', 'Sprit'] },
+    { wort: 'Schlittschuh', verboten: ['Eis', 'Winter', 'Kufen', 'laufen', 'Halle'] },
+    { wort: 'Vogelscheuche', verboten: ['Feld', 'Stroh', 'Krähen', 'Bauer', 'Angst'] },
+    { wort: 'Selfie', verboten: ['Foto', 'Handy', 'selbst', 'Kamera', 'lächeln'] },
+    { wort: 'Labyrinth', verboten: ['Irrgarten', 'verlaufen', 'Ausgang', 'Weg', 'suchen'] },
+    { wort: 'Ketchup', verboten: ['Tomate', 'rot', 'Pommes', 'Soße', 'Flasche'] },
+    { wort: 'Leuchtturm', verboten: ['Meer', 'Licht', 'Schiff', 'Küste', 'hoch'] },
+    { wort: 'Horoskop', verboten: ['Sterne', 'Sternzeichen', 'Zukunft', 'Zeitung', 'Waage'] },
+    { wort: 'Umzug', verboten: ['Wohnung', 'Kisten', 'tragen', 'neu', 'Möbel'] },
+    { wort: 'Sommersprossen', verboten: ['Gesicht', 'Punkte', 'Sonne', 'Haut', 'Nase'] },
+    { wort: 'Hängematte', verboten: ['liegen', 'Bäume', 'schaukeln', 'Garten', 'entspannen'] },
+    { wort: 'Seifenblase', verboten: ['pusten', 'platzen', 'Wasser', 'Kinder', 'rund'] },
+    { wort: 'Fernbedienung', verboten: ['Fernseher', 'Knöpfe', 'umschalten', 'Sofa', 'Batterie'] }
+  ],
+
+  /* Wahrheit oder Pflicht: drei Stufen, je zwei Listen */
+  wahrheitOderPflicht: {
+    harmlos: {
+      wahrheit: [
+        'Welches Lied kannst du komplett auswendig?',
+        'Was war dein erster Berufswunsch?',
+        'Welche Serie könntest du immer wieder schauen?',
+        'Welche Essenskombination magst nur du?',
+        'Welches Geräusch kannst du nicht ausstehen?',
+        'Worüber hast du zuletzt so richtig gelacht?',
+        'Welches Schulfach mochtest du am wenigsten?',
+        'Was ist dein nutzlosestes Talent?',
+        'Wofür würdest du nachts um drei aufstehen?',
+        'Welcher Gegenstand bei dir zu Hause ist völlig überflüssig?',
+        'Was kannst du überhaupt nicht kochen?',
+        'Welches Wort schreibst du immer wieder falsch?',
+        'Mit welcher Filmfigur würdest du gern einen Tag tauschen?',
+        'Was war dein bisher schönster Urlaub?',
+        'Welche Kleinigkeit macht dir sofort gute Laune?',
+        'Wie viele Wecker brauchst du morgens wirklich?'
+      ],
+      pflicht: [
+        'Ordne jeder Person in der Runde eine Eissorte zu.',
+        'Sprich eine Runde lang wie ein Roboter.',
+        'Sag das Alphabet in unter 8 Sekunden auf.',
+        'Balanciere 10 Sekunden lang einen Löffel oder Stift auf einem Finger.',
+        'Erzähl einen Witz. Lacht niemand, darfst du es noch einmal versuchen.',
+        'Zeichne in 20 Sekunden ein Einhorn und zeig es allen.',
+        'Halte eine 20-Sekunden-Rede über Kartoffeln.',
+        'Mach drei Tiere nach. Die anderen raten.',
+        'Summ ein Lied, bis es jemand errät.',
+        'Tausch für eine Runde den Platz mit {spieler}.',
+        'Nenne in 15 Sekunden zehn grüne Dinge.',
+        'Erfinde einen Werbespruch für das Getränk von {spieler}.',
+        'Watschle wie ein Pinguin einmal um den Tisch.',
+        'Sag dreimal schnell: „Zwischen zwei Zwetschgenzweigen zwitschern zwei Schwalben.“',
+        'Mach {spieler} ein Kompliment, das noch nie jemand gehört hat.',
+        'Bau aus drei Dingen auf dem Tisch einen Turm.'
+      ]
+    },
+    lustig: {
+      wahrheit: [
+        'Was ist das Seltsamste, das du zuletzt im Internet gesucht hast?',
+        'Welche Ausrede hat bei dir am besten funktioniert?',
+        'Welches Lied hörst du nur, wenn niemand dabei ist?',
+        'Was war dein schlimmster Haarschnitt?',
+        'Bei welchem Film hast du geweint, obwohl er gar nicht traurig ist?',
+        'Was war dein größter Fehlkauf?',
+        'Wie würde deine Autobiografie heißen?',
+        'Welchen Unsinn hast du als Kind ganz fest geglaubt?',
+        'Womit könnte man dich sofort bestechen?',
+        'Wie lange würdest du auf einer einsamen Insel ehrlich durchhalten?',
+        'Was war das Merkwürdigste, das du je gegessen hast?',
+        'Wen aus der Runde würdest du in eine Quizshow mitnehmen und warum?',
+        'Was sagst du statt eines Schimpfworts, wenn Kinder dabei sind?',
+        'Welche Superkraft wäre für dich komplett nutzlos?',
+        'Was machst du, wenn du allein zu Hause bist und gute Musik läuft?',
+        'Welche Macke hast du erst bemerkt, als dich jemand darauf ansprach?'
+      ],
+      pflicht: [
+        'Spiel eine Szene aus einem bekannten Film. Die anderen raten.',
+        'Antworte eine Runde lang nur in Reimen.',
+        'Kommentiere den nächsten Zug wie ein Fußballspiel.',
+        'Telefoniere 20 Sekunden lang mit einem Gegenstand vom Tisch.',
+        'Tanz 15 Sekunden lang ohne Musik.',
+        'Verkauf {spieler} einen Bierdeckel, als wäre er ein Luxusauto.',
+        'Lies die Zutaten einer Verpackung vor wie ein Liebesgedicht.',
+        'Sing deinen nächsten Satz wie in der Oper.',
+        'Erklär {spieler} mit ernstem Gesicht, warum Enten heimlich die Welt regieren.',
+        'Beweg dich 20 Sekunden lang nur in Zeitlupe.',
+        'Zeig pantomimisch, wie du morgens aufstehst.',
+        'Erfinde mit {spieler} eine Begrüßung ganz ohne Berührung.',
+        'Halte eine Dankesrede für einen Preis, den es nicht gibt.',
+        'Beschreib wie in einer Naturdoku, was {spieler} gerade tut.',
+        'Mach das Geräusch einer startenden Rakete, so überzeugend du kannst.',
+        'Lass dir drei Wörter geben und erfinde daraus eine kurze Geschichte.'
+      ]
+    },
+    mutig: {
+      wahrheit: [
+        'Welche Entscheidung würdest du heute anders treffen?',
+        'Wovor hast du mehr Angst, als du zugibst?',
+        'Was hast du in dieser Runde noch nie erzählt?',
+        'Worüber hast du zuletzt geflunkert?',
+        'Was bewunderst du an {spieler}?',
+        'Welche Eigenschaft an dir nervt dich selbst?',
+        'Was war dir früher peinlich und ist dir heute völlig egal?',
+        'Was würdest du tun, wenn du garantiert nicht scheitern könntest?',
+        'Was war dein bisher mutigster Moment?',
+        'Worauf bist du stolz, erzählst es aber selten?',
+        'Was hat dich zuletzt zu Tränen gerührt?',
+        'Welchen Traum schiebst du seit Jahren vor dir her?',
+        'Wem müsstest du dringend einmal danken?',
+        'Welches Klischee über dich stimmt?',
+        'Aus welchem Fehler hast du am meisten gelernt?',
+        'Mit welcher Meinung stehst du in dieser Runde vermutlich allein da?'
+      ],
+      pflicht: [
+        'Sing den Refrain deines Lieblingslieds, laut und im Stehen.',
+        'Halte 30 Sekunden lang eine Lobrede auf {spieler}.',
+        'Schreib jemandem, von dem du lange nichts gehört hast, eine nette Nachricht.',
+        'Tanz 30 Sekunden lang zu einem Lied, das {spieler} aussucht.',
+        'Dichte aus dem Stand vier Zeilen über diese Runde.',
+        'Schau {spieler} 20 Sekunden lang in die Augen, ohne zu lachen.',
+        'Trag eine Runde lang deine Jacke oder deinen Pulli verkehrt herum.',
+        'Erzähl eine Geschichte über dich. Die anderen raten, ob sie stimmt.',
+        'Stell 20 Sekunden lang ein berühmtes Denkmal dar.',
+        'Rappe 20 Sekunden lang über den heutigen Tag.',
+        'Sag jeder Person in der Runde, was du an ihr magst.',
+        'Mach die Stimme eines Promis nach, bis jemand richtig rät.',
+        'Halte einen Wetterbericht über die Stimmung in dieser Runde.',
+        'Zeig einen Tanzschritt, den alle nachmachen.',
+        'Sprich eine Minute lang über dich wie über einen Weltstar.',
+        'Improvisiere mit {spieler} eine Szene: Ihr trefft euch auf dem Mond.'
+      ]
+    }
+  },
+
+  /* Bombe: Kategorien */
+  bombe: [
+    'Automarken', 'Obstsorten', 'Gemüsesorten', 'Hauptstädte', 'Länder in Europa', 'Tiere im Zoo', 'Vögel', 'Dinge im Kühlschrank', 'Dinge im Badezimmer',
+    'Runde Dinge', 'Gelbe Dinge', 'Dinge in einer Tasche', 'Berufe mit Uniform', 'Berufe im Freien', 'Sportarten mit Ball', 'Sportarten ohne Ball',
+    'Musikinstrumente', 'Bands und Sänger', 'Filme', 'Serien', 'Zeichentrickfiguren', 'Superhelden', 'Märchenfiguren', 'Brotbeläge', 'Pizzabeläge',
+    'Eissorten', 'Käsesorten', 'Süßigkeiten', 'Nudelsorten', 'Getränke ohne Alkohol', 'Gewürze', 'Blumen', 'Bäume', 'Kleidungsstücke', 'Werkzeuge',
+    'Küchengeräte', 'Möbelstücke', 'Brettspiele', 'Kartenspiele', 'Apps', 'Städte in Deutschland', 'Flüsse', 'Inseln', 'Sprachen', 'Vornamen mit M',
+    'Vornamen mit vier Buchstaben', 'Wörter mit „Haus“', 'Wörter mit „Wasser“', 'Wörter mit Z am Anfang', 'Körperteile', 'Schulfächer', 'Dinge am Strand',
+    'Dinge auf dem Weihnachtsmarkt', 'Dinge, die man im Urlaub vergisst', 'Laute Dinge', 'Dinge, die man nicht essen sollte', 'Ausreden fürs Zuspätkommen',
+    'Gründe, nicht ans Telefon zu gehen', 'Fast Food', 'Fußballvereine', 'Dinge im Klassenzimmer', 'Dinge, die man falten kann'
+  ]
+};
+</script>
+
+
+<!-- ===================================================================
+     2. KERN
+     Speicher, Startseite, Spielerverwaltung und die Bausteine, die jedes
+     Spiel benutzen kann. Für neue Spiele muss hier nichts geändert werden.
+     =================================================================== -->
+<script>
+'use strict';
+
+/* Die zentrale Liste. Jedes Spielmodul trägt sich mit SPIELE.push({...}) ein. */
+const SPIELE = [];
+
+const KATEGORIEN = { saufen: 'Saufspiele', normal: 'Normale Spiele' };
+const MAX_SPIELER = 12;
+const MAX_NAME = 16;
+const MAX_SCHLUCKE = 3;
+const WASSERPAUSE_NACH = 20 * 60 * 1000;
+
+/* ---- kleine Helfer ---- */
+function h(tag, eigenschaften, ...kinder) {
+  const el = document.createElement(tag);
+  for (const [name, wert] of Object.entries(eigenschaften || {})) {
+    if (wert === null || wert === undefined || wert === false) continue;
+    if (name === 'klasse') el.className = wert;
+    else if (name === 'svg') el.innerHTML = wert;          // nur für eigene Zeichnungen
+    else if (name === 'vars') for (const [k, v] of Object.entries(wert)) el.style.setProperty(k, v);
+    else if (name.startsWith('on')) el.addEventListener(name.slice(2), wert);
+    else el.setAttribute(name, wert === true ? '' : wert);
+  }
+  el.append(...kinder.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false));
+  return el;
+}
+const zufall = liste => liste[Math.floor(Math.random() * liste.length)];
+function mische(liste) {
+  const neu = [...liste];
+  for (let i = neu.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [neu[i], neu[j]] = [neu[j], neu[i]];
+  }
+  return neu;
+}
+const mehrzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+const aufzaehlung = namen => namen.length < 2 ? namen.join('') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
+
+const strich = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  zurueck: strich('<path d="M15 5l-7 7 7 7"/>'),
+  regler: strich('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'),
+  suche: strich('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  wuerfel: strich('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3"/>'),
+  stern: strich('<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
+  leute: strich('<circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-4 2.4-6.2 6-6.2s6 2.2 6 6.2M16 5.2a3.2 3.2 0 010 5.8M17.5 14.4c2.300 .7 3.500 2.600 3.500 5.600"/>'),
+  uhr: strich('<circle cx="12" cy="12" r="8.4"/><path d="M12 7.500V12l3 2"/>'),
+  tropfen: strich('<path d="M12 3.500c3.600 4.300 5.600 7.300 5.600 10.200a5.600 5.600 0 01-11.200 0C6.400 10.800 8.400 7.800 12 3.500z" fill="currentColor"/>')
+};
+const icon = (name, klasse = '') => h('span', { klasse: `icon ${klasse}`, svg: ICONS[name] });
+
+/* ---- Speicher: localStorage, sonst nur im Arbeitsspeicher ---- */
+const Speicher = (() => {
+  const notizen = new Map();
+  const vorsatz = 'spieleabend.';
+  let dauerhaft = false;
+  try {
+    localStorage.setItem(vorsatz + 'test', '1');
+    localStorage.removeItem(vorsatz + 'test');
+    dauerhaft = true;
+  } catch { /* gesperrt oder voll: Notizen reichen für diesen Abend */ }
+  return {
+    get dauerhaft() { return dauerhaft; },
+    lies(name, standard) {
+      if (notizen.has(name)) return notizen.get(name);
+      if (!dauerhaft) return standard;
+      try {
+        const roh = localStorage.getItem(vorsatz + name);
+        return roh === null ? standard : JSON.parse(roh);
+      } catch { return standard; }
+    },
+    schreib(name, wert) {
+      notizen.set(name, wert);
+      if (!dauerhaft) return;
+      try { localStorage.setItem(vorsatz + name, JSON.stringify(wert)); } catch { dauerhaft = false; }
+    }
+  };
+})();
+
+/* ---- Zustand ---- */
+const ZeitLos = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Zustand = {
+  spieler: [],
+  einstellungen: { animation: !ZeitLos, ton: true, intensitaet: 'normal' },
+  favoriten: [],
+  optionen: {},
+  altGenug: 0
+};
+let naechsteId = 1;
+
+function ladeZustand() {
+  const spieler = Speicher.lies('spieler', []);
+  if (Array.isArray(spieler)) {
+    Zustand.spieler = spieler
+      .filter(s => s && typeof s.name === 'string' && s.name.trim())
+      .slice(0, MAX_SPIELER)
+      .map(s => ({ id: naechsteId++, name: s.name.trim().slice(0, MAX_NAME), trinkt: s.trinkt !== false }));
+  }
+  const e = Speicher.lies('einstellungen', {});
+  if (e && typeof e === 'object') {
+    if (typeof e.animation === 'boolean') Zustand.einstellungen.animation = e.animation;
+    if (typeof e.ton === 'boolean') Zustand.einstellungen.ton = e.ton;
+    if (['leicht', 'normal'].includes(e.intensitaet)) Zustand.einstellungen.intensitaet = e.intensitaet;
+  }
+  const f = Speicher.lies('favoriten', []);
+  if (Array.isArray(f)) Zustand.favoriten = f;
+  const o = Speicher.lies('optionen', {});
+  if (o && typeof o === 'object') Zustand.optionen = o;
+  Zustand.altGenug = Number(Speicher.lies('altGenug', 0)) || 0;
+}
+const speichereSpieler = () => Speicher.schreib('spieler', Zustand.spieler.map(({ name, trinkt }) => ({ name, trinkt })));
+function setze(name, wert) {
+  Zustand.einstellungen[name] = wert;
+  Speicher.schreib('einstellungen', { ...Zustand.einstellungen });
+  document.documentElement.classList.toggle('ruhig', !Zustand.einstellungen.animation);
+}
+
+/* ---- Stapel: zieht zufällig und wiederholt nichts, bis alles dran war ---- */
+const Stapel = {
+  kennung(eintrag) {
+    let zahl = 5381;
+    for (const z of JSON.stringify(eintrag)) zahl = ((zahl * 33) ^ z.codePointAt(0)) >>> 0;
+    return zahl.toString(36);
+  },
+  ziehe(name, liste, ausser = []) {
+    const gesperrt = new Set(ausser.map(this.kennung));
+    let benutzt = Speicher.lies('benutzt.' + name, []);
+    if (!Array.isArray(benutzt)) benutzt = [];
+    let menge = new Set(benutzt);
+    let frei = liste.filter(e => !menge.has(this.kennung(e)) && !gesperrt.has(this.kennung(e)));
+    if (!frei.length) {
+      const letzte = benutzt[benutzt.length - 1];
+      benutzt = [];
+      frei = liste.filter(e => this.kennung(e) !== letzte && !gesperrt.has(this.kennung(e)));
+      if (!frei.length) frei = liste;
+    }
+    const eintrag = zufall(frei);
+    Speicher.schreib('benutzt.' + name, [...benutzt, this.kennung(eintrag)]);
+    return eintrag;
+  },
+  vergiss() {
+    for (const name of Speicher.lies('stapel', [])) Speicher.schreib('benutzt.' + name, []);
+  },
+  merke(name) {
+    const alle = Speicher.lies('stapel', []);
+    if (!alle.includes(name)) Speicher.schreib('stapel', [...alle, name]);
+  }
+};
+
+/* ---- Ton und Vibration ---- */
+const Ton = {
+  ctx: null,
+  bereit() {
+    if (!Zustand.einstellungen.ton) return;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch { this.ctx = null; }
+  },
+  klang(hoehe, dauer, form = 'sine', laut = .2, ziel = hoehe) {
+    if (!this.ctx || !Zustand.einstellungen.ton) return;
+    const jetzt = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = form;
+    o.frequency.setValueAtTime(hoehe, jetzt);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, ziel), jetzt + dauer);
+    g.gain.setValueAtTime(laut, jetzt);
+    g.gain.exponentialRampToValueAtTime(.0001, jetzt + dauer);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(jetzt); o.stop(jetzt + dauer);
+  },
+  tick(hoch = false) { this.klang(hoch ? 1250 : 950, .05, 'square', .09); },
+  gong() { this.klang(660, .5, 'triangle', .3); this.klang(990, .7, 'sine', .16); this.brumm(200); },
+  knall() {
+    this.brumm([300, 80, 500]);
+    if (!this.ctx || !Zustand.einstellungen.ton) return;
+    const n = this.ctx.sampleRate * .9, puffer = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = puffer.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6);
+    const q = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    q.buffer = puffer; g.gain.value = .6; q.connect(g).connect(this.ctx.destination); q.start();
+    this.klang(170, .8, 'sine', .6, 32);
+  },
+  brumm(muster) { if (Zustand.einstellungen.ton && navigator.vibrate) { try { navigator.vibrate(muster); } catch { /* egal */ } } }
+};
+
+/* ---- Kurzmeldung und Dialoge ---- */
+let toastUhr;
+function melde(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('da');
+  clearTimeout(toastUhr);
+  toastUhr = setTimeout(() => el.classList.remove('da'), 3200);
+}
+
+function knopf({ text, art = '', klick, inaktiv, breit, symbol }) {
+  return h('button', { type: 'button', klasse: `knopf ${art} ${breit ? 'breit' : ''}`, disabled: inaktiv, onclick: klick }, symbol && icon(symbol), text);
+}
+
+function dialog({ titel, inhalt, knoepfe, schliessbar = true }) {
+  return new Promise(ok => {
+    const el = h('dialog', { 'aria-label': titel });
+    // antwortet sofort und wartet nicht auf das close-Ereignis des Browsers
+    const zu = (wert = null) => { if (el.open) el.close(); el.remove(); ok(wert); };
+    el.append(
+      h('h2', { tabindex: '-1' }, titel),
+      h('div', { klasse: 'dialog-inhalt' }, typeof inhalt === 'function' ? inhalt(zu) : inhalt),
+      h('div', { klasse: 'leiste' }, knoepfe.map(k => knopf({ ...k, klick: () => k.klick ? k.klick(zu) : zu(k.wert) })))
+    );
+    el.addEventListener('cancel', e => { if (!schliessbar) e.preventDefault(); });
+    el.addEventListener('click', e => { if (schliessbar && e.target === el) zu(); });
+    el.addEventListener('close', () => zu());
+    document.body.append(el);
+    el.showModal();
+    el.querySelector('h2').focus();
+  });
+}
+
+function schalter(text, an, geaendert) {
+  const el = h('button', { type: 'button', klasse: 'schalter', role: 'switch', 'aria-checked': String(an) }, h('span', null, text), h('i'));
+  el.addEventListener('click', () => {
+    an = !an;
+    el.setAttribute('aria-checked', String(an));
+    geaendert(an);
+  });
+  return el;
+}
+
+function segmente(beschriftung, werte, aktuell, geaendert) {
+  const el = h('div', { klasse: 'segmente', role: 'group', 'aria-label': beschriftung });
+  for (const [wert, name] of werte) {
+    el.append(h('button', {
+      type: 'button', 'aria-pressed': String(wert === aktuell),
+      onclick: e => {
+        for (const b of el.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+        geaendert(wert);
+      }
+    }, name));
+  }
+  return el;
+}
+
+/* ---- Zeichnungen und Bausteine ---- */
+const NOTSYMBOL = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="40" rx="9" fill="currentColor"/><g fill="#F2F6EC"><circle cx="23" cy="23" r="4"/><circle cx="41" cy="41" r="4"/><circle cx="32" cy="32" r="4"/></g></svg>';
+function marke(spiel) {
+  const dreh = ((spiel.id.length * 7) % 9) - 4;
+  return h('span', { klasse: `marke ${spiel.kategorie}`, vars: { '--dreh': `${dreh}deg` }, svg: spiel.symbol || NOTSYMBOL });
+}
+function striche(n) {
+  const wege = ['M5.500 2.500C4.600 11 4.900 19 3.600 27.500', 'M4 3C5 11.500 4.200 20 5.200 27', 'M6 2C5.200 10.500 5.600 18.500 4.200 28'];
+  return h('span', { klasse: 'striche', 'aria-hidden': 'true' },
+    Array.from({ length: n }, (_, i) => h('span', { svg: `<svg viewBox="0 0 9 30" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"><path d="${wege[i % 3]}"/></svg>` })));
+}
+const schluckText = n => mehrzahl(n, 'Schluck', 'Schlucke');
+
+/* Schrift so groß wie möglich, aber immer vollständig im Feld */
+function passeAn(wurzel = document) {
+  for (const el of wurzel.querySelectorAll('.passt')) {
+    const feld = el.parentElement;
+    let groesse = Number(el.dataset.max) || 32;
+    el.style.overflowWrap = '';
+    el.style.fontSize = groesse + 'px';
+    while (groesse > 14 && (el.offsetHeight > feld.clientHeight || el.scrollWidth > feld.clientWidth)) {
+      groesse--;
+      el.style.fontSize = groesse + 'px';
+    }
+    if (el.scrollWidth > feld.clientWidth) el.style.overflowWrap = 'anywhere';
+  }
+}
+let passUhr;
+addEventListener('resize', () => { clearTimeout(passUhr); passUhr = setTimeout(passeAn, 80); });
+
+function kartentext({ oben, gross, unten, max }) {
+  return h('div', { klasse: 'feld' },
+    h('div', { klasse: 'passt', 'data-max': max || (String(gross).length < 22 ? 50 : 34) },
+      oben && h('small', null, oben), h('span', null, gross), unten && h('small', null, unten)));
+}
+
+/* ---- Startseite ---- */
+const app = document.getElementById('app');
+let ort = 'start';            // 'start', 'vorbereitung', 'spiel' oder 'ende'
+let filter = 'alle';
+let suchtext = '';
+let gemerkteHoehe = 0;
+
+function warumGesperrt(spiel, anzahl = Zustand.spieler.length) {
+  if (anzahl === 0) return '';
+  if (anzahl < spiel.minSpieler) {
+    const fehlen = spiel.minSpieler - anzahl;
+    return `Ab ${spiel.minSpieler} Spielern, ${fehlen} ${fehlen === 1 ? 'fehlt' : 'fehlen'}`;
+  }
+  if (anzahl > spiel.maxSpieler) return `Höchstens ${spiel.maxSpieler} Spieler, ihr seid ${anzahl}`;
+  return '';
+}
+const spielerzahl = s => s.minSpieler === s.maxSpieler ? String(s.minSpieler) : `${s.minSpieler}–${s.maxSpieler}`;
+
+function zeigeStart() {
+  ort = 'start';
+  document.body.classList.remove('im-spiel');
+  document.body.style.removeProperty('--g');
+  document.body.style.removeProperty('--ecke');
+  document.title = 'Spieleabend';
+
+  const eingabe = h('input', {
+    klasse: 'feldchen', id: 'name-neu', type: 'text', maxlength: 200, autocomplete: 'off', autocapitalize: 'words',
+    spellcheck: 'false', enterkeyhint: 'done', placeholder: 'Namen eintragen', 'aria-label': 'Neuer Spieler'
+  });
+  const suche = h('input', {
+    klasse: 'feldchen', type: 'search', placeholder: 'Spiel suchen', 'aria-label': 'Spiel suchen', autocomplete: 'off',
+    oninput: e => { suchtext = e.target.value; maleRegal(); }
+  });
+  suche.value = suchtext;
+
+  app.replaceChildren(h('div', { klasse: 'start' },
+    h('header', { klasse: 'kopf' },
+      h('h1', null, 'Spieleabend'),
+      h('button', { type: 'button', klasse: 'rundknopf', 'aria-label': 'Einstellungen', onclick: zeigeEinstellungen }, icon('regler'))),
+    h('section', { klasse: 'runde' },
+      h('div', { klasse: 'zeile' }, h('h2', null, 'Wer spielt mit?'), h('span', { id: 'anzahl' })),
+      h('ul', { klasse: 'namen', id: 'namen' }),
+      h('form', { klasse: 'eintragen', onsubmit: e => { e.preventDefault(); trageEin(eingabe); } }, eingabe, h('button', { klasse: 'knopf', type: 'submit' }, 'Dazu')),
+      h('p', { klasse: 'meldung', id: 'meldung', role: 'status' })),
+    h('section', { klasse: 'werkzeug' },
+      h('div', { klasse: 'suche' }, icon('suche'), suche),
+      knopf({ text: 'Zufälliges Spiel', symbol: 'wuerfel', art: 'haupt', klick: zufaelligesSpiel }),
+      h('div', { klasse: 'filter', id: 'filter', role: 'group', 'aria-label': 'Spiele filtern' })),
+    h('div', { id: 'regal' }),
+    h('p', { klasse: 'fuss' }, 'Bei Saufspielen gilt: Niemand muss trinken, jede Aufgabe darf ausfallen. Wer noch fährt, spielt alkoholfrei.')));
+  maleNamen();
+  maleFilter();
+  maleRegal();
+  scrollTo(0, gemerkteHoehe);
+}
+
+function maleNamen(hinweis) {
+  const n = Zustand.spieler.length;
+  document.getElementById('namen').replaceChildren(...Zustand.spieler.map(s =>
+    h('li', null, h('button', { type: 'button', klasse: 'namensschild', 'aria-label': `${s.name} bearbeiten`, onclick: () => bearbeiteSpieler(s) },
+      !s.trinkt && icon('tropfen', 'tropfen'), s.name))));
+  document.querySelector('.eintragen').hidden = n >= MAX_SPIELER;
+  document.getElementById('anzahl').textContent = n ? `${n} von ${MAX_SPIELER}` : '';
+  const el = document.getElementById('meldung');
+  el.classList.toggle('wichtig', Boolean(hinweis));
+  el.textContent = hinweis || (n === 0 ? 'Mindestens zwei. Mehrere auf einmal mit Komma trennen.' : n === 1 ? 'Noch mindestens ein Name fehlt.' : 'Namen antippen zum Ändern oder Entfernen.');
+}
+
+function pruefeName(name, ausser) {
+  if (!name) return 'Der Name darf nicht leer sein.';
+  if (Zustand.spieler.some(s => s !== ausser && s.name.toLowerCase() === name.toLowerCase())) return `${name} gibt es schon. Nehmt einen anderen Namen.`;
+  return '';
+}
+const saubererName = roh => roh.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME).trim();
+
+function trageEin(eingabe) {
+  const namen = eingabe.value.split(/[,;\n]/).map(saubererName).filter(Boolean);
+  let hinweis = '', uebrig = [];
+  for (const name of namen) {
+    if (Zustand.spieler.length >= MAX_SPIELER) { hinweis = `Mehr als ${MAX_SPIELER} Spieler gehen nicht.`; uebrig = []; break; }
+    const fehler = pruefeName(name);
+    if (fehler) { hinweis = fehler; uebrig.push(name); continue; }
+    Zustand.spieler.push({ id: naechsteId++, name, trinkt: true });
+    vergissAlter();
+  }
+  eingabe.value = uebrig.join(', ');
+  speichereSpieler();
+  maleNamen(hinweis);
+  maleRegal();
+  eingabe.focus();
+}
+
+function bearbeiteSpieler(spieler) {
+  const eingabe = h('input', { klasse: 'feldchen', type: 'text', maxlength: MAX_NAME, autocomplete: 'off', 'aria-label': 'Name', enterkeyhint: 'done' });
+  eingabe.value = spieler.name;
+  const fehlertext = h('p', { klasse: 'meldung wichtig', role: 'alert', hidden: true });
+  let trinkt = spieler.trinkt;
+  const speichern = zu => {
+    const name = saubererName(eingabe.value);
+    const fehler = pruefeName(name, spieler);
+    if (fehler) { fehlertext.textContent = fehler; fehlertext.hidden = false; eingabe.focus(); return; }
+    spieler.name = name;
+    spieler.trinkt = trinkt;
+    zu('gespeichert');
+  };
+  dialog({
+    titel: 'Spieler bearbeiten',
+    inhalt: zu => [
+      h('form', { onsubmit: e => { e.preventDefault(); speichern(zu); } }, eingabe),
+      fehlertext,
+      h('div', { klasse: 'block' }, h('p', null, 'Bei Saufspielen'),
+        segmente('Bei Saufspielen', [[true, 'trinkt'], [false, 'alkoholfrei']], trinkt, w => { trinkt = w; }))
+    ],
+    knoepfe: [
+      { text: 'Speichern', art: 'haupt', klick: speichern },
+      { text: 'Aus der Runde entfernen', wert: 'weg' },
+      { text: 'Abbrechen', art: 'leise', wert: null }
+    ]
+  }).then(antwort => {
+    if (antwort === 'weg') Zustand.spieler = Zustand.spieler.filter(s => s !== spieler);
+    speichereSpieler();
+    if (ort === 'start') { maleNamen(); maleRegal(); }
+  });
+}
+
+function maleFilter() {
+  const werte = [['alle', 'Alle'], ['saufen', KATEGORIEN.saufen], ['normal', KATEGORIEN.normal], ['favoriten', 'Favoriten']];
+  document.getElementById('filter').replaceChildren(...werte.map(([wert, name]) =>
+    h('button', { type: 'button', klasse: wert, 'aria-label': name, 'aria-pressed': String(filter === wert), onclick: () => { filter = wert; maleFilter(); maleRegal(); } },
+      KATEGORIEN[wert] && h('span', { klasse: `form ${wert}` }), wert === 'favoriten' && icon('stern'), h('span', null, name))));
+}
+
+function gefilterteSpiele() {
+  const wort = suchtext.trim().toLowerCase();
+  return SPIELE.filter(s =>
+    (filter === 'alle' || (filter === 'favoriten' ? Zustand.favoriten.includes(s.id) : s.kategorie === filter)) &&
+    (!wort || `${s.name} ${s.kurzbeschreibung}`.toLowerCase().includes(wort)));
+}
+
+function maleRegal() {
+  const regal = document.getElementById('regal');
+  const spiele = gefilterteSpiele();
+  if (!spiele.length) {
+    const nurFavoriten = filter === 'favoriten' && !suchtext.trim();
+    regal.replaceChildren(h('div', { klasse: 'leer' },
+      h('p', null, nurFavoriten ? 'Noch keine Favoriten. Tippt bei einem Spiel auf den Stern, dann steht es hier.' : 'Dazu gibt es kein Spiel. Sucht nach einem anderen Wort oder zeigt alle an.'),
+      knopf({ text: 'Alle Spiele zeigen', klick: () => { filter = 'alle'; suchtext = ''; app.querySelector('input[type=search]').value = ''; maleFilter(); maleRegal(); } })));
+    return;
+  }
+  regal.replaceChildren(...Object.entries(KATEGORIEN).map(([kategorie, titel]) => {
+    const teil = spiele.filter(s => s.kategorie === kategorie);
+    return teil.length ? h('section', { klasse: 'gruppe' },
+      h('h2', null, h('span', { klasse: `form ${kategorie}` }), titel),
+      h('ul', { klasse: 'regal' }, teil.map(spielkarte))) : '';
+  }));
+}
+
+function spielkarte(spiel) {
+  const grund = warumGesperrt(spiel);
+  const favorit = Zustand.favoriten.includes(spiel.id);
+  return h('li', { klasse: `spielkarte ${grund ? 'gesperrt' : ''}`, vars: { '--g': spiel.farbe }, 'data-spiel': spiel.id },
+    h('button', { type: 'button', klasse: 'spielkarte-haupt', 'aria-disabled': grund ? 'true' : null, onclick: () => oeffneSpiel(spiel) },
+      marke(spiel),
+      h('span', null,
+        h('h3', null, spiel.name),
+        h('p', null, spiel.kurzbeschreibung),
+        h('span', { klasse: 'daten' },
+          h('span', null, icon('leute'), h('span', { klasse: 'nur-vorlesen' }, 'Spieler:'), spielerzahl(spiel)),
+          h('span', null, icon('uhr'), h('span', { klasse: 'nur-vorlesen' }, 'Dauer:'), spiel.dauer)),
+        grund && h('p', { klasse: 'grund', vars: { opacity: 1, color: 'var(--kreide)' } }, grund))),
+    h('button', {
+      type: 'button', klasse: 'stern', 'aria-pressed': String(favorit), 'aria-label': `${spiel.name} als Favorit`,
+      onclick: () => {
+        Zustand.favoriten = favorit ? Zustand.favoriten.filter(id => id !== spiel.id) : [...Zustand.favoriten, spiel.id];
+        Speicher.schreib('favoriten', Zustand.favoriten);
+        maleRegal();
+      }
+    }, icon('stern')));
+}
+
+function fehlendeSpieler(text) {
+  maleNamen(text);
+  scrollTo({ top: 0, behavior: Zustand.einstellungen.animation ? 'smooth' : 'auto' });
+  document.getElementById('name-neu').focus({ preventScroll: true });
+}
+
+function oeffneSpiel(spiel) {
+  if (!Zustand.spieler.length) return fehlendeSpieler(`Für ${spiel.name} braucht ihr mindestens ${spiel.minSpieler} Namen.`);
+  const grund = warumGesperrt(spiel);
+  if (grund) return melde(`${spiel.name}: ${grund}.`);
+  gemerkteHoehe = scrollY;
+  bereiteVor(spiel);
+}
+
+function zufaelligesSpiel() {
+  if (Zustand.spieler.length < 2) return fehlendeSpieler('Tragt erst mindestens zwei Namen ein.');
+  const passend = gefilterteSpiele().filter(s => !warumGesperrt(s));
+  if (!passend.length) return melde('In dieser Auswahl passt kein Spiel zu eurer Spielerzahl.');
+  oeffneSpiel(zufall(passend));
+}
+
+function zeigeEinstellungen() {
+  const e = Zustand.einstellungen;
+  dialog({
+    titel: 'Einstellungen',
+    inhalt: [
+      h('div', null,
+        schalter('Animationen', e.animation, an => setze('animation', an)),
+        schalter('Ton und Vibration', e.ton, an => setze('ton', an))),
+      h('div', { klasse: 'block' }, h('h2', null, 'Intensität bei Saufspielen'), intensitaetswahl()),
+      h('div', { klasse: 'block' },
+        h('p', null, 'Fragen und Aufgaben wiederholen sich erst, wenn alle dran waren.'),
+        knopf({ text: 'Alles wieder einmischen', klick: () => { Stapel.vergiss(); melde('Alle Fragen und Aufgaben sind wieder im Stapel.'); } })),
+      !Speicher.dauerhaft && h('p', { klasse: 'meldung wichtig' }, 'Dieser Browser erlaubt kein Speichern. Namen und Einstellungen gelten nur, bis ihr die Seite schließt.')
+    ],
+    knoepfe: [{ text: 'Fertig', art: 'haupt' }]
+  });
+}
+
+function intensitaetswahl() {
+  const text = h('p');
+  const zeige = () => { text.textContent = Zustand.einstellungen.intensitaet === 'leicht' ? 'Höchstens 2 Schlucke auf einmal, auch wenn in den Regeln 3 steht.' : 'Höchstens 3 Schlucke auf einmal.'; };
+  zeige();
+  return [segmente('Intensität', [['leicht', 'Leicht'], ['normal', 'Normal']], Zustand.einstellungen.intensitaet, w => { setze('intensitaet', w); zeige(); }), text];
+}
+
+/* ---- Vorbereitung: Regeln, Optionen, trinkt oder alkoholfrei ---- */
+function aktuelleOptionen(spiel) {
+  const gemerkt = Zustand.optionen[spiel.id] || {};
+  return Object.fromEntries((spiel.optionen || []).map(o =>
+    [o.id, o.werte.some(([w]) => w === gemerkt[o.id]) ? gemerkt[o.id] : o.standard]));
+}
+
+function betrete(spiel, neuerOrt) {
+  ort = neuerOrt;
+  document.body.classList.add('im-spiel');
+  document.body.style.setProperty('--g', spiel.farbe);
+  document.body.style.setProperty('--ecke', spiel.kategorie === 'saufen' ? '30px' : '14px');
+  document.title = `${spiel.name} | Spieleabend`;
+}
+
+const regelliste = spiel => h('ul', { klasse: `regeln ${spiel.kategorie}` }, spiel.regeln.map(r => h('li', null, r)));
+
+function bereiteVor(spiel) {
+  betrete(spiel, 'vorbereitung');
+  if (!history.state || !history.state.tief) { try { history.pushState({ tief: true }, ''); } catch { /* egal */ } }
+  const optionen = aktuelleOptionen(spiel);
+  const merkeOption = (id, wert) => {
+    optionen[id] = wert;
+    Zustand.optionen[spiel.id] = { ...optionen };
+    Speicher.schreib('optionen', Zustand.optionen);
+  };
+  app.replaceChildren(h('div', { klasse: 'buehne' },
+    h('header', { klasse: 'spielkopf' },
+      h('button', { type: 'button', klasse: 'rundknopf', 'aria-label': 'Zurück zur Übersicht', onclick: zurUebersicht }, icon('zurueck')),
+      h('strong', null, KATEGORIEN[spiel.kategorie] === 'Saufspiele' ? 'Saufspiel' : 'Normales Spiel')),
+    h('section', { klasse: 'bild' },
+      h('div', { klasse: 'vorschau' }, marke(spiel),
+        h('div', null, h('h1', { tabindex: '-1' }, spiel.name),
+          h('div', { klasse: 'daten' }, h('span', null, icon('leute'), spielerzahl(spiel)), h('span', null, icon('uhr'), spiel.dauer)))),
+      h('div', { klasse: 'inhalt oben', vars: { gap: '26px', 'padding-top': '22px' } },
+        regelliste(spiel),
+        (spiel.optionen || []).map(o => h('div', { klasse: 'block' }, h('h2', null, o.name),
+          segmente(o.name, o.werte, optionen[o.id], w => merkeOption(o.id, w)))),
+        (spiel.extras || []).map(x => knopf({ text: x.text, klick: x.klick })),
+        spiel.kategorie === 'saufen' && [
+          h('div', { klasse: 'block' }, h('h2', null, 'Wer trinkt?'), h('p', null, 'Antippen zum Wechseln. Alkoholfrei gibt es kleine Aufgaben statt Schlucken.'), trinkwahl()),
+          h('div', { klasse: 'block' }, h('h2', null, 'Intensität'), intensitaetswahl())
+        ]),
+      h('div', { klasse: 'leiste' }, knopf({ text: 'Los geht’s', art: 'haupt', klick: () => starteSpiel(spiel) })))));
+  scrollTo(0, 0);
+}
+
+function trinkwahl() {
+  const el = h('div', { klasse: 'wahl' });
+  for (const s of Zustand.spieler) {
+    const text = h('small');
+    const taste = h('button', { type: 'button', onclick: () => { s.trinkt = !s.trinkt; speichereSpieler(); male(); } }, s.name, text);
+    const male = () => { taste.setAttribute('aria-pressed', String(s.trinkt)); text.textContent = s.trinkt ? 'trinkt' : 'alkoholfrei'; };
+    male();
+    el.append(taste);
+  }
+  return el;
+}
+
+/* Die Altersfrage gilt für 12 Stunden und kommt wieder, wenn jemand dazukommt */
+function vergissAlter() { if (Zustand.altGenug) { Zustand.altGenug = 0; Speicher.schreib('altGenug', 0); } }
+async function pruefeAlter() {
+  if (Date.now() - Zustand.altGenug < 12 * 3600 * 1000) return true;
+  const ja = await dialog({
+    titel: 'Sind alle alt genug?',
+    inhalt: [
+      h('p', null, 'Bestätigt bitte: Alle, die hier Alkohol trinken, sind mindestens 18 Jahre alt.'),
+      h('p', null, 'Wer jünger ist, noch fährt oder einfach nicht möchte, spielt alkoholfrei mit.')
+    ],
+    knoepfe: [{ text: 'Ja, alle sind alt genug', art: 'haupt', wert: true }, { text: 'Zurück', wert: false }]
+  });
+  if (!ja) return false;
+  Zustand.altGenug = Date.now();
+  Speicher.schreib('altGenug', Zustand.altGenug);
+  return true;
+}
+
+/* ---- Wasserpause: zählt nur die Zeit in Saufspielen ---- */
+const Wasser = {
+  gespielt: 0, zuletzt: 0, gestoert: false,
+  beginne() { this.zuletzt = Date.now(); },
+  pruefe() {
+    const jetzt = Date.now();
+    this.gespielt += Math.max(0, jetzt - this.zuletzt);
+    this.zuletzt = jetzt;
+    if (this.gespielt < WASSERPAUSE_NACH || this.gestoert || document.querySelector('dialog[open]')) return;
+    this.gespielt = 0;
+    Ton.gong();
+    dialog({
+      titel: 'Zeit für ein Glas Wasser',
+      inhalt: [h('p', null, 'Ihr spielt seit etwa 20 Minuten. Holt euch alle etwas ohne Alkohol, danach geht es genau hier weiter.')],
+      knoepfe: [{ text: 'Weiterspielen', art: 'haupt' }]
+    }).then(() => { this.zuletzt = Date.now(); });
+  }
+};
+
+/* ---- Spiel starten, verlassen, beenden ---- */
+let tisch = null;
+let wachhalter = null;
+
+async function starteSpiel(spiel) {
+  if (spiel.kategorie === 'saufen' && !(await pruefeAlter())) return;
+  Ton.bereit();
+  raeumeAb();
+  betrete(spiel, 'spiel');
+  tisch = deckeTisch(spiel);
+  const meiner = tisch;
+  bleibWach();
+  if (spiel.kategorie === 'saufen') { Wasser.beginne(); meiner.intervall(() => Wasser.pruefe(), 5000); }
+  try {
+    await spiel.start(meiner);
+  } catch (fehler) {
+    console.error(`Fehler im Spiel „${spiel.name}“:`, fehler);
+    if (tisch !== meiner) return;
+    raeumeAb();
+    zurUebersicht();
+    melde(`${spiel.name} ist abgebrochen. Startet es bitte neu.`);
+  }
+}
+
+/* Bildschirm anlassen, solange gespielt wird. Klappt nur über https, sonst passiert nichts */
+function bleibWach() {
+  if (!tisch || document.hidden || !navigator.wakeLock) return;
+  const fuer = tisch;
+  navigator.wakeLock.request('screen').then(w => { if (tisch === fuer) wachhalter = w; else w.release(); }).catch(() => {});
+}
+document.addEventListener('visibilitychange', bleibWach);
+
+function raeumeAb() {
+  if (tisch) tisch.raeumeAb();
+  tisch = null;
+  Wasser.gestoert = false;
+  if (wachhalter) wachhalter.release().catch(() => {});
+  wachhalter = null;
+}
+
+function zurUebersicht() {
+  raeumeAb();
+  zeigeStart();
+  if (history.state && history.state.tief) history.back();
+}
+
+let fragtGerade = false;
+async function frageVerlassen() {
+  if (fragtGerade) return;
+  fragtGerade = true;
+  const raus = await dialog({
+    titel: 'Spiel verlassen?',
+    inhalt: h('p', null, 'Der aktuelle Spielstand geht dabei verloren.'),
+    knoepfe: [{ text: 'Weiterspielen', art: 'haupt', wert: false }, { text: 'Verlassen', wert: true }]
+  });
+  fragtGerade = false;
+  if (raus) zurUebersicht();
+}
+
+/* Zurück-Taste und Wischgeste am Handy fragen ebenfalls nach */
+addEventListener('popstate', () => {
+  if (ort === 'start') return;
+  if (ort === 'spiel') {
+    try { history.pushState({ tief: true }, ''); } catch { /* egal */ }
+    frageVerlassen();
+  } else zurUebersicht();
+});
+addEventListener('beforeunload', e => { if (ort === 'spiel') e.preventDefault(); });
+
+/* =====================================================================
+   DER TISCH: diese Bausteine bekommt jedes Spiel in start(t)
+   ---------------------------------------------------------------------
+   t.spieler                    Liste mit { id, name, trinkt }
+   t.option.xyz                 gewählter Wert einer Option des Moduls
+   t.ziehe('liste')             nächster Inhalt ohne Wiederholung
+   t.zeige({titel, text, inhalt, knoepfe})
+                                neues Bild, wartet auf einen Knopf
+   t.karte('Text')              große Karte zum Einsetzen in inhalt
+   t.geheim({spieler, gross})   Handy weitergeben und verdeckt zeigen
+   t.waehle({titel, mehrere})   einen oder mehrere Namen antippen
+   t.trinken([{spieler, schlucke}])  Schlucke oder Ersatzaufgaben
+   t.trinkHinweis(2)            Schluckzahl zum Einsetzen in inhalt
+   t.verteilen(spieler, 3)      Schlucke an andere verteilen
+   t.punktetafel(punkte)        Rangliste zum Einsetzen in inhalt
+   t.ende({titel, punkte})      Schlussbild mit Nochmal
+   t.warte(ms), t.intervall(fn, ms), t.ton
+   ===================================================================== */
+function deckeTisch(spiel) {
+  const uhren = new Set();
+  let lebt = true;
+  const buehne = h('section', { klasse: 'bild' });
+  const nie = () => new Promise(() => {});
+
+  app.replaceChildren(h('div', { klasse: 'buehne' },
+    h('header', { klasse: 'spielkopf' },
+      h('button', { type: 'button', klasse: 'rundknopf', 'aria-label': 'Zurück zur Übersicht', onclick: () => ort === 'ende' ? zurUebersicht() : frageVerlassen() }, icon('zurueck')),
+      h('strong', null, spiel.name),
+      knopf({ text: 'Regeln', klick: () => dialog({ titel: `So geht ${spiel.name}`, inhalt: regelliste(spiel), knoepfe: [{ text: 'Verstanden', art: 'haupt' }] }) })),
+    buehne));
+
+  const t = {
+    spiel,
+    spieler: Zustand.spieler.map(s => ({ ...s })),
+    option: aktuelleOptionen(spiel),
+    ton: Ton,
+    zufall, mische, mehrzahl, aufzaehlung, h,
+
+    /* Zeit */
+    intervall(fn, ms) {
+      const uhr = setInterval(() => { if (lebt) fn(); }, ms);
+      const halt = () => { clearInterval(uhr); uhren.delete(halt); };
+      uhren.add(halt);
+      return halt;
+    },
+    warte(ms) {
+      return new Promise(ok => {
+        const uhr = setTimeout(() => { uhren.delete(halt); if (lebt) ok(); }, ms);
+        const halt = () => clearTimeout(uhr);
+        uhren.add(halt);
+      });
+    },
+    raeumeAb() { lebt = false; uhren.forEach(halt => halt()); uhren.clear(); },
+
+    /* Inhalte */
+    ziehe(name, { liste = INHALTE[name], ausser = [] } = {}) {
+      Stapel.merke(name);
+      return Stapel.ziehe(name, liste, ausser);
+    },
+    fuelle(text, nicht) {
+      if (!text.includes('{spieler}')) return text;
+      const andere = t.spieler.filter(s => s !== nicht);
+      return text.replaceAll('{spieler}', zufall(andere.length ? andere : t.spieler).name);
+    },
+
+    /* Bild aufbauen und auf eine Antwort warten */
+    zeige({ titel, name, text, inhalt, knoepfe = [], paar = false, oben = false }) {
+      if (!lebt) return nie();
+      return new Promise(ok => {
+        let offen = true;
+        const seit = performance.now();
+        const fertig = wert => { if (offen && lebt) { offen = false; ok(wert); } };
+        const kopf = (titel || name) && h('h1', { tabindex: '-1', klasse: name ? 'person' : null }, name ? [h('small', null, titel), name] : titel);
+        const teile = [typeof inhalt === 'function' ? inhalt(fertig) : inhalt].flat(Infinity).filter(Boolean);
+        buehne.replaceChildren(...[
+          kopf,
+          text && h('p', { klasse: 'unter' }, text),
+          h('div', { klasse: `inhalt ${oben ? 'oben' : ''}` }, teile),
+          knoepfe.length && h('div', { klasse: `leiste ${paar ? 'paar' : ''}` }, knoepfe.map(k => knopf({
+            ...k,
+            // kurze Sperre, damit ein Doppeltipp nicht das nächste Bild überspringt
+            klick: () => { if (performance.now() - seit > 250) fertig(k.wert === undefined ? k.text : k.wert); }
+          })))
+        ].filter(Boolean));
+        passeAn(buehne);
+        scrollTo(0, 0);
+        if (kopf) kopf.focus({ preventScroll: true });
+      });
+    },
+    hauptknopf(aktiv) { const b = buehne.querySelector('.leiste .knopf'); if (b) b.disabled = !aktiv; },
+    schalteKnoepfeFrei() { for (const b of buehne.querySelectorAll('.leiste .knopf')) b.disabled = false; },
+
+    /* Offene Karte, dreht sich beim Erscheinen um */
+    karte(gross, { oben, unten, max } = {}) {
+      const el = h('div', { klasse: `deckel ${spiel.kategorie}` }, h('div', { klasse: 'dreher' },
+        h('div', { klasse: 'seite hinten' }, h('div', { klasse: 'symbol', svg: spiel.symbol || NOTSYMBOL })),
+        h('div', { klasse: 'seite vorne' }, kartentext({ oben, gross, unten, max }))));
+      if (Zustand.einstellungen.animation) setTimeout(() => el.classList.add('offen'), 90);
+      else el.classList.add('offen');
+      return el;
+    },
+
+    /* Verdeckte Karte: nur sichtbar, solange sie gehalten wird */
+    geheim({ spieler, oben, gross, unten, hinweis, weiter = 'Gesehen und verdeckt', extra }) {
+      const vorne = h('div', { klasse: 'seite vorne' });
+      const aufruf = h('p', null, 'Gedrückt halten');
+      const el = h('div', { klasse: `deckel halten ${spiel.kategorie}`, role: 'button', tabindex: '0', 'aria-label': 'Zum Anzeigen gedrückt halten' },
+        h('div', { klasse: 'dreher' },
+          h('div', { klasse: 'seite hinten' }, h('div', { klasse: 'symbol', svg: spiel.symbol || NOTSYMBOL }), aufruf), vorne));
+      const auf = () => {
+        if (el.classList.contains('offen')) return;
+        vorne.replaceChildren(kartentext({ oben, gross, unten }));
+        passeAn(vorne);
+        el.classList.add('offen');
+        Wasser.gestoert = true;
+      };
+      const zu = () => {
+        if (!el.classList.contains('offen')) return;
+        vorne.replaceChildren();                 // Text sofort weg, nicht erst nach der Drehung
+        el.classList.remove('offen');
+        Wasser.gestoert = false;
+        aufruf.textContent = 'Nochmal ansehen';
+        t.schalteKnoepfeFrei();
+      };
+      el.addEventListener('pointerdown', e => { if (e.button) return; try { el.setPointerCapture(e.pointerId); } catch { /* egal */ } auf(); });
+      for (const art of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) el.addEventListener(art, zu);
+      el.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); auf(); } });
+      el.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); zu(); } });
+      const weg = () => { if (document.hidden) zu(); };
+      document.addEventListener('visibilitychange', weg);
+      uhren.add(() => document.removeEventListener('visibilitychange', weg));
+      return t.zeige({
+        titel: 'Gib das Handy an', name: spieler.name, text: hinweis, inhalt: el,
+        knoepfe: [{ text: weiter, wert: 'weiter', art: 'haupt', inaktiv: true }, ...(extra ? [{ text: extra, wert: 'extra', inaktiv: true }] : [])]
+      });
+    },
+
+    /* Namen antippen. mehrere: true liefert eine Liste */
+    waehle({ titel, text, spieler = t.spieler, mehrere = false, zusatz, weiter = 'Weiter', auchNiemand = false, knoepfe = [], paar }) {
+      const gewaehlt = new Set();
+      return t.zeige({
+        titel, text, oben: true, paar,
+        inhalt: fertig => h('div', { klasse: 'wahl' }, spieler.map(s => h('button', {
+          type: 'button', 'aria-pressed': mehrere ? 'false' : null,
+          onclick: e => {
+            if (!mehrere) return fertig(s);
+            gewaehlt.has(s) ? gewaehlt.delete(s) : gewaehlt.add(s);
+            e.currentTarget.setAttribute('aria-pressed', String(gewaehlt.has(s)));
+            buehne.querySelector('.leiste .knopf').disabled = !auchNiemand && !gewaehlt.size;
+          }
+        }, s.name, zusatz && h('small', null, zusatz(s))))),
+        knoepfe: [...(mehrere ? [{ text: weiter, wert: 'fertig', art: 'haupt', inaktiv: !auchNiemand }] : []), ...knoepfe]
+      }).then(antwort => antwort === 'fertig' ? spieler.filter(s => gewaehlt.has(s)) : antwort);
+    },
+
+    /* Schlucke: nie mehr als 3, bei „leicht“ etwa die Hälfte */
+    schlucke(n) {
+      n = Math.max(0, Math.min(MAX_SCHLUCKE, Math.round(n)));
+      return Zustand.einstellungen.intensitaet === 'leicht' ? Math.ceil(n / 2) : n;
+    },
+    ersatz() { return t.ziehe('ersatzaufgaben'); },
+
+    /* Bekannte Personen trinken oder bekommen eine kleine Aufgabe */
+    trinken(liste, { titel, text, weiter = 'Weiter' } = {}) {
+      return t.zeige({
+        titel, text,
+        inhalt: [
+          h('ul', { klasse: 'liste' }, liste.filter(e => e.schlucke > 0).map(({ spieler, schlucke }) => {
+            const n = t.schlucke(schlucke);
+            if (spieler.trinkt) {
+              return h('li', { klasse: 'eintrag' }, h('div', { klasse: 'zeile' }, h('strong', null, spieler.name), h('span', { klasse: 'menge' }, striche(n), schluckText(n))));
+            }
+            return t.ersatzEintrag(spieler.name);
+          })),
+          h('p', { klasse: 'erlaubt' }, 'Aussetzen ist immer erlaubt.')
+        ],
+        knoepfe: [{ text: weiter, art: 'haupt', wert: 'weiter' }]
+      });
+    },
+    ersatzEintrag(name, art = 'li') {
+      const aufgabe = h('p', null, t.ersatz());
+      const el = h(art, { klasse: 'eintrag' },
+        h('div', { klasse: 'zeile' }, h('strong', null, name), h('span', { klasse: 'menge' }, icon('tropfen'), 'alkoholfrei')),
+        aufgabe,
+        h('div', { klasse: 'mini' },
+          h('button', { type: 'button', onclick: () => { aufgabe.textContent = t.ersatz(); el.classList.remove('uebersprungen'); } }, 'Andere Aufgabe'),
+          h('button', { type: 'button', onclick: () => el.classList.toggle('uebersprungen') }, 'Überspringen')));
+      return el;
+    },
+
+    /* Schluckzahl, wenn noch offen ist, wen es trifft */
+    trinkHinweis(schlucke, wer = '') {
+      const n = t.schlucke(schlucke);
+      if (!n) return null;
+      const ohne = t.spieler.filter(s => !s.trinkt);
+      return [
+        ohne.length < t.spieler.length && h('div', { klasse: 'eintrag' }, h('div', { klasse: 'zeile' }, h('strong', null, wer), h('span', { klasse: 'menge' }, striche(n), schluckText(n)))),
+        ohne.length > 0 && t.ersatzEintrag(ohne.length === t.spieler.length ? 'Statt Schlucken' : aufzaehlung(ohne.map(s => s.name)), 'div')
+      ];
+    },
+
+    /* Jemand verteilt Schlucke an die anderen */
+    async verteilen(von, anzahl, { titel, text } = {}) {
+      const n = t.schlucke(anzahl);
+      const andere = t.spieler.filter(s => s !== von);
+      let verteilt = new Map();
+      if (andere.length === 1) verteilt.set(andere[0], n);
+      else {
+        const tasten = new Map();
+        const summe = () => [...verteilt.values()].reduce((a, b) => a + b, 0);
+        const male = () => {
+          for (const [s, taste] of tasten) {
+            const m = verteilt.get(s) || 0;
+            taste.setAttribute('aria-pressed', String(m > 0));
+            taste.setAttribute('aria-label', `${s.name}: ${schluckText(m)}`);
+            taste.replaceChildren(s.name, m ? h('div', null, striche(m)) : '');
+          }
+          const rest = n - summe();
+          rest_text.textContent = rest ? `Noch ${schluckText(rest)} zu verteilen` : 'Alles verteilt';
+          buehne.querySelector('.leiste .knopf').disabled = rest > 0;
+        };
+        const rest_text = h('p', { klasse: 'unter', role: 'status' }, `Noch ${schluckText(n)} zu verteilen`);
+        const antwort = await t.zeige({
+          titel: titel || `${von.name} verteilt ${schluckText(n)}`, text, oben: true,
+          inhalt: [rest_text, h('div', { klasse: 'wahl' }, andere.map(s => {
+            const taste = h('button', {
+              type: 'button', 'aria-pressed': 'false',
+              onclick: () => { if (summe() < n) verteilt.set(s, (verteilt.get(s) || 0) + 1); else verteilt.delete(s); male(); }
+            }, s.name);
+            tasten.set(s, taste);
+            return taste;
+          }))],
+          knoepfe: [{ text: 'So verteilen', art: 'haupt', wert: 'ok', inaktiv: true }, { text: 'Nicht verteilen', art: 'leise', wert: 'nein' }]
+        });
+        if (antwort === 'nein') return;
+      }
+      // bereits an die Intensität angepasst, daher hier direkt anzeigen
+      await t.zeige({
+        titel: `${von.name} hat verteilt`, text: andere.length === 1 ? text : '',
+        inhalt: [h('ul', { klasse: 'liste' }, [...verteilt].map(([s, m]) => s.trinkt
+          ? h('li', { klasse: 'eintrag' }, h('div', { klasse: 'zeile' }, h('strong', null, s.name), h('span', { klasse: 'menge' }, striche(m), schluckText(m))))
+          : t.ersatzEintrag(s.name))), h('p', { klasse: 'erlaubt' }, 'Aussetzen ist immer erlaubt.')],
+        knoepfe: [{ text: 'Weiter', art: 'haupt' }]
+      });
+    },
+
+    /* Rangliste aus [{ name, wert }] */
+    punktetafel(punkte, { einheit = ['Punkt', 'Punkte'], wenigerIstBesser = false } = {}) {
+      const sortiert = [...punkte].sort((a, b) => wenigerIstBesser ? a.wert - b.wert : b.wert - a.wert);
+      return h('ol', { klasse: 'tafel' }, sortiert.map(p => {
+        const platz = 1 + sortiert.filter(q => wenigerIstBesser ? q.wert < p.wert : q.wert > p.wert).length;
+        return h('li', { klasse: platz === 1 && sortiert.some(q => q.wert !== p.wert) ? 'erster' : '' },
+          h('span', { klasse: 'platz' }, `${platz}.`), h('span', { klasse: 'name' }, p.name), h('span', null, mehrzahl(p.wert, ...einheit)));
+      }));
+    },
+
+    /* Schlussbild. Danach „Nochmal“ oder „Anderes Spiel“ */
+    async ende({ titel, text, punkte, einheit, wenigerIstBesser, inhalt } = {}) {
+      if (!lebt) return nie();
+      ort = 'ende';
+      if (!titel && punkte && punkte.length) {
+        const beste = (wenigerIstBesser ? Math.min : Math.max)(...punkte.map(p => p.wert));
+        const sieger = punkte.filter(p => p.wert === beste).map(p => p.name);
+        titel = sieger.length === punkte.length ? 'Unentschieden' : sieger.length === 1 ? `${sieger[0]} gewinnt` : sieger.length > 3 ? `Gleich ${sieger.length} von euch gewinnen` : `${aufzaehlung(sieger)} gewinnen`;
+      }
+      if (Zustand.einstellungen.animation) {
+        const farben = SPIELE.map(s => s.farbe);
+        const k = h('div', { klasse: `konfetti ${spiel.kategorie}`, 'aria-hidden': 'true' }, Array.from({ length: 34 }, () => h('i', {
+          vars: { left: `${Math.random() * 100}%`, background: zufall(farben), 'animation-delay': `${Math.random() * .5}s`, '--x': `${Math.random() * 120 - 60}px`, '--r': `${Math.random() * 720 - 360}deg` }
+        })));
+        document.body.append(k);
+        setTimeout(() => k.remove(), 2500);
+      }
+      const antwort = await t.zeige({
+        titel: titel || 'Das war’s', text, oben: true,
+        inhalt: [inhalt, punkte && t.punktetafel(punkte, { einheit, wenigerIstBesser })],
+        knoepfe: [{ text: 'Nochmal', art: 'haupt', wert: 'nochmal' }, { text: 'Anderes Spiel', wert: 'anderes' }]
+      });
+      if (antwort === 'nochmal') starteSpiel(spiel);
+      else zurUebersicht();
+      return nie();
+    }
+  };
+  return t;
+}
+</script>
+
+
+<!-- ===================================================================
+     3. SPIELE
+     Jedes Spiel ist ein eigener Block mit gleichem Aufbau. Ein Tippfehler
+     in einem Block legt nur dieses eine Spiel lahm.
+     =================================================================== -->
+
+<!-- ---------- Saufspiel: Verräter ---------- -->
+<script>
+SPIELE.push({
+  id: 'verraeter',
+  name: 'Verräter',
+  kategorie: 'saufen',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '20–60 Min.',
+  kurzbeschreibung: 'Geheime Aufgaben erfüllen, ohne aufzufliegen.',
+  farbe: '#FF5A48',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 22c9-4 18-3 26 2 8-5 17-6 26-2 1 15-5 26-15 26-6 0-7-6-11-6s-5 6-11 6C11 48 5 37 6 22Z" fill="currentColor"/><path d="M13 30c6-4 12-2 15 4-6 4-12 2-15-4ZM51 30c-6-4-12-2-15 4 6 4 12 2 15-4Z" fill="#F2F6EC"/><path d="M6 24C3 30 3 38 5 46M58 24c3 6 3 14 1 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  regeln: [
+    'Jeder bekommt verdeckt eine geheime Aufgabe. Danach macht ihr einfach normal weiter.',
+    'Aufgabe geschafft: Tipp auf deinen Namen und verteile 3 Schlucke.',
+    'Aufgeflogen: Jemand sagt laut, was deine Aufgabe ist, und liegt richtig. Dann trinkst du 3 Schlucke.',
+    'Danach gibt es sofort eine neue Aufgabe.',
+    'Eine Aufgabe passt dir nicht? Tausch sie ohne Strafe.'
+  ],
+
+  async start(t) {
+    const aufgabe = new Map();
+    const geschafft = new Map(t.spieler.map(s => [s, 0]));
+    const erwischt = new Map(t.spieler.map(s => [s, 0]));
+    const roh = new Map();
+
+    const neueAufgabe = s => {
+      const text = t.ziehe('verraeter', { ausser: [...roh.values()] });
+      roh.set(s, text);
+      aufgabe.set(s, t.fuelle(text, s));
+    };
+    const zeigeAufgabe = async s => {
+      while (await t.geheim({ spieler: s, oben: 'Deine Aufgabe', gross: aufgabe.get(s), extra: 'Andere Aufgabe' }) === 'extra') neueAufgabe(s);
+    };
+
+    for (const s of t.spieler) { neueAufgabe(s); await zeigeAufgabe(s); }
+
+    for (;;) {
+      const s = await t.waehle({
+        titel: 'Alle Aufgaben laufen',
+        text: 'Legt das Handy in die Mitte. Geschafft oder aufgeflogen? Tipp auf deinen Namen.',
+        zusatz: p => `${geschafft.get(p)} geschafft`,
+        knoepfe: [{ text: 'Spiel beenden', wert: 'ende' }]
+      });
+      if (s === 'ende') break;
+
+      const was = await t.zeige({
+        titel: `${s.name}, was ist passiert?`,
+        knoepfe: [
+          { text: 'Geschafft', wert: 'geschafft', art: 'haupt' },
+          { text: 'Aufgeflogen', wert: 'aufgeflogen' },
+          { text: 'Aufgabe nochmal ansehen', wert: 'ansehen' },
+          { text: 'Neue Aufgabe ohne Strafe', wert: 'tauschen' },
+          { text: 'Zurück', wert: 'zurueck', art: 'leise' }
+        ]
+      });
+      if (was === 'zurueck') continue;
+      if (was === 'ansehen') { await zeigeAufgabe(s); continue; }
+      const alt = `Die Aufgabe war: ${aufgabe.get(s)}`;
+      if (was === 'geschafft') {
+        geschafft.set(s, geschafft.get(s) + 1);
+        await t.verteilen(s, 3, { text: alt });
+      }
+      if (was === 'aufgeflogen') {
+        erwischt.set(s, erwischt.get(s) + 1);
+        await t.trinken([{ spieler: s, schlucke: 3 }], { titel: `${s.name} ist aufgeflogen`, text: alt });
+      }
+      neueAufgabe(s);
+      await zeigeAufgabe(s);
+    }
+
+    const alle = [...geschafft.values()].some(Boolean);
+    await t.ende({
+      titel: alle ? '' : 'Niemand hat verraten',
+      text: 'So viele Aufgaben habt ihr geschafft:',
+      punkte: t.spieler.map(s => ({ name: s.name, wert: geschafft.get(s) })),
+      einheit: ['Aufgabe', 'Aufgaben']
+    });
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Eskalation ---------- -->
+<script>
+SPIELE.push({
+  id: 'eskalation',
+  name: 'Eskalation',
+  kategorie: 'saufen',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '20–45 Min.',
+  kurzbeschreibung: 'Jede Runde eine neue Regel, und alle bleiben.',
+  farbe: '#FF9130',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="12" y="50" width="38" height="8" rx="4"/><rect x="17" y="30" width="36" height="8" rx="4" transform="rotate(5 35 34)"/><rect x="8" y="9" width="34" height="8" rx="4" transform="rotate(-17 25 13)"/></g><g fill="#F2F6EC"><rect x="10" y="40" width="38" height="8" rx="4" transform="rotate(-3 29 44)"/><rect x="13" y="20" width="35" height="8" rx="4" transform="rotate(-8 30 24)"/></g><path d="M52 8l5-3M54 15h6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  regeln: [
+    'Jede Runde kommt eine neue Regel dazu. Alle Regeln gelten bis zum Schluss.',
+    'Das Handy liegt offen in der Mitte und zeigt alle aktiven Regeln.',
+    'Wer eine Regel bricht, trinkt: erst 1 Schluck, ab 5 Regeln 2 und ab 9 Regeln 3.',
+    'Eine Regel passt euch nicht? Zieht eine andere oder hebt sie später wieder auf.'
+  ],
+  optionen: [
+    { id: 'tempo', name: 'Neue Regel nach', werte: [[2, '2 Min.'], [4, '4 Min.'], [6, '6 Min.'], [0, 'Gefühl']], standard: 4 }
+  ],
+
+  async start(t) {
+    const regeln = [];
+    const brueche = new Map(t.spieler.map(s => [s, 0]));
+    const menge = () => regeln.length >= 9 ? 3 : regeln.length >= 5 ? 2 : 1;
+    let runde = 0, faellig = 0;
+
+    const neueRegel = async () => {
+      runde++;
+      for (;;) {
+        const roh = t.ziehe('eskalation', { ausser: regeln.map(r => r.roh) });
+        const text = t.fuelle(roh);
+        const gilt = await t.zeige({
+          titel: `Runde ${runde}`, text: 'Lest die neue Regel laut vor.',
+          inhalt: t.karte(text, { oben: 'Ab jetzt' }),
+          knoepfe: [{ text: 'Gilt ab jetzt', wert: true, art: 'haupt' }, { text: 'Andere Regel ziehen', wert: false }]
+        });
+        if (!gilt) continue;
+        regeln.push({ roh, text });
+        faellig = Date.now() + t.option.tempo * 60000;
+        return;
+      }
+    };
+
+    await neueRegel();
+    for (;;) {
+      const uhr = t.h('p', { klasse: 'unter', role: 'status' });
+      let gemeldet = false;
+      const zeigeZeit = () => {
+        if (!t.option.tempo) { uhr.textContent = 'Zieht die nächste Regel, wann ihr wollt.'; return; }
+        const rest = Math.max(0, Math.ceil((faellig - Date.now()) / 1000));
+        uhr.textContent = rest ? `Nächste Regel in ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}` : 'Zeit für die nächste Regel!';
+        if (!rest && !gemeldet) { gemeldet = true; t.ton.gong(); }
+      };
+      zeigeZeit();
+      const halt = t.intervall(zeigeZeit, 500);
+      const wahl = await t.zeige({
+        titel: regeln.length ? `${t.mehrzahl(regeln.length, 'Regel gilt', 'Regeln gelten')}` : 'Keine Regel gilt',
+        oben: true, paar: true,
+        inhalt: fertig => [uhr, t.h('ul', { klasse: 'liste' }, [...regeln].reverse().map(r => t.h('li', { klasse: 'eintrag regelzeile' },
+          t.h('span', null, r.text),
+          t.h('button', { type: 'button', 'aria-label': `Regel aufheben: ${r.text}`, onclick: () => fertig({ weg: r }) }, 'Aufheben'))))],
+        knoepfe: [
+          { text: 'Regel gebrochen', wert: 'bruch', art: 'haupt', breit: true, inaktiv: !regeln.length },
+          { text: 'Nächste Regel', wert: 'neu', inaktiv: regeln.length >= INHALTE.eskalation.length - 1 },
+          { text: 'Beenden', wert: 'ende' }
+        ]
+      });
+      halt();
+      if (wahl === 'ende') break;
+      if (wahl === 'neu') await neueRegel();
+      if (wahl.weg) regeln.splice(regeln.indexOf(wahl.weg), 1);
+      if (wahl === 'bruch') {
+        const wer = await t.waehle({
+          titel: 'Wer hat eine Regel gebrochen?', text: 'Ihr könnt auch mehrere antippen.',
+          mehrere: true, knoepfe: [{ text: 'Zurück', wert: 'zurueck', art: 'leise' }]
+        });
+        if (wer === 'zurueck') continue;
+        for (const s of wer) brueche.set(s, brueche.get(s) + 1);
+        await t.trinken(wer.map(spieler => ({ spieler, schlucke: menge() })), { titel: 'Regel ist Regel' });
+      }
+    }
+    return t.ende({
+      text: `${t.mehrzahl(runde, 'Runde', 'Runden')} gespielt. Die wenigsten Regelbrüche:`,
+      punkte: t.spieler.map(s => ({ name: s.name, wert: brueche.get(s) })),
+      einheit: ['Regelbruch', 'Regelbrüche'], wenigerIstBesser: true
+    });
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Ich hab noch nie ---------- -->
+<script>
+SPIELE.push({
+  id: 'ich-hab-noch-nie',
+  name: 'Ich hab noch nie',
+  kategorie: 'saufen',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '10–30 Min.',
+  kurzbeschreibung: 'Wer es schon getan hat, trinkt.',
+  farbe: '#FF83BC',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="29" cy="9" rx="15" ry="4.500" fill="none" stroke="#F2F6EC" stroke-width="3.600"/><path d="M14 26h30v27a6 6 0 01-6 6H20a6 6 0 01-6-6Z" fill="currentColor"/><path d="M44 32h5a6 6 0 016 6v6a6 6 0 01-6 6h-5" fill="none" stroke="currentColor" stroke-width="4.500"/><path d="M11 25a6 6 0 016-7 8 8 0 0113-2 7 7 0 0111 3 5.500 5.500 0 015 7c-1 3-4 3-6 2-1 5-6 5-7 1-3 2-7 2-9 0-4 3-12 2-13-4Z" fill="#F2F6EC"/><path d="M23 38v13M35 38v13" stroke="#F2F6EC" stroke-width="3.200" stroke-linecap="round" opacity=".55"/></svg>',
+  regeln: [
+    'Lest die Aussage laut vor.',
+    'Wer das schon einmal getan hat, trinkt 1 Schluck.',
+    'Geschichten dazu sind freiwillig. Niemand muss etwas erklären.',
+    'Passt eine Aussage nicht, überspringt sie einfach.'
+  ],
+
+  async start(t) {
+    for (let gespielt = 0; ;) {
+      const wahl = await t.zeige({
+        inhalt: [t.karte(t.ziehe('ichHabNochNie'), { oben: 'Ich hab noch nie' }), t.trinkHinweis(1, 'Schon mal getan?')],
+        paar: true,
+        knoepfe: [
+          { text: 'Nächste Aussage', wert: 'weiter', art: 'haupt', breit: true },
+          { text: 'Überspringen', wert: 'aus' }, { text: 'Beenden', wert: 'ende' }
+        ]
+      });
+      if (wahl !== 'aus') gespielt++;
+      if (wahl === 'ende') return t.ende({ titel: 'Jetzt wisst ihr mehr', text: `Ihr habt ${t.mehrzahl(gespielt, 'Aussage', 'Aussagen')} gespielt.` });
+    }
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Wer würde eher ---------- -->
+<script>
+SPIELE.push({
+  id: 'wer-wuerde-eher',
+  name: 'Wer würde eher',
+  kategorie: 'saufen',
+  minSpieler: 3,
+  maxSpieler: 12,
+  dauer: '10–30 Min.',
+  kurzbeschreibung: 'Alle zeigen gleichzeitig auf eine Person.',
+  farbe: '#FFD034',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="24" y="22" width="36" height="11" rx="5.500"/><path d="M8 26c0-3 2-5 5-5l9-10c3-3 8 0 6 4l-4 8h12v30H18c-6 0-10-4-10-10Z"/></g><g fill="#F2F6EC"><rect x="25" y="34" width="17" height="6.500" rx="3.200"/><rect x="25" y="42" width="15" height="6.500" rx="3.200"/><rect x="25" y="50" width="12" height="5.500" rx="2.700"/></g></svg>',
+  regeln: [
+    'Lest die Frage laut vor.',
+    'Das Handy zählt herunter. Bei „Zeigt!“ zeigen alle gleichzeitig auf eine Person.',
+    'Wer die meisten Stimmen hat, trinkt 2 Schlucke. Bei Gleichstand trinken alle Betroffenen.',
+    'Fragen, die euch nicht passen, überspringt ihr.'
+  ],
+
+  async start(t) {
+    const stimmen = new Map(t.spieler.map(s => [s, 0]));
+    for (let fragen = 0; ;) {
+      const wahl = await t.zeige({
+        inhalt: t.karte(t.ziehe('werWuerdeEher'), { oben: 'Wer würde eher' }), paar: true,
+        knoepfe: [
+          { text: 'Abstimmen', wert: 'los', art: 'haupt', breit: true },
+          { text: 'Überspringen', wert: 'aus' }, { text: 'Beenden', wert: 'ende' }
+        ]
+      });
+      if (wahl === 'aus') continue;
+      if (wahl === 'ende') {
+        return t.ende({
+          titel: fragen ? '' : 'Das war’s', text: fragen ? 'So oft hattet ihr die meisten Stimmen:' : '',
+          punkte: fragen ? t.spieler.map(s => ({ name: s.name, wert: stimmen.get(s) })) : null, einheit: ['Mal', 'Mal']
+        });
+      }
+      fragen++;
+      for (const wort of ['3', '2', '1', 'Zeigt!']) {
+        t.zeige({ inhalt: t.h('p', { klasse: 'riesig', role: 'status' }, wort) });
+        wort === 'Zeigt!' ? t.ton.gong() : t.ton.tick();
+        await t.warte(wort === 'Zeigt!' ? 1500 : 750);
+      }
+      const wer = await t.waehle({
+        titel: 'Wer hat die meisten Stimmen?', text: 'Bei Gleichstand mehrere antippen.', mehrere: true,
+        knoepfe: [{ text: 'Niemand, nächste Frage', wert: 'niemand', art: 'leise' }]
+      });
+      if (wer === 'niemand') continue;
+      for (const s of wer) stimmen.set(s, stimmen.get(s) + 1);
+      await t.trinken(wer.map(spieler => ({ spieler, schlucke: 2 })), { titel: 'Die Runde hat entschieden', weiter: 'Nächste Frage' });
+    }
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Kings Cup ---------- -->
+<script>
+(() => {
+  const WERTE = INHALTE.kingsCup.regeln.map(r => r.karte);
+  const FARBEN = {
+    Herz: '<path d="M12 21C5 15 2.500 11.500 2.500 8A5 5 0 0112 5.700 5 5 0 0121.500 8C21.500 11.500 19 15 12 21Z"/>',
+    Karo: '<path d="M12 2l7.500 10L12 22 4.500 12Z"/>',
+    Pik: '<path d="M12 2c5 5.500 9 8.500 9 12.500a4.600 4.600 0 01-7.800 3.200L14.500 22h-5l1.300-4.300A4.600 4.600 0 013 14.500C3 10.500 7 7.500 12 2Z"/>',
+    Kreuz: '<circle cx="12" cy="7" r="4.600"/><circle cx="6.800" cy="14" r="4.600"/><circle cx="17.200" cy="14" r="4.600"/><path d="M12 10l2.500 12h-5z"/>'
+  };
+  const kuerzel = wert => ({ Bube: 'B', Dame: 'D', König: 'K', Ass: 'A' })[wert] || wert;
+  const farbzeichen = farbe => h('span', { klasse: 'farbzeichen', svg: `<svg viewBox="0 0 24 24" fill="currentColor">${FARBEN[farbe]}</svg>` });
+
+  /* Eigene Regeln liegen im Speicher und ersetzen die Startregeln */
+  function regelnLaden() {
+    const eigene = Speicher.lies('kingscup.regeln', {}) || {};
+    return Object.fromEntries(INHALTE.kingsCup.regeln.map(r => [r.karte, { ...r, ...(eigene[r.karte] || {}) }]));
+  }
+  function regelSpeichern(karte, neu) {
+    Speicher.schreib('kingscup.regeln', { ...(Speicher.lies('kingscup.regeln', {}) || {}), [karte]: neu });
+  }
+  function einwand(titel, text) {
+    if (!titel || !text) return 'Titel und Regel dürfen nicht leer sein.';
+    if (/\b(ex|exen|geext|shots?|kurze[rn]?|austrinken)\b/i.test(`${titel} ${text}`)) return 'Kein Exen und keine Shots. Formuliert die Regel bitte anders.';
+    if (/\b([4-9]|\d\d+)\s*schl[uü]ck/i.test(text)) return 'Höchstens 3 Schlucke auf einmal sind erlaubt.';
+    return '';
+  }
+
+  async function regelBearbeiten(regel) {
+    const titel = h('input', { klasse: 'feldchen', maxlength: 28, 'aria-label': 'Titel' });
+    const text = h('textarea', { klasse: 'feldchen', rows: 4, maxlength: 160, 'aria-label': 'Regel' });
+    const fehler = h('p', { klasse: 'meldung wichtig', role: 'alert', hidden: true });
+    let { schlucke, bleibt = false } = regel;
+    titel.value = regel.titel; text.value = regel.text;
+    await dialog({
+      titel: `Karte ${regel.karte}`,
+      inhalt: [titel, text, fehler,
+        h('div', { klasse: 'block' }, h('p', null, 'Schlucke'), segmente('Schlucke', [[0, '0'], [1, '1'], [2, '2'], [3, '3']], schlucke, w => { schlucke = w; })),
+        schalter('Gilt, bis die Karte wieder kommt', bleibt, an => { bleibt = an; })],
+      knoepfe: [
+        { text: 'Speichern', art: 'haupt', klick: zu => {
+          const neu = { titel: titel.value.trim(), text: text.value.trim(), schlucke, bleibt };
+          const problem = einwand(neu.titel, neu.text);
+          if (problem) { fehler.textContent = problem; fehler.hidden = false; return; }
+          regelSpeichern(regel.karte, neu); zu();
+        } },
+        { text: 'Abbrechen', art: 'leise' }
+      ]
+    });
+  }
+  async function regelnAnpassen() {
+    for (;;) {
+      const regeln = regelnLaden();
+      const wahl = await dialog({
+        titel: 'Kartenregeln',
+        inhalt: zu => h('ul', { klasse: 'liste' }, WERTE.map(w => h('li', null, h('button', { type: 'button', klasse: 'kartenregel', onclick: () => zu(w) },
+          h('b', null, kuerzel(w)), h('span', null, h('strong', null, regeln[w].titel), h('small', null, regeln[w].text)))))),
+        knoepfe: [{ text: 'Fertig', art: 'haupt', wert: null }, { text: 'Startregeln wiederherstellen', art: 'leise', wert: 'zurueck' }]
+      });
+      if (!wahl) return;
+      if (wahl === 'zurueck') { Speicher.schreib('kingscup.regeln', {}); melde('Die Startregeln gelten wieder.'); } else await regelBearbeiten(regeln[wahl]);
+    }
+  }
+
+  SPIELE.push({
+    id: 'kings-cup',
+    name: 'Kings Cup',
+    kategorie: 'saufen',
+    minSpieler: 2,
+    maxSpieler: 12,
+    dauer: '20–45 Min.',
+    kurzbeschreibung: '52 Karten, jede mit eigener Regel.',
+    farbe: '#E77BEA',
+    symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 26l-5-17 11 7 9-12 9 12 11-7-5 17Z" fill="#F2F6EC" stroke="currentColor" stroke-width="3.200" stroke-linejoin="round"/><path d="M15 30h34c0 11-6 18-14 19v5h7a3 3 0 013 6H19a3 3 0 013-6h7v-5c-8-1-14-8-14-19Z" fill="currentColor"/><path d="M21 34c1 5 3 8 6 10" fill="none" stroke="#F2F6EC" stroke-width="3" stroke-linecap="round"/></svg>',
+    regeln: [
+      'Reihum zieht jeder eine Karte vom digitalen Deck mit 52 Karten.',
+      'Jeder Kartenwert hat eine eigene Regel. Sie steht nach dem Ziehen auf dem Bildschirm.',
+      'Bei manchen Karten gilt die Regel, bis derselbe Wert wieder gezogen wird. Das Handy merkt sich das.',
+      'Wer den vierten König zieht, verteilt zusätzlich 3 Schlucke.',
+      'Alle Regeln lassen sich vorher anpassen.'
+    ],
+    extras: [{ text: 'Kartenregeln anpassen', klick: regelnAnpassen }],
+
+    async start(t) {
+      const regeln = regelnLaden();
+      const deck = t.mische(Object.keys(FARBEN).flatMap(farbe => WERTE.map(wert => ({ farbe, wert }))));
+      const aktiv = new Map();
+      let koenige = 0;
+
+      for (let zug = 0; deck.length; zug++) {
+        const s = t.spieler[zug % t.spieler.length];
+        const ziehen = await t.zeige({
+          titel: 'Am Zug ist', name: s.name,
+          inhalt: fertig => [
+            t.h('button', { type: 'button', klasse: 'spielblatt stapel', 'aria-label': 'Karte ziehen', onclick: () => fertig(true) },
+              t.h('b', null, String(deck.length)), t.h('span', null, deck.length === 1 ? 'Karte' : 'Karten')),
+            t.h('p', { klasse: 'erlaubt' }, `Könige gezogen: ${koenige} von 4`),
+            aktiv.size > 0 && t.h('ul', { klasse: 'liste' }, [...aktiv.values()].map(a => t.h('li', { klasse: 'eintrag' }, t.h('strong', null, `${a.titel} (${a.name})`), t.h('p', null, a.text))))
+          ],
+          knoepfe: [{ text: 'Karte ziehen', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+        });
+        if (!ziehen) break;
+
+        const karte = deck.pop();
+        const regel = regeln[karte.wert];
+        if (karte.wert === 'König') koenige++;
+        if (regel.bleibt) aktiv.set(karte.wert, { titel: regel.titel, text: regel.text, name: s.name });
+
+        const liste = regel.ideen && INHALTE.kingsCup[regel.ideen];
+        const idee = t.h('strong', null, liste ? t.ziehe(`kingsCup.${regel.ideen}`, { liste }) : '');
+        const rot = karte.farbe === 'Herz' || karte.farbe === 'Karo';
+        const blatt = t.h('div', { klasse: 'deckel blatt', role: 'img', 'aria-label': `${karte.farbe} ${karte.wert}` }, t.h('div', { klasse: 'dreher' },
+          t.h('div', { klasse: 'seite hinten spielblatt' }),
+          t.h('div', { klasse: `seite vorne spielblatt offenes ${rot ? 'rot' : ''}` }, t.h('b', null, kuerzel(karte.wert)), farbzeichen(karte.farbe))));
+        setTimeout(() => blatt.classList.add('offen'), Zustand.einstellungen.animation ? 90 : 0);
+
+        await t.zeige({
+          titel: regel.titel, text: regel.text,
+          inhalt: [
+            blatt,
+            liste && t.h('div', { klasse: 'eintrag' }, t.h('div', { klasse: 'zeile' }, t.h('span', null, 'Vorschlag'), idee),
+              t.h('div', { klasse: 'mini' }, t.h('button', { type: 'button', onclick: () => { idee.textContent = t.ziehe(`kingsCup.${regel.ideen}`, { liste }); } }, 'Anderer Vorschlag'))),
+            t.trinkHinweis(regel.schlucke, 'Wen es trifft')
+          ],
+          paar: true, knoepfe: [{ text: 'Weiter', art: 'haupt' }, { text: 'Überspringen' }]
+        });
+        if (karte.wert === 'König' && koenige === 4) await t.verteilen(s, 3, { text: 'Das war der vierte König.' });
+      }
+      const gezogen = 52 - deck.length;
+      return t.ende({ titel: deck.length ? 'Das war’s' : 'Das Deck ist leer', text: `Ihr habt ${t.mehrzahl(gezogen, 'Karte', 'Karten')} gezogen.` });
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Normales Spiel: Impostor ---------- -->
+<script>
+SPIELE.push({
+  id: 'impostor',
+  name: 'Impostor',
+  kategorie: 'normal',
+  minSpieler: 3,
+  maxSpieler: 12,
+  dauer: '10–20 Min.',
+  kurzbeschreibung: 'Alle kennen das Wort, nur eine Person blufft.',
+  farbe: '#8EE04A',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><circle cx="13" cy="24" r="7"/><path d="M4 52c0-13 4-20 9-20s9 7 9 20Z"/><circle cx="51" cy="24" r="7"/><path d="M42 52c0-13 4-20 9-20s9 7 9 20Z"/></g><path d="M20 56c0-17 4-26 7.500-29a9.500 9.500 0 119 0C40 30 44 39 44 56Z" fill="#F2F6EC" stroke="currentColor" stroke-width="3.400" stroke-linejoin="round"/><path d="M28.500 39c.5-5 7.500-4.500 7 0-.3 2.500-3.500 2.500-3.500 5.500M32 49.500v.1" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg>',
+  regeln: [
+    'Alle sehen verdeckt dasselbe Wort. Nur eine Person sieht: „Du bist der Impostor“.',
+    'Reihum sagt jeder ein einziges Wort als Hinweis. Nicht zu deutlich, sonst errät der Impostor das Wort.',
+    'Nach ein oder zwei Runden stimmt ihr ab, wer der Impostor ist.',
+    'Erwischt: 1 Punkt für alle anderen. Errät der Impostor dann noch das Wort, bekommt er stattdessen 2 Punkte.',
+    'Falsch verdächtigt: 2 Punkte für den Impostor.'
+  ],
+  optionen: [
+    { id: 'tipp', name: 'Tipp für den Impostor', werte: [['kategorie', 'Kategorie'], ['keiner', 'Kein Tipp']], standard: 'kategorie' }
+  ],
+
+  async start(t) {
+    const woerter = Object.entries(INHALTE.impostor).flatMap(([kategorie, liste]) => liste.map(wort => ({ wort, kategorie })));
+    const punkte = new Map(t.spieler.map(s => [s, 0]));
+    const stand = () => t.spieler.map(s => ({ name: s.name, wert: punkte.get(s) }));
+
+    for (let runde = 1; ; runde++) {
+      const { wort, kategorie } = t.ziehe('impostor', { liste: woerter });
+      const impostor = t.zufall(t.spieler);
+
+      for (const s of t.spieler) {
+        const tipp = t.option.tipp === 'kategorie' ? `Kategorie: ${kategorie}` : 'Lass dir nichts anmerken';
+        await t.geheim({ spieler: s, oben: s === impostor ? 'Du bist der' : 'Das Wort ist', gross: s === impostor ? 'Impostor' : wort, unten: tipp });
+      }
+
+      const anfang = Math.floor(Math.random() * t.spieler.length);
+      const reihe = [...t.spieler.slice(anfang), ...t.spieler.slice(0, anfang)];
+      let verdacht;
+      do {
+        await t.zeige({
+          titel: `${reihe[0].name} fängt an`,
+          text: verdacht ? 'Gleichstand. Macht noch eine Runde Hinweise.' : 'Reihum sagt jeder ein Wort als Hinweis. Eine oder zwei Runden reichen.',
+          oben: true,
+          inhalt: t.h('ol', { klasse: `tafel ${reihe.length > 6 ? 'zweispaltig' : ''}` },
+            reihe.map((s, i) => t.h('li', null, t.h('span', { klasse: 'platz' }, `${i + 1}.`), t.h('span', { klasse: 'name' }, s.name)))),
+          knoepfe: [{ text: 'Zur Abstimmung', art: 'haupt' }]
+        });
+        verdacht = await t.waehle({
+          titel: 'Wer ist der Impostor?',
+          text: 'Zählt bis drei und zeigt alle gleichzeitig. Tippt dann an, wer die meisten Stimmen hat.',
+          knoepfe: [{ text: 'Gleichstand', wert: 'gleich' }]
+        });
+      } while (verdacht === 'gleich');
+
+      let ergebnis;
+      if (verdacht === impostor) {
+        const erraten = await t.zeige({
+          titel: 'Ihr verdächtigt', name: verdacht.name,
+          inhalt: t.karte('Impostor!', { oben: 'Erwischt', unten: 'Letzte Chance: Sag laut, welches Wort es war.' }),
+          knoepfe: [{ text: 'Wort erraten', wert: true }, { text: 'Falsch oder keine Ahnung', wert: false }]
+        });
+        if (erraten) { punkte.set(impostor, punkte.get(impostor) + 2); ergebnis = `${impostor.name} wurde erwischt, kannte aber das Wort: 2 Punkte.`; }
+        else { for (const s of t.spieler) if (s !== impostor) punkte.set(s, punkte.get(s) + 1); ergebnis = 'Gut erkannt: 1 Punkt für alle anderen.'; }
+      } else {
+        await t.zeige({
+          titel: 'Ihr verdächtigt', name: verdacht.name,
+          inhalt: t.karte('Unschuldig', { oben: 'Leider daneben' }),
+          knoepfe: [{ text: 'Wer war es wirklich?', art: 'haupt' }]
+        });
+        punkte.set(impostor, punkte.get(impostor) + 2);
+        ergebnis = `${verdacht.name} war es nicht. ${impostor.name} war der Impostor und bekommt 2 Punkte.`;
+      }
+
+      const weiter = await t.zeige({
+        titel: `Das Wort war ${wort}`, text: ergebnis, oben: true,
+        inhalt: t.punktetafel(stand()),
+        knoepfe: [{ text: 'Nächste Runde', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false }]
+      });
+      if (!weiter) return t.ende({ text: `Nach ${t.mehrzahl(runde, 'Runde', 'Runden')}:`, punkte: stand() });
+    }
+  }
+});
+</script>
+
+<!-- ---------- Normales Spiel: Schätzduell ---------- -->
+<script>
+SPIELE.push({
+  id: 'schaetzduell',
+  name: 'Schätzduell',
+  kategorie: 'normal',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '10–25 Min.',
+  kurzbeschreibung: 'Verdeckt schätzen. Wer am nächsten dran ist, punktet.',
+  farbe: '#4DBBFF',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="5" width="28" height="8" rx="3" fill="currentColor"/><path d="M18 17h28c5 3 7 7 7 12v21a9 9 0 01-9 9H20a9 9 0 01-9-9V29c0-5 2-9 7-12Z" fill="none" stroke="currentColor" stroke-width="3.600"/><g fill="currentColor"><circle cx="22" cy="49" r="5"/><circle cx="43" cy="48" r="5"/><circle cx="27" cy="38" r="5"/><circle cx="45" cy="34" r="4"/></g><g fill="#F2F6EC"><circle cx="32.500" cy="50" r="5"/><circle cx="38" cy="39" r="5"/><circle cx="19" cy="37" r="3.600"/><circle cx="33" cy="28" r="5"/></g></svg>',
+  regeln: [
+    'Lest die Schätzfrage laut vor.',
+    'Das Handy geht reihum. Jeder tippt seine Zahl ein, ohne dass die anderen sie sehen.',
+    'Wer am nächsten dran ist, bekommt 1 Punkt. Bei Gleichstand punkten alle Besten.',
+    'Nach der letzten Frage gewinnt, wer die meisten Punkte hat.'
+  ],
+  optionen: [
+    { id: 'fragen', name: 'Fragen', werte: [[5, '5'], [10, '10'], [15, '15']], standard: 5 }
+  ],
+
+  async start(t) {
+    const punkte = new Map(t.spieler.map(s => [s, 0]));
+    const stand = () => t.spieler.map(s => ({ name: s.name, wert: punkte.get(s) }));
+
+    /* Eigenes Zahlenfeld, damit keine Bildschirmtastatur die Frage verdeckt */
+    const zahlEingeben = async (spieler, frage) => {
+      let wert = '';
+      const anzeige = t.h('output', { klasse: 'anzeige', 'aria-live': 'polite' });
+      const male = () => {
+        anzeige.textContent = wert === '' ? 'Deine Zahl' : frage.jahr ? wert : Number(wert).toLocaleString('de-DE');
+        anzeige.classList.toggle('leerfeld', wert === '');
+        t.hauptknopf(wert !== '');
+      };
+      const druecke = z => {
+        if (z === 'weg') wert = wert.slice(0, -1);
+        else if (wert.length < 9) wert = wert === '0' ? z : wert + z;
+        male();
+      };
+      const feld = t.h('div', { klasse: 'tasten' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', null, '0', 'weg'].map(z => z === null
+        ? t.h('span')
+        : t.h('button', { type: 'button', 'aria-label': z === 'weg' ? 'Letzte Ziffer löschen' : null, onclick: () => druecke(z) }, z === 'weg' ? 'Löschen' : z)));
+      const tastatur = e => {
+        if (!feld.isConnected) return document.removeEventListener('keydown', tastatur);
+        if (document.querySelector('dialog[open]')) return;
+        if (/^\d$/.test(e.key)) druecke(e.key);
+        if (e.key === 'Backspace') druecke('weg');
+      };
+      document.addEventListener('keydown', tastatur);
+      male();
+      await t.zeige({
+        titel: 'Gib das Handy an', name: spieler.name, text: frage.frage,
+        inhalt: [anzeige, feld], knoepfe: [{ text: 'Zahl abgeben', art: 'haupt', inaktiv: true }]
+      });
+      document.removeEventListener('keydown', tastatur);
+      return Number(wert);
+    };
+
+    for (let runde = 1; runde <= t.option.fragen; runde++) {
+      let frage;
+      do {
+        frage = t.ziehe('schaetzduell');
+      } while (!await t.zeige({
+        titel: `Frage ${runde} von ${t.option.fragen}`, text: 'Laut vorlesen, dann reihum verdeckt schätzen.',
+        inhalt: t.karte(frage.frage),
+        knoepfe: [{ text: 'Schätzen', wert: true, art: 'haupt' }, { text: 'Andere Frage', wert: false }]
+      }));
+
+      const start = (runde - 1) % t.spieler.length;
+      const tipps = [];
+      for (const s of [...t.spieler.slice(start), ...t.spieler.slice(0, start)]) tipps.push({ s, zahl: await zahlEingeben(s, frage) });
+
+      const schreibe = n => frage.jahr ? String(n) : n.toLocaleString('de-DE');
+      const abstand = tipp => Math.abs(tipp.zahl - frage.antwort);
+      tipps.sort((a, b) => abstand(a) - abstand(b));
+      const beste = tipps.filter(x => abstand(x) === abstand(tipps[0]));
+      for (const x of beste) punkte.set(x.s, punkte.get(x.s) + 1);
+
+      await t.zeige({
+        text: frage.frage,
+        inhalt: t.karte(schreibe(frage.antwort), { oben: 'Die Antwort ist', unten: frage.einheit }),
+        knoepfe: [{ text: 'Wer war am nächsten dran?', art: 'haupt' }]
+      });
+      const letzte = runde === t.option.fragen;
+      const weiter = await t.zeige({
+        titel: `Punkt für ${t.aufzaehlung(beste.map(x => x.s.name))}`, text: `Richtig: ${schreibe(frage.antwort)}${frage.einheit ? ' ' + frage.einheit : ''}`, oben: true,
+        inhalt: t.h('ol', { klasse: 'tafel' }, tipps.map(x => t.h('li', { klasse: beste.includes(x) ? 'erster' : '' },
+          t.h('span', { klasse: 'name' }, x.s.name), t.h('span', null, schreibe(x.zahl))))),
+        knoepfe: letzte ? [{ text: 'Zum Ergebnis', wert: true, art: 'haupt' }] : [{ text: 'Nächste Frage', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+      });
+      if (!weiter) break;
+    }
+    return t.ende({ punkte: stand() });
+  }
+});
+</script>
+
+<!-- ---------- Normales Spiel: Begriffe erklären ---------- -->
+<script>
+SPIELE.push({
+  id: 'begriffe',
+  name: 'Begriffe erklären',
+  kategorie: 'normal',
+  minSpieler: 4,
+  maxSpieler: 12,
+  dauer: '15–30 Min.',
+  kurzbeschreibung: 'Zwei Teams, 60 Sekunden, fünf verbotene Wörter.',
+  farbe: '#2CDDBC',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 8h40a7 7 0 017 7v24a7 7 0 01-7 7H33L20 58V46h-8a7 7 0 01-7-7V15a7 7 0 017-7Z" fill="currentColor"/><path d="M15 20h34M15 33h20" stroke="#F2F6EC" stroke-width="4.500" stroke-linecap="round"/><path d="M41 28l10 10M51 28L41 38" stroke="#FF5A48" stroke-width="4.500" stroke-linecap="round"/></svg>',
+  regeln: [
+    'Zwei Teams spielen gegeneinander. Eine Person erklärt, ihr Team rät.',
+    'Verboten sind das Wort selbst, seine Teile und die fünf Wörter darunter. Jemand aus dem anderen Team schaut mit aufs Handy.',
+    'Erraten: 1 Punkt. Verbotenes Wort gesagt: 1 Punkt Abzug. Überspringen kostet nichts.',
+    'Nach 60 Sekunden ist das andere Team dran.'
+  ],
+  optionen: [
+    { id: 'runden', name: 'Runden pro Team', werte: [[2, '2'], [3, '3'], [4, '4'], [6, '6']], standard: 3 }
+  ],
+
+  async start(t) {
+    const teams = [{ name: 'Team Orange', farbe: '#FF9130', leute: [], punkte: 0 }, { name: 'Team Blau', farbe: '#4DBBFF', leute: [], punkte: 0 }];
+    const verteile = () => {
+      teams[0].leute = []; teams[1].leute = [];
+      t.mische(t.spieler).forEach((s, i) => teams[i % 2].leute.push(s));
+    };
+    verteile();
+
+    for (;;) {
+      const zuKlein = teams.find(team => team.leute.length < 2);
+      const wahl = await t.zeige({
+        titel: 'Eure Teams', text: zuKlein ? `${zuKlein.name} braucht mindestens zwei Leute.` : 'Tippt auf einen Namen, um das Team zu wechseln.', oben: true,
+        inhalt: fertig => t.h('div', { klasse: 'teams' }, teams.map((team, i) => t.h('div', { vars: { '--team': team.farbe } }, t.h('h2', null, team.name),
+          team.leute.map(s => t.h('button', { type: 'button', onclick: () => fertig({ s, i }) }, s.name))))),
+        knoepfe: [{ text: 'Passt so', wert: 'ok', art: 'haupt', inaktiv: Boolean(zuKlein) }, { text: 'Neu mischen', wert: 'mischen' }]
+      });
+      if (wahl === 'ok') break;
+      if (wahl === 'mischen') verteile();
+      else {
+        teams[wahl.i].leute = teams[wahl.i].leute.filter(x => x !== wahl.s);
+        teams[1 - wahl.i].leute.push(wahl.s);
+      }
+    }
+
+    const stand = () => t.h('div', { klasse: 'spielstand' }, teams.map(team => t.h('div', { vars: { '--team': team.farbe } }, t.h('span', null, team.name), t.h('b', null, String(team.punkte)))));
+    const zuege = t.option.runden * 2;
+
+    for (let zug = 0; zug < zuege; zug++) {
+      const team = teams[zug % 2], gegner = teams[1 - zug % 2];
+      const erklaert = team.leute[Math.floor(zug / 2) % team.leute.length];
+      const los = await t.zeige({
+        titel: 'Gib das Handy an', name: erklaert.name,
+        text: `${erklaert.name} erklärt, ${team.name} rät. Jemand aus ${gegner.name} schaut mit aufs Handy.`,
+        inhalt: [stand(), t.h('p', { klasse: 'erlaubt' }, `Runde ${Math.floor(zug / 2) + 1} von ${t.option.runden}`)],
+        knoepfe: [{ text: '60 Sekunden starten', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+      });
+      if (!los) break;
+
+      const ende = Date.now() + 60000;
+      const gespielt = [];
+      const zahl = t.h('b'), balken = t.h('i');
+      const uhr = t.h('div', { klasse: 'zeituhr' }, zahl, t.h('span', null, balken));
+      let letzteSekunde = 60, schluss;
+      const zeitUm = new Promise(ok => { schluss = ok; });
+      const ticken = () => {
+        const rest = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+        zahl.textContent = rest;
+        balken.style.transform = `scaleX(${Math.max(0, (ende - Date.now()) / 60000)})`;
+        uhr.classList.toggle('knapp', rest <= 10);
+        if (rest !== letzteSekunde && rest <= 5 && rest > 0) t.ton.tick(true);
+        letzteSekunde = rest;
+        if (!rest) schluss('um');
+      };
+      ticken();
+      const halt = t.intervall(ticken, 200);
+
+      for (;;) {
+        const begriff = t.ziehe('begriffe');
+        const antwort = await Promise.race([zeitUm, t.zeige({
+          paar: true, oben: true,
+          inhalt: [uhr, t.h('div', { klasse: 'begriff' }, t.h('h1', null, begriff.wort), t.h('ul', { 'aria-label': 'Verboten' }, begriff.verboten.map(w => t.h('li', null, w))))],
+          knoepfe: [{ text: 'Erraten', wert: 1, art: 'haupt', breit: true }, { text: 'Verboten gesagt', wert: -1 }, { text: 'Überspringen', wert: 0 }]
+        })]);
+        if (antwort === 'um') { gespielt.push({ wort: begriff.wort, wert: 0 }); break; }
+        gespielt.push({ wort: begriff.wort, wert: antwort });
+      }
+      halt();
+      t.ton.gong();
+
+      /* Im Eifer verdrückt? Antippen ändert die Wertung */
+      const summe = () => gespielt.reduce((a, b) => a + b.wert, 0);
+      const name = { 1: 'Erraten, +1', '-1': 'Verboten, −1', 0: 'Zählt nicht' };
+      const titel = t.h('p', { klasse: 'riesig klein', role: 'status' });
+      const male = () => { titel.textContent = `${summe() > 0 ? '+' : summe() < 0 ? '−' : ''}${Math.abs(summe())}`; };
+      male();
+      await t.zeige({
+        titel: 'Die Zeit ist um', text: 'Verdrückt? Antippen ändert die Wertung.', oben: true,
+        inhalt: [titel, t.h('div', { klasse: 'wahl' }, gespielt.map(g => {
+          const text = t.h('small', null, name[g.wert]);
+          return t.h('button', { type: 'button', 'aria-pressed': String(g.wert === 1), onclick: e => {
+            g.wert = g.wert === 1 ? -1 : g.wert + 1;
+            text.textContent = name[g.wert];
+            e.currentTarget.setAttribute('aria-pressed', String(g.wert === 1));
+            male();
+          } }, g.wort, text);
+        }))],
+        knoepfe: [{ text: `Punkte für ${team.name}`, art: 'haupt' }]
+      });
+      team.punkte += summe();
+    }
+    return t.ende({ punkte: teams.map(team => ({ name: team.name, wert: team.punkte })) });
+  }
+});
+</script>
+
+<!-- ---------- Normales Spiel: Wahrheit oder Pflicht ---------- -->
+<script>
+SPIELE.push({
+  id: 'wahrheit-oder-pflicht',
+  name: 'Wahrheit oder Pflicht',
+  kategorie: 'normal',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '15–45 Min.',
+  kurzbeschreibung: 'Der Klassiker in harmlos, lustig oder mutig.',
+  farbe: '#A3A0FF',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(42 32 32)"><rect x="27.500" y="3" width="9" height="16" rx="2.500" fill="currentColor"/><path d="M27.500 16h9c0 6 6 7 6 14v26a5 5 0 01-5 5h-11a5 5 0 01-5-5V30c0-7 6-8 6-14Z" fill="currentColor"/><rect x="21.500" y="35" width="21" height="13" fill="#F2F6EC"/></g><path d="M6 27A27 27 0 0121 8M58 37a27 27 0 01-15 19" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/><path d="M15 5l8 2-4 7M49 59l-8-2 4-7" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  regeln: [
+    'Reihum entscheidet sich jeder für Wahrheit oder Pflicht.',
+    'Beantworte die Frage ehrlich oder erledige die Aufgabe. Dafür gibt es 1 Punkt.',
+    'Passt dir etwas nicht, überspring es oder zieh neu. Das hat keine Folgen.',
+    'Die Stufe könnt ihr vor jedem Zug wechseln.'
+  ],
+  optionen: [
+    { id: 'stufe', name: 'Stufe', werte: [['harmlos', 'Harmlos'], ['lustig', 'Lustig'], ['mutig', 'Mutig']], standard: 'harmlos' }
+  ],
+
+  async start(t) {
+    const punkte = new Map(t.spieler.map(s => [s, 0]));
+    let stufe = t.option.stufe;
+
+    for (let zug = 0; ; zug++) {
+      const s = t.spieler[zug % t.spieler.length];
+      const art = await t.zeige({
+        titel: 'An der Reihe ist', name: s.name,
+        inhalt: fertig => [
+          t.h('div', { klasse: 'entscheidung' },
+            t.h('button', { type: 'button', onclick: () => fertig('wahrheit') }, 'Wahrheit'),
+            t.h('button', { type: 'button', onclick: () => fertig('pflicht') }, 'Pflicht')),
+          segmente('Stufe', [['harmlos', 'Harmlos'], ['lustig', 'Lustig'], ['mutig', 'Mutig']], stufe, w => { stufe = w; })
+        ],
+        knoepfe: [{ text: 'Spiel beenden', wert: 'ende', art: 'leise' }]
+      });
+      if (art === 'ende') break;
+
+      let ergebnis;
+      do {
+        const text = t.fuelle(t.ziehe(`wahrheitOderPflicht.${stufe}.${art}`, { liste: INHALTE.wahrheitOderPflicht[stufe][art] }), s);
+        ergebnis = await t.zeige({
+          inhalt: t.karte(text, { oben: `${art === 'wahrheit' ? 'Wahrheit' : 'Pflicht'} für ${s.name}` }), paar: true,
+          knoepfe: [
+            { text: art === 'wahrheit' ? 'Beantwortet' : 'Geschafft', wert: 'ja', art: 'haupt', breit: true },
+            { text: art === 'wahrheit' ? 'Andere Frage' : 'Andere Aufgabe', wert: 'neu' }, { text: 'Überspringen', wert: 'aus' }
+          ]
+        });
+      } while (ergebnis === 'neu');
+      if (ergebnis === 'ja') punkte.set(s, punkte.get(s) + 1);
+    }
+    return t.ende({ punkte: t.spieler.map(s => ({ name: s.name, wert: punkte.get(s) })) });
+  }
+});
+</script>
+
+<!-- ---------- Normales Spiel: Bombe ---------- -->
+<script>
+(() => {
+  const BOMBE = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="38" r="20" fill="currentColor"/><rect x="35" y="14" width="12" height="11" rx="2.500" transform="rotate(42 41 19)" fill="currentColor"/><path d="M44 16c3-5 6-7 10-6" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><path d="M15 36a12 12 0 019-10" fill="none" stroke="#F2F6EC" stroke-width="3.600" stroke-linecap="round"/><path d="M55 3v4M61 9h-3.500M59.500 4.500L57 7M59.500 14.500L57 12" stroke="#FF5A48" stroke-width="3" stroke-linecap="round"/></svg>';
+
+  SPIELE.push({
+    id: 'bombe',
+    name: 'Bombe',
+    kategorie: 'normal',
+    minSpieler: 2,
+    maxSpieler: 12,
+    dauer: '5–15 Min.',
+    kurzbeschreibung: 'Wort nennen, Handy weitergeben, nicht explodieren.',
+    farbe: '#F1E6CC',
+    symbol: BOMBE,
+    regeln: [
+      'Wer das Handy hält, nennt etwas Passendes zur Kategorie und gibt es sofort weiter.',
+      'Nichts darf doppelt vorkommen. Ohne neues Wort kein Weitergeben.',
+      'Irgendwann explodiert die Bombe. Wann, weiß niemand.',
+      'Wer dann das Handy hält, kassiert einen Knall. Am Ende gewinnt, wer die wenigsten hat.'
+    ],
+    optionen: [
+      { id: 'runden', name: 'Runden', werte: [[3, '3'], [5, '5'], [10, '10']], standard: 5 },
+      { id: 'zuendung', name: 'Zündschnur', werte: [['kurz', 'Kurz'], ['mittel', 'Mittel'], ['lang', 'Lang']], standard: 'mittel' }
+    ],
+
+    async start(t) {
+      const knaller = new Map(t.spieler.map(s => [s, 0]));
+      const stand = () => t.spieler.map(s => ({ name: s.name, wert: knaller.get(s) }));
+      const [von, bis] = { kurz: [10, 25], mittel: [20, 50], lang: [40, 90] }[t.option.zuendung];
+      let anfang = t.zufall(t.spieler);
+
+      for (let runde = 1; runde <= t.option.runden; runde++) {
+        let kategorie;
+        do {
+          kategorie = t.ziehe('bombe');
+        } while (!await t.zeige({
+          titel: `${anfang.name} fängt an`, text: `Runde ${runde} von ${t.option.runden}. Wort nennen, Handy weitergeben.`,
+          inhalt: t.karte(kategorie, { oben: 'Kategorie' }),
+          knoepfe: [{ text: 'Bombe zünden', wert: true, art: 'haupt' }, { text: 'Andere Kategorie', wert: false }]
+        }));
+
+        t.zeige({
+          titel: kategorie, text: 'Nennen und sofort weitergeben!',
+          inhalt: t.h('div', { klasse: 'bombe', 'aria-hidden': 'true', svg: BOMBE })
+        });
+        /* Das Ticken schwankt zufällig und verrät nicht, wann es knallt */
+        const knall = Date.now() + (von + Math.random() * (bis - von)) * 1000;
+        while (Date.now() < knall) {
+          t.ton.tick();
+          await t.warte(Math.min(420 + Math.random() * 520, Math.max(30, knall - Date.now())));
+        }
+        t.ton.knall();
+        t.zeige({ inhalt: t.h('p', { klasse: 'riesig bumm', role: 'status' }, 'Bumm!') });
+        await t.warte(1100);
+
+        const opfer = await t.waehle({ titel: 'Wer hält das Handy?', text: 'Diese Person bekommt einen Knall.' });
+        knaller.set(opfer, knaller.get(opfer) + 1);
+        anfang = opfer;
+        const letzte = runde === t.option.runden;
+        const weiter = await t.zeige({
+          titel: `${opfer.name} hat es erwischt`, oben: true,
+          inhalt: t.punktetafel(stand(), { einheit: ['Knall', 'Knaller'], wenigerIstBesser: true }),
+          knoepfe: letzte ? [{ text: 'Zum Ergebnis', wert: true, art: 'haupt' }] : [{ text: 'Nächste Runde', wert: true, art: 'haupt' }, { text: 'Spiel beenden', wert: false, art: 'leise' }]
+        });
+        if (!weiter) break;
+      }
+      return t.ende({ punkte: stand(), einheit: ['Knall', 'Knaller'], wenigerIstBesser: true });
+    }
+  });
+})();
+</script>
+
+
+<!-- NEUE SPIELE HIER EINFÜGEN -->
+
+
+<!-- ===================================================================
+     4. START
+     =================================================================== -->
+<script>
+(() => {
+  /* Tippfehler in den Inhalten: erklären statt leerer Seite */
+  if (typeof INHALTE === 'undefined') {
+    app.replaceChildren(h('div', { klasse: 'start' }, h('h1', null, 'Tippfehler in den Inhalten'),
+      h('p', { vars: { 'margin-top': '16px' } }, 'In der Liste INHALTE stimmt etwas nicht. Meist fehlt am Ende einer Zeile ein Komma oder ein Anführungszeichen. Die genaue Zeile steht in der Konsole des Browsers (Taste F12).')));
+    return;
+  }
+  /* Unvollständige Module nicht anzeigen, sondern in der Konsole erklären */
+  const pflicht = ['id', 'name', 'kategorie', 'minSpieler', 'maxSpieler', 'dauer', 'kurzbeschreibung', 'regeln', 'start'];
+  const gesehen = new Set();
+  for (let i = SPIELE.length - 1; i >= 0; i--) {
+    const s = SPIELE[i];
+    const fehlt = pflicht.filter(feld => s[feld] === undefined);
+    if (!KATEGORIEN[s.kategorie]) fehlt.push('kategorie muss "saufen" oder "normal" sein');
+    if (fehlt.length || SPIELE.findIndex(x => x.id === s.id) !== i) {
+      console.error(`Das Spiel „${s.name || s.id || 'ohne Namen'}“ wird nicht angezeigt:`, fehlt.length ? `es fehlt ${fehlt.join(', ')}` : 'die id gibt es schon');
+      SPIELE.splice(i, 1);
+      continue;
+    }
+    gesehen.add(s.id);
+    s.farbe = s.farbe || (s.kategorie === 'saufen' ? '#FF9130' : '#4DBBFF');
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (history.state && history.state.tief) history.replaceState(null, '');
+  ladeZustand();
+  setze('animation', Zustand.einstellungen.animation);
+  zeigeStart();
+})();
+</script>
+</body>
+</html>
