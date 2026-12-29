@@ -217,6 +217,7 @@ svg { display: block; width: 100%; height: 100%; }
 .wahl button[aria-pressed="true"] { background: var(--g); color: var(--tinte); }
 .wahl button[aria-pressed="true"] small { color: inherit; }
 .wahl .striche { justify-content: center; margin-top: 4px; }
+.wahl .ganz { grid-column: 1 / -1; }
 
 /* Strichliste: ein Strich pro Schluck */
 .striche { display: inline-flex; gap: 3px; vertical-align: middle; }
@@ -804,128 +805,483 @@ const INHALTE = {
     'Klatscht {spieler} in die Hände, frieren alle für drei Sekunden ein.'
   ],
 
-  /* Ich hab noch nie: der Satz geht nach „Ich hab noch nie“ weiter */
-  ichHabNochNie: [
-    'im Kino geschlafen.',
-    'eine Nachricht an die falsche Person geschickt.',
-    'so getan, als hätte ich ein Buch gelesen.',
-    'ein Geschenk weiterverschenkt.',
-    'den Geburtstag eines guten Freundes vergessen.',
-    'im falschen Zug gesessen.',
-    'mich im Supermarkt verlaufen.',
-    'jemanden gegoogelt, den ich gerade erst kennengelernt hatte.',
-    'eine ganze Staffel an einem Tag geschaut.',
-    'eine Ausrede erfunden, um zu Hause zu bleiben.',
-    'unter der Dusche ein ganzes Konzert gegeben.',
-    'über meinen eigenen Witz am lautesten gelacht.',
-    'im Ausland so getan, als könnte ich die Sprache.',
-    'etwas Runtergefallenes trotzdem gegessen.',
-    'mein Handy gesucht, während ich es in der Hand hatte.',
-    'zurückgewunken, obwohl ich gar nicht gemeint war.',
-    'in der Schule gespickt.',
-    'einen Flug oder Zug verpasst.',
-    'eine Pflanze vertrocknen lassen.',
-    'den Streamingzugang von jemand anderem benutzt.',
-    'im Kino mehr für Snacks als fürs Ticket bezahlt.',
-    'nachts um drei noch gekocht.',
-    'zwei verschiedene Socken getragen, ohne es zu merken.',
-    'jemandem die Tür aufgehalten, der viel zu weit weg war.',
-    'mich selbst ausgesperrt.',
-    'ein Kleidungsstück mit Etikett getragen.',
-    'einen ganzen Tag im Schlafanzug verbracht.',
-    'mit einem Haustier ein ernstes Gespräch geführt.',
-    'beim Umzug von Freunden plötzlich keine Zeit gehabt.',
-    'einen Namen vergessen und nie wieder nachgefragt.',
-    'eine Nachricht erst Wochen später beantwortet.',
-    'im Restaurant „sehr lecker“ gesagt und es nicht so gemeint.',
-    'ein Möbelstück falsch zusammengebaut.',
-    'bei einem Spieleabend geschummelt.',
-    'eine Mutprobe bereut.',
-    'den Wecker ausgeschaltet und einfach weitergeschlafen.',
-    'ein Autogramm bekommen.',
-    'im Regen getanzt.',
-    'eine Glastür übersehen.',
-    'mehr als zehn Kilometer am Stück gejoggt.',
-    'etwas im Internet gekauft und nie benutzt.',
-    'mein Essen fotografiert, bevor ich es probiert habe.',
-    'eine Nacht komplett durchgemacht.',
-    'heimlich den letzten Keks gegessen.',
-    'jemandem aus Versehen den falschen Weg erklärt.',
-    'im Stehen geschlafen.',
-    'einen Vortrag komplett improvisiert.',
-    'tagelang einen Ohrwurm von einem Kinderlied gehabt.',
-    'mir selbst die Haare geschnitten.',
-    'auf einer Hochzeit geweint.',
-    'ein Wort jahrelang falsch ausgesprochen.',
-    'nur so getan, als wäre ich sehr beschäftigt.',
-    'an der Kasse gemerkt, dass mein Geld zu Hause liegt.',
-    'ein Flugzeug für ein Ufo gehalten.',
-    'im Fahrstuhl alle Knöpfe gedrückt.',
-    'eine Sprachnachricht von über fünf Minuten verschickt.',
-    'meinen Eltern etwas erst Jahre später gestanden.',
-    'ein Instrument angefangen und wieder aufgegeben.',
-    'bei einem Umzug etwas gefunden, das ich ersetzt hatte.',
-    'eine Einladung angenommen und sofort bereut.'
-  ],
+  /* Ich hab noch nie: der Satz geht nach „Ich hab noch nie“ weiter, sortiert nach Kategorie */
+  ichHabNochNie: {
+    'Alltag': [
+      'im Kino geschlafen.',
+      'so getan, als hätte ich ein Buch gelesen.',
+      'mich im Supermarkt verlaufen.',
+      'eine ganze Staffel an einem Tag geschaut.',
+      'unter der Dusche ein ganzes Konzert gegeben.',
+      'etwas Runtergefallenes trotzdem gegessen.',
+      'eine Pflanze vertrocknen lassen.',
+      'im Kino mehr für Snacks als fürs Ticket bezahlt.',
+      'nachts um drei noch gekocht.',
+      'mich selbst ausgesperrt.',
+      'einen ganzen Tag im Schlafanzug verbracht.',
+      'mit einem Haustier ein ernstes Gespräch geführt.',
+      'im Restaurant „sehr lecker“ gesagt und es nicht so gemeint.',
+      'ein Möbelstück falsch zusammengebaut.',
+      'den Wecker ausgeschaltet und einfach weitergeschlafen.',
+      'im Stehen geschlafen.',
+      'tagelang einen Ohrwurm von einem Kinderlied gehabt.',
+      'mir selbst die Haare geschnitten.',
+      'ein Instrument angefangen und wieder aufgegeben.',
+      'bei einem Umzug etwas gefunden, das ich ersetzt hatte.',
+      'kalte Pizza gefrühstückt.',
+      'beim Waschen etwas Weißes rosa gefärbt.',
+      'etwas vom Wäschehaufen wieder angezogen.',
+      'monatelang ein Fitnessstudio bezahlt, ohne hinzugehen.',
+      'ohne Einkaufszettel eingekauft und genau das Wichtigste vergessen.',
+      'den Müll so hoch gestapelt, dass er umgefallen ist.',
+      'Fertigessen als selbst gekocht ausgegeben.',
+      'einen Mittagsschlaf gemacht und nicht mehr gewusst, welcher Tag ist.'
+    ],
+    'Freunde und Familie': [
+      'ein Geschenk weiterverschenkt.',
+      'den Geburtstag eines guten Freundes vergessen.',
+      'beim Umzug von Freunden plötzlich keine Zeit gehabt.',
+      'heimlich den letzten Keks gegessen.',
+      'meinen Eltern etwas erst Jahre später gestanden.',
+      'jemand anderem in der Familie die Schuld in die Schuhe geschoben.',
+      'ein Geschenk erst auf dem Weg zur Feier gekauft.',
+      'mich über ein Geschenk nur gespielt gefreut.',
+      'mir etwas geliehen und nie zurückgegeben.',
+      'ein Geheimnis verraten, das ich für mich behalten sollte.',
+      'am Telefon ausrichten lassen, dass ich nicht da bin.',
+      'als Kind meine Tasche gepackt, um von zu Hause wegzulaufen.',
+      'Weihnachtsgeschenke schon vor Weihnachten gefunden.',
+      'älteren Verwandten am Telefon ein Handyproblem erklärt.',
+      'beim Familienessen heimlich unter dem Tisch getippt.',
+      'auf einer Familienfeier nicht gewusst, mit wem ich gerade rede.',
+      'eine neue Frisur gelobt, die ich furchtbar fand.',
+      'beim Verlieren ein Spielbrett umgeworfen.',
+      'mich gefreut, als ein Treffen abgesagt wurde.',
+      'bei Freunden ungefragt den Kühlschrank geöffnet.',
+      'mich mit jemandem gestritten und später den Grund vergessen.',
+      'beim Versteckspielen viel zu gut versteckt gewesen.',
+      'ein Freundschaftsarmband getragen.',
+      'etwas kaputt gemacht und heimlich wieder hingestellt.',
+      'mich nur gemeldet, weil ich Hilfe brauchte.',
+      'von meinen Eltern bei etwas Verbotenem erwischt worden.',
+      'um Rat gefragt und dann genau das Gegenteil gemacht.',
+      'als Kind eine Wand bemalt.'
+    ],
+    'Party': [
+      'eine Ausrede erfunden, um zu Hause zu bleiben.',
+      'bei einem Spieleabend geschummelt.',
+      'im Regen getanzt.',
+      'eine Nacht komplett durchgemacht.',
+      'auf einer Hochzeit geweint.',
+      'eine Einladung angenommen und sofort bereut.',
+      'eine Party verlassen, ohne mich zu verabschieden.',
+      'auf einer Party geschlafen, während die anderen weitergefeiert haben.',
+      'mich auf einer Party vor allem mit dem Haustier beschäftigt.',
+      'beim Karaoke den Text komplett vergessen.',
+      'auf einem Tisch getanzt.',
+      'nach dem Feiern noch einen Döner gegessen.',
+      'auf dem Heimweg die Schuhe in der Hand getragen.',
+      'eine Party geschmissen, von der meine Eltern nichts wussten.',
+      'am Morgen danach meine eigenen Nachrichten bereut.',
+      'für eine Party an der falschen Tür geklingelt.',
+      'ein volles Getränk abgestellt und nie wiedergefunden.',
+      '„Nur ganz kurz“ gesagt und dann bis zum Schluss geblieben.',
+      'auf einer Tanzfläche neue Freunde gefunden.',
+      'ein Kostüm getragen, das niemand erkannt hat.',
+      'verkleidet auf einer Party gestanden, die gar keine Kostümparty war.',
+      'mir beim DJ ein Lied gewünscht.',
+      'auf einer Party gewesen, ohne die Gastgeber zu kennen.',
+      'mich auf einer Party kurz im Bad versteckt, um Ruhe zu haben.',
+      'Flaschendrehen gespielt.',
+      'nur wegen des Essens zu einer Feier gegangen.',
+      'den Jahreswechsel verschlafen.',
+      'einen Trinkspruch gehalten, bei dem niemand gelacht hat.',
+      'nach einem Konzert keine Stimme mehr gehabt.'
+    ],
+    'Liebe und Dating': [
+      'jemanden gegoogelt, den ich gerade erst kennengelernt hatte.',
+      'mich auf den ersten Blick verliebt.',
+      'eine Dating-App benutzt.',
+      'ein Date mit einer Ausrede beendet.',
+      'jemanden wegen des Musikgeschmacks aussortiert.',
+      'für ein Date ein Hobby erfunden.',
+      'einen Liebesbrief geschrieben.',
+      'einen Liebesbrief bekommen.',
+      'eine Nachricht an meinen Schwarm vorher von Freunden prüfen lassen.',
+      'erst Tage später gemerkt, dass jemand mit mir geflirtet hat.',
+      'für jemanden geschwärmt, der schon vergeben war.',
+      'einen Korb bekommen.',
+      'einen Korb gegeben und es später bereut.',
+      'beim ersten Date mein Geld vergessen.',
+      'jemandem eine Playlist zusammengestellt.',
+      'aus Versehen ein uraltes Foto von meinem Schwarm gelikt.',
+      'den Valentinstag allein mit Eis auf dem Sofa verbracht.',
+      'nach einer Trennung sofort die Frisur geändert.',
+      'eine Fernbeziehung geführt.',
+      'so getan, als fände ich das Hobby von meinem Schwarm spannend.',
+      'einen Umweg gemacht, um jemandem „zufällig“ zu begegnen.',
+      'ein Blind Date gehabt.',
+      'ein ganzes Date lang etwas zwischen den Zähnen gehabt.',
+      'jemanden, mit dem ich zusammen war, mit dem falschen Namen angesprochen.',
+      'Schluss gemacht und es am nächsten Tag zurückgenommen.',
+      'mit einer Antwort extra gewartet, um cool zu wirken.',
+      'für jemanden aus einem Film geschwärmt.',
+      'beim Küssen lachen müssen.',
+      'im Kopf die Hochzeit mit jemandem geplant, den ich kaum kannte.'
+    ],
+    'Peinliches': [
+      'über meinen eigenen Witz am lautesten gelacht.',
+      'zurückgewunken, obwohl ich gar nicht gemeint war.',
+      'zwei verschiedene Socken getragen, ohne es zu merken.',
+      'jemandem die Tür aufgehalten, der viel zu weit weg war.',
+      'ein Kleidungsstück mit Etikett getragen.',
+      'einen Namen vergessen und nie wieder nachgefragt.',
+      'eine Mutprobe bereut.',
+      'eine Glastür übersehen.',
+      'ein Wort jahrelang falsch ausgesprochen.',
+      'nur so getan, als wäre ich sehr beschäftigt.',
+      'an der Kasse gemerkt, dass mein Geld zu Hause liegt.',
+      'ein Flugzeug für ein Ufo gehalten.',
+      'im Fahrstuhl alle Knöpfe gedrückt.',
+      'im Restaurant auf „Guten Appetit“ mit „Gleichfalls“ geantwortet.',
+      'an einer Tür gedrückt, auf der groß „Ziehen“ stand.',
+      'eine fremde Person umarmt, weil ich sie verwechselt habe.',
+      'nach dem Stolpern so getan, als wollte ich joggen.',
+      'den ganzen Tag ein Oberteil falsch herum getragen.',
+      'jemanden „Mama“ genannt, der nicht meine Mutter war.',
+      'versucht, in ein fremdes Auto einzusteigen.',
+      'über etwas gelacht, das ich nicht verstanden habe.',
+      'mit offenem Hosenstall vor Leuten gestanden.',
+      'laut mitgesungen und dann gemerkt, dass alle zuhören.',
+      'jemandem zum falschen Anlass gratuliert.',
+      'in einem ganz stillen Raum lautes Magenknurren gehabt.',
+      'mein eigenes Spiegelbild für jemand anderen gehalten.',
+      'beim Anstoßen mein Getränk verschüttet.',
+      'dreimal „Wie bitte?“ gefragt und dann einfach genickt.'
+    ],
+    'Reisen und Abenteuer': [
+      'im falschen Zug gesessen.',
+      'im Ausland so getan, als könnte ich die Sprache.',
+      'einen Flug oder Zug verpasst.',
+      'ein Autogramm bekommen.',
+      'mehr als zehn Kilometer am Stück gejoggt.',
+      'jemandem aus Versehen den falschen Weg erklärt.',
+      'unter freiem Himmel übernachtet.',
+      'die kleinen Shampoos aus dem Hotel mitgenommen.',
+      'bei der Flughafenkontrolle etwas abgeben müssen.',
+      'einen fremden Koffer vom Gepäckband gezogen.',
+      'ganz allein eine Reise gemacht.',
+      'in einem eiskalten See gebadet.',
+      'ein Zelt im Dunkeln aufgebaut.',
+      'einen Sonnenbrand in lustiger Form gehabt.',
+      'mein Essen an eine Möwe oder Taube verloren.',
+      'im Urlaub jeden Tag dasselbe gegessen.',
+      'eine Nacht am Bahnhof oder Flughafen verbracht.',
+      'einen Berggipfel erreicht.',
+      'auf einem Pferd oder Kamel gesessen.',
+      'im Urlaub zufällig jemanden von zu Hause getroffen.',
+      'mehr als drei Länder in einem Jahr besucht.',
+      'eine Reise erst am Tag der Abfahrt gebucht.',
+      'auf einem Schiff mit Übelkeit gekämpft.',
+      'mich trotz Navi komplett verfahren.',
+      'im Ausland etwas bestellt, ohne zu wissen, was es ist.',
+      'geglaubt, einen Geist gesehen zu haben.',
+      'in der Schlange für eine Achterbahn wieder umgedreht.',
+      'Fallschirmspringen oder Bungee-Jumping ausprobiert.',
+      'vor einer Sehenswürdigkeit gestanden und „Das war’s schon?“ gedacht.',
+      'einen riesigen Koffer gepackt und die Hälfte nie angezogen.',
+      'ein Souvenir gekauft, das sofort im Schrank verschwunden ist.'
+    ],
+    'Schule und Arbeit': [
+      'in der Schule gespickt.',
+      'einen Vortrag komplett improvisiert.',
+      'im Unterricht oder in einer Besprechung geschlafen.',
+      'die Unterschrift meiner Eltern gefälscht.',
+      'Hausaufgaben erst im Bus gemacht.',
+      'Hausaufgaben abgeschrieben.',
+      'nachsitzen müssen.',
+      'eine Ausrede fürs Zuspätkommen benutzt, die niemand geglaubt hat.',
+      'mich krankgemeldet, obwohl ich gesund war.',
+      'eine Lehrkraft aus Versehen geduzt.',
+      'in einer Videokonferenz nur obenrum ordentlich ausgesehen.',
+      'in einer Videokonferenz vergessen, das Mikro auszuschalten.',
+      'eine E-Mail ohne den versprochenen Anhang verschickt.',
+      'aus Versehen „Allen antworten“ gedrückt.',
+      'erst in der Nacht vor der Abgabe angefangen.',
+      'eine Prüfung ganz ohne Lernen bestanden.',
+      'eine schlechte Note vor meinen Eltern versteckt.',
+      'in einem Vorstellungsgespräch geflunkert.',
+      'einen ganzen Tag beschäftigt ausgesehen und nichts geschafft.',
+      'auf einer Klassenfahrt die ganze Nacht durchgequatscht.',
+      'am ersten Tag zu spät gekommen.',
+      'ein Telefon klingeln lassen, bis jemand anderes rangeht.',
+      'das Pausenbrot von jemand anderem gegessen.',
+      'einer Lehrkraft einen Spitznamen gegeben.',
+      'in einer Gruppenarbeit alles allein gemacht.',
+      'in einer Gruppenarbeit gar nichts gemacht.',
+      'im falschen Raum gesessen und es erst nach Minuten gemerkt.',
+      'die Sportsachen mit Absicht vergessen.',
+      'mir eine Eselsbrücke gemerkt, aber nicht, wofür sie war.'
+    ],
+    'Handy und Internet': [
+      'eine Nachricht an die falsche Person geschickt.',
+      'mein Handy gesucht, während ich es in der Hand hatte.',
+      'den Streamingzugang von jemand anderem benutzt.',
+      'eine Nachricht erst Wochen später beantwortet.',
+      'etwas im Internet gekauft und nie benutzt.',
+      'mein Essen fotografiert, bevor ich es probiert habe.',
+      'eine Sprachnachricht von über fünf Minuten verschickt.',
+      'ein Handy ins Wasser fallen lassen.',
+      'ein Handydisplay zerbrochen.',
+      'dieselbe Sprachnachricht fünfmal neu aufgenommen.',
+      'einen Anruf weggedrückt und dann „Was gibt’s?“ geschrieben.',
+      'dasselbe Passwort immer wieder zurückgesetzt.',
+      'einen Screenshot an genau die Person geschickt, um die es ging.',
+      'bis vier Uhr morgens kurze Videos geschaut.',
+      'ein harmloses Wehwehchen gegoogelt und Panik bekommen.',
+      'meinen eigenen Namen gegoogelt.',
+      'ein Bild gepostet und kurz danach wieder gelöscht.',
+      'auf eine Betrugsnachricht reingefallen.',
+      'mehr als 20 Selfies für ein einziges Bild gemacht.',
+      'eine Gruppe stummgeschaltet und nie wieder reingeschaut.',
+      'eine wütende Bewertung geschrieben.',
+      'vergessen, ein Probeabo zu kündigen.',
+      'mich vor meiner eigenen Frontkamera erschrocken.',
+      'mit einem Sprachassistenten gestritten.',
+      'online den Warenkorb gefüllt und dann nichts bestellt.',
+      'jemandem geschrieben, der im Zimmer nebenan saß.',
+      'mit der Handylampe nach meinem Handy gesucht.',
+      'jemanden blockiert und später wieder entsperrt.',
+      'einen Witz verschickt und ihn danach erklären müssen.'
+    ]
+  },
 
-  /* Wer würde eher: die Frage geht nach „Wer würde eher“ weiter */
-  werWuerdeEher: [
-    'eine Zombie-Apokalypse überleben?',
-    'in einer Quizshow eine Million gewinnen?',
-    'aus Versehen berühmt werden?',
-    'den eigenen Geburtstag vergessen?',
-    'im Museum den Alarm auslösen?',
-    'einen Fremden für einen Promi halten?',
-    'sich in der eigenen Stadt verlaufen?',
-    'mit 80 noch auf Festivals gehen?',
-    'ein eigenes Restaurant eröffnen?',
-    'beim Versteckspielen einschlafen?',
-    'ein Huhn als Haustier halten?',
-    'auf einer einsamen Insel als Erstes einen Plan haben?',
-    'trotz drei Stunden Vorsprung einen Flug verpassen?',
-    'im Horrorfilm allein in den Keller gehen?',
-    'spontan nach Island auswandern?',
-    'beim Karaoke das Mikro nicht mehr hergeben?',
-    'sich mit einem Getränkeautomaten streiten?',
-    'heimlich in einer Realityshow mitmachen?',
-    'einen Marathon laufen?',
-    'sich zum Marathon anmelden und dann ausschlafen?',
-    'einen Roman schreiben?',
-    'den Koffer erst eine Stunde vor der Abreise packen?',
-    'mit Tieren reden und eine Antwort erwarten?',
-    'eine Weltreise nur mit Handgepäck machen?',
-    'beim Nudelkochen den Rauchmelder auslösen?',
-    'ins Kanzleramt einziehen?',
-    'ein Geheimnis nach fünf Minuten ausplaudern?',
-    'bei einem Werbespot weinen?',
-    'einen Schatz finden und gleich wieder verlieren?',
-    'mitten in der Nacht anfangen zu putzen?',
-    'im Escape Room die Lösung sofort sehen?',
-    'zur eigenen Party zu spät kommen?',
-    'einen Sommerhit schreiben?',
-    'die Brille suchen, die auf der Nase sitzt?',
-    'zum Mond fliegen, wenn morgen ein Platz frei wäre?',
-    'beim Brettspiel die Regeln neu erfinden?',
-    'alle Passwörter auf einen Zettel schreiben?',
-    'für Milch in den Laden gehen und mit 30 Dingen rauskommen?',
-    'einen Wettbewerb im Nichtstun gewinnen?',
-    'einen Heiratsantrag im Stadion machen?',
-    'zehn Haustiere gleichzeitig haben?',
-    'eine Woche ohne Handy schaffen?',
-    'sich bei einem Stuhl fürs Anrempeln entschuldigen?',
-    'ein Jahr lang auf einem Hausboot leben?',
-    'beim Lügen sofort auffliegen?',
-    'einen Fanclub für Käsebrote gründen?',
-    'einen Sprachkurs anfangen und nach einer Woche aufhören?',
-    'im Winter barfuß zum Briefkasten gehen?',
-    'beim Filmabend als Erstes einschlafen?',
-    'einen Bären durch gutes Zureden vertreiben?',
-    'im Lotto gewinnen und es niemandem erzählen?',
-    'ohne Vorbereitung eine großartige Rede halten?',
-    'beim Tanzen eine neue Bewegung erfinden?',
-    'einem Straßenmusiker spontan Gesellschaft leisten?',
-    'in der Achterbahn die Augen zumachen?'
-  ],
+  /* Wer würde eher: die Frage geht nach „Wer würde eher“ weiter, sortiert nach Kategorie */
+  werWuerdeEher: {
+    'Alltag': [
+      'den eigenen Geburtstag vergessen?',
+      'sich in der eigenen Stadt verlaufen?',
+      'sich zum Marathon anmelden und dann ausschlafen?',
+      'beim Nudelkochen den Rauchmelder auslösen?',
+      'mitten in der Nacht anfangen zu putzen?',
+      'die Brille suchen, die auf der Nase sitzt?',
+      'alle Passwörter auf einen Zettel schreiben?',
+      'für Milch in den Laden gehen und mit 30 Dingen rauskommen?',
+      'einen Wettbewerb im Nichtstun gewinnen?',
+      'eine Woche ohne Handy schaffen?',
+      'einen Sprachkurs anfangen und nach einer Woche aufhören?',
+      'im Winter barfuß zum Briefkasten gehen?',
+      'fünf Wecker stellen und trotzdem verschlafen?',
+      'ein Paket wochenlang ungeöffnet stehen lassen?',
+      'die Steuererklärung am allerletzten Tag machen?',
+      'eine Spinne mit Glas und Papier nach draußen tragen?',
+      'monatelang eine Plastikpflanze gießen?',
+      'immer mit drei Prozent Akku unterwegs sein?',
+      'beim Kochen das Rezept komplett ignorieren?',
+      'eine Woche lang nur Nudeln essen?',
+      'jeden Kassenzettel aufheben?',
+      'ein Regal aufbauen und am Ende Schrauben übrig haben?',
+      'freiwillig um sechs Uhr morgens joggen gehen?',
+      'zwei Stunden im Bad brauchen?',
+      'eine Erkältung für etwas sehr Seltenes halten?',
+      'einen Löffel Rest im Topf lassen, um nicht spülen zu müssen?'
+    ],
+    'Freunde und Familie': [
+      'beim Versteckspielen einschlafen?',
+      'ein Geheimnis nach fünf Minuten ausplaudern?',
+      'beim Brettspiel die Regeln neu erfinden?',
+      'zehn Haustiere gleichzeitig haben?',
+      'beim Lügen sofort auffliegen?',
+      'beim Filmabend als Erstes einschlafen?',
+      'im Lotto gewinnen und es niemandem erzählen?',
+      'mitten in der Nacht losfahren, um jemandem zu helfen?',
+      'immer das perfekte Geschenk finden?',
+      'ein Geschenk noch schnell an der Tankstelle kaufen?',
+      'beim Umzug helfen und nur die Kissen tragen?',
+      'ein Treffen fünf Minuten vorher absagen?',
+      'zu einer Verabredung eine Stunde zu früh kommen?',
+      'einmal fünf Kinder haben?',
+      'im Restaurant am längsten für die Bestellung brauchen?',
+      'einen Streit zwischen Freunden schlichten?',
+      'beim Verlieren beleidigt vom Spieltisch aufstehen?',
+      'sich alle Geburtstage merken?',
+      'wieder bei den Eltern einziehen, weil es dort besser schmeckt?',
+      'mit 80 die Enkel beim Zocken besiegen?',
+      'nach einem Jahr Funkstille schreiben, als wäre nichts gewesen?',
+      'bei anderen zu Hause ungefragt den Kühlschrank öffnen?',
+      'die ganze Gruppe zu einem Ausflug überreden?',
+      'sich etwas leihen und es erst Jahre später zurückgeben?',
+      '„Bin gleich da“ schreiben und noch im Bett liegen?'
+    ],
+    'Party': [
+      'mit 80 noch auf Festivals gehen?',
+      'beim Karaoke das Mikro nicht mehr hergeben?',
+      'zur eigenen Party zu spät kommen?',
+      'beim Tanzen eine neue Bewegung erfinden?',
+      'einem Straßenmusiker spontan Gesellschaft leisten?',
+      'als Erstes auf der Tanzfläche stehen?',
+      'bis zum Sonnenaufgang bleiben?',
+      'schon um halb elf nach Hause wollen?',
+      'sich an einem Abend mit allen Fremden anfreunden?',
+      'den ganzen Abend neben dem Buffet stehen?',
+      'den DJ zu einer Runde Schlager überreden?',
+      'nach der Party freiwillig aufräumen?',
+      'mit Sonnenbrille in einen dunklen Club gehen?',
+      'die beste Mottoparty organisieren?',
+      'auf einer Hochzeit den Brautstrauß fangen?',
+      'ohne die eigene Jacke nach Hause gehen?',
+      'einen fremden Geburtstag mitfeiern, ohne jemanden zu kennen?',
+      'nachts um vier noch Nudeln für alle kochen?',
+      'nur Wasser trinken und trotzdem am wildesten tanzen?',
+      'beim Feiern das Handy verlieren?',
+      'auf der Kostümparty das beste Kostüm tragen?',
+      'als einzige Person ohne Kostüm zur Kostümparty kommen?',
+      'an Silvester um elf einschlafen?',
+      'die ganze Party in der Küche verbringen?',
+      'eine Polonaise anführen?',
+      '„Nur noch ein Lied“ sagen und es wirklich so meinen?'
+    ],
+    'Liebe und Dating': [
+      'einen Heiratsantrag im Stadion machen?',
+      'sich auf den ersten Blick verlieben?',
+      'spontan in Las Vegas heiraten?',
+      'beim ersten Date nur vom eigenen Haustier reden?',
+      'zum ersten Date eine halbe Stunde zu spät kommen?',
+      'gar nicht merken, dass jemand gerade flirtet?',
+      'einen Liebesbrief mit der Hand schreiben?',
+      'bei einer Kuppelshow mitmachen?',
+      'nach dem dritten Date schon zusammenziehen?',
+      'ein Date im Baumarkt vorschlagen?',
+      'für ein Date kochen und am Ende Pizza bestellen?',
+      'den eigenen Jahrestag vergessen?',
+      'bei einem Liebesfilm als Erstes weinen?',
+      'zwei Stunden an einer Nachricht mit fünf Wörtern schreiben?',
+      'die eigene Hochzeit bis zur letzten Serviette planen?',
+      'mit 90 noch frisch verliebt sein?',
+      'die große Liebe in der Supermarktschlange treffen?',
+      'dem Schwarm ein selbst geschriebenes Lied vorsingen?',
+      'beim Flirten über die eigenen Füße stolpern?',
+      'für die Liebe in ein anderes Land ziehen?',
+      'zum Speeddating eine Fragenliste mitbringen?',
+      'zuerst „Ich liebe dich“ sagen?',
+      'ein Date absagen, weil das Sofa zu bequem ist?',
+      'allen Beziehungstipps geben und selbst keinen befolgen?',
+      'jemanden nur wegen des süßen Hundes ansprechen?',
+      'am Valentinstag mit einem Heißluftballon überraschen?'
+    ],
+    'Peinliches': [
+      'im Museum den Alarm auslösen?',
+      'einen Fremden für einen Promi halten?',
+      'sich mit einem Getränkeautomaten streiten?',
+      'mit Tieren reden und eine Antwort erwarten?',
+      'bei einem Werbespot weinen?',
+      'sich bei einem Stuhl fürs Anrempeln entschuldigen?',
+      'gegen eine frisch geputzte Glastür laufen?',
+      'auf der falschen Hochzeit sitzen und es erst beim Essen merken?',
+      'in einer Videokonferenz vergessen, dass die Kamera an ist?',
+      'im vollen Fahrstuhl anfangen zu singen?',
+      'eine Nachricht an genau die falsche Person schicken?',
+      'in die falsche Wohnung laufen und sich über die Möbel wundern?',
+      'beim Winken ein Getränk umwerfen?',
+      'im unpassendsten Moment einen Lachanfall bekommen?',
+      'einen Witz erzählen und die Pointe vergessen?',
+      'stolpern und sich danach verbeugen?',
+      'mit dem Preisschild an der Jacke herumlaufen?',
+      'im Restaurant auf „Guten Appetit“ mit „Ihnen auch“ antworten?',
+      'einen Tag lang nicht merken, dass der Pulli falsch herum sitzt?',
+      'laut mitsingen und den Text komplett erfinden?',
+      'einen fremden Hund begrüßen und den Menschen dazu ignorieren?',
+      'in der Bibliothek das Handy klingeln lassen?',
+      'in Hausschuhen losgehen und es erst mittags merken?',
+      'beim Selfie rückwärts in einen Brunnen fallen?',
+      'auf jedem Gruppenfoto die Augen zuhaben?',
+      'mit einem fremden Einkaufswagen weiterlaufen?'
+    ],
+    'Reisen und Abenteuer': [
+      'eine Zombie-Apokalypse überleben?',
+      'auf einer einsamen Insel als Erstes einen Plan haben?',
+      'trotz drei Stunden Vorsprung einen Flug verpassen?',
+      'im Horrorfilm allein in den Keller gehen?',
+      'spontan nach Island auswandern?',
+      'einen Marathon laufen?',
+      'den Koffer erst eine Stunde vor der Abreise packen?',
+      'eine Weltreise nur mit Handgepäck machen?',
+      'einen Schatz finden und gleich wieder verlieren?',
+      'im Escape Room die Lösung sofort sehen?',
+      'zum Mond fliegen, wenn morgen ein Platz frei wäre?',
+      'ein Jahr lang auf einem Hausboot leben?',
+      'einen Bären durch gutes Zureden vertreiben?',
+      'in der Achterbahn die Augen zumachen?',
+      'einen Fallschirmsprung machen?',
+      'im Ausland ein Gespräch nur mit Händen und Füßen führen?',
+      'beim Zelten nach einer Stunde ins Hotel umziehen?',
+      'im Urlaub als Erstes einen Sonnenbrand haben?',
+      'am Flughafen den Ausweis suchen, der in der Hand liegt?',
+      'freiwillig in einem Spukhaus übernachten?',
+      'im Dschungel Freundschaft mit einem Affen schließen?',
+      'eine Abkürzung nehmen und dadurch drei Stunden länger brauchen?',
+      'im Ausland das Seltsamste auf der Karte bestellen?',
+      'mit dem Fahrrad bis ans Meer fahren?',
+      'den ganzen Urlaub am Buffet verbringen?',
+      'für ein Wochenende drei Koffer mitnehmen?'
+    ],
+    'Ruhm und Karriere': [
+      'in einer Quizshow eine Million gewinnen?',
+      'aus Versehen berühmt werden?',
+      'ein eigenes Restaurant eröffnen?',
+      'heimlich in einer Realityshow mitmachen?',
+      'einen Roman schreiben?',
+      'ins Kanzleramt einziehen?',
+      'einen Sommerhit schreiben?',
+      'ohne Vorbereitung eine großartige Rede halten?',
+      'schon am ersten Arbeitstag befördert werden?',
+      'eine Firma gründen, die niemand versteht?',
+      'mit einem Tanzvideo eine Million Aufrufe schaffen?',
+      'in einem Krimi die Leiche spielen?',
+      'in der Oscar-Rede die eigene Mutter vergessen?',
+      'den Nobelpreis gewinnen und die Verleihung verschlafen?',
+      'einen Weltrekord aufstellen, den niemand braucht?',
+      'mitten in einer Besprechung einschlafen?',
+      'ein eigenes Parfüm herausbringen?',
+      'die beliebteste Lehrkraft der Schule werden?',
+      'mit 40 in Rente gehen?',
+      'mit 90 immer noch arbeiten wollen?',
+      'eine eigene Talkshow bekommen?',
+      'im Vorstellungsgespräch zuerst nach der Kantine fragen?',
+      'beim Kaffeekochen aus Versehen etwas Geniales erfinden?',
+      'den Job kündigen, um Schafe zu hüten?',
+      'ein Denkmal in der Heimatstadt bekommen?',
+      'im Fernsehen heimlich die Familie grüßen?'
+    ],
+    'Verrückte Ideen': [
+      'ein Huhn als Haustier halten?',
+      'einen Fanclub für Käsebrote gründen?',
+      'die Runde über das nächste Tattoo entscheiden lassen?',
+      'ein Schloss kaufen und dann kein Geld für die Heizung haben?',
+      'einen Tag lang nur rückwärts laufen?',
+      'einen eigenen Feiertag erfinden?',
+      'mit einem Gespenst eine WG gründen?',
+      'einer Taube einen Namen geben und sie jeden Tag besuchen?',
+      'eine Stunde lang mit dem Navi diskutieren?',
+      'ein Baumhaus bauen und dort einziehen?',
+      'Außerirdische zum Kaffee einladen?',
+      'aus Langeweile eine neue Sprache erfinden?',
+      'eine Woche lang wie ein Pirat reden?',
+      'mitten in der Nacht alle Möbel umstellen?',
+      'sich für eine Wette die Haare grün färben?',
+      'ein Museum für einzelne Socken eröffnen?',
+      'auf einer Zeitreise sofort alles durcheinanderbringen?',
+      'ein Lama mit in den Urlaub nehmen?',
+      'dem Staubsauger einen Namen geben?',
+      'ein Picknick auch bei Regen durchziehen?',
+      'einen Roboter bauen, der nur Brote schmiert?',
+      'eine Ente adoptieren und überallhin mitnehmen?',
+      'als lebende Statue in der Fußgängerzone stehen?',
+      'einen Kuchen in Form eines Traktors backen?',
+      'sich selbst zum Staatsoberhaupt des Wohnzimmers ernennen?',
+      'eine Woche lang nur gereimt sprechen?'
+    ]
+  },
 
   /* Kings Cup: Startregeln pro Karte und Ideen für einzelne Karten */
   kingsCup: {
@@ -1641,8 +1997,9 @@ const Stapel = {
     let menge = new Set(benutzt);
     let frei = liste.filter(e => !menge.has(this.kennung(e)) && !gesperrt.has(this.kennung(e)));
     if (!frei.length) {
-      const letzte = benutzt[benutzt.length - 1];
-      benutzt = [];
+      // nur diese Liste neu mischen: andere Kategorien im selben Stapel behalten, was schon dran war
+      const letzte = benutzt[benutzt.length - 1], hier = new Set(liste.map(this.kennung));
+      benutzt = benutzt.filter(k => !hier.has(k));
       frei = liste.filter(e => this.kennung(e) !== letzte && !gesperrt.has(this.kennung(e)));
       if (!frei.length) frei = liste;
     }
@@ -1749,6 +2106,37 @@ function segmente(beschriftung, werte, aktuell, geaendert) {
     }, name));
   }
   return el;
+}
+
+/* Mehrere Werte antippen. Ist keiner angetippt, gilt alles */
+function mehrfachwahl(beschriftung, werte, angetippt, geaendert) {
+  const an = new Set(angetippt), tasten = new Map();
+  const male = () => {
+    alles.setAttribute('aria-pressed', String(!an.size));
+    for (const [wert, taste] of tasten) taste.setAttribute('aria-pressed', String(an.has(wert)));
+  };
+  const alles = h('button', { type: 'button', klasse: 'ganz', onclick: () => { an.clear(); male(); geaendert([]); } }, 'Alles gemischt');
+  for (const [wert, name] of werte) {
+    tasten.set(wert, h('button', {
+      type: 'button',
+      onclick: () => {
+        an.has(wert) ? an.delete(wert) : an.add(wert);
+        if (an.size === werte.length) an.clear();
+        male();
+        geaendert([...an]);
+      }
+    }, name));
+  }
+  male();
+  return h('div', { klasse: 'wahl', role: 'group', 'aria-label': beschriftung }, alles, [...tasten.values()]);
+}
+
+/* Fertige Option für Listen, die in INHALTE nach Kategorien sortiert sind. Neue Kategorien erscheinen von selbst */
+function kategorienOption(liste) {
+  return {
+    id: 'kategorien', name: 'Kategorien', hinweis: 'Tippt eine oder mehrere an.', mehrere: true,
+    werte: Object.keys(INHALTE[liste]).filter(k => INHALTE[liste][k].length).map(k => [k, k])
+  };
 }
 
 /* ---- Zeichnungen und Bausteine ---- */
@@ -2077,10 +2465,20 @@ function intensitaetswahl() {
 }
 
 /* ---- Vorbereitung: Regeln, Optionen, trinkt oder alkoholfrei ---- */
+/* mehrere: true merkt sich eine Liste angetippter Werte. Ist sie leer, gelten alle */
+const angetippteWerte = (spiel, o) => {
+  const gemerkt = (Zustand.optionen[spiel.id] || {})[o.id];
+  return Array.isArray(gemerkt) ? o.werte.map(([w]) => w).filter(w => gemerkt.includes(w)) : [];
+};
 function aktuelleOptionen(spiel) {
   const gemerkt = Zustand.optionen[spiel.id] || {};
-  return Object.fromEntries((spiel.optionen || []).map(o =>
-    [o.id, o.werte.some(([w]) => w === gemerkt[o.id]) ? gemerkt[o.id] : o.standard]));
+  return Object.fromEntries((spiel.optionen || []).map(o => {
+    if (o.mehrere) {
+      const an = angetippteWerte(spiel, o);
+      return [o.id, an.length ? an : o.werte.map(([w]) => w)];
+    }
+    return [o.id, o.werte.some(([w]) => w === gemerkt[o.id]) ? gemerkt[o.id] : o.standard];
+  }));
 }
 
 function betrete(spiel, neuerOrt) {
@@ -2098,8 +2496,7 @@ function bereiteVor(spiel) {
   if (!history.state || !history.state.tief) { try { history.pushState({ tief: true }, ''); } catch { /* egal */ } }
   const optionen = aktuelleOptionen(spiel);
   const merkeOption = (id, wert) => {
-    optionen[id] = wert;
-    Zustand.optionen[spiel.id] = { ...optionen };
+    Zustand.optionen[spiel.id] = { ...Zustand.optionen[spiel.id], [id]: wert };
     Speicher.schreib('optionen', Zustand.optionen);
   };
   app.replaceChildren(h('div', { klasse: 'buehne' },
@@ -2112,8 +2509,9 @@ function bereiteVor(spiel) {
           h('div', { klasse: 'daten' }, h('span', null, icon('leute'), spielerzahl(spiel)), h('span', null, icon('uhr'), spiel.dauer)))),
       h('div', { klasse: 'inhalt oben', vars: { gap: '26px', 'padding-top': '22px' } },
         regelliste(spiel),
-        (spiel.optionen || []).map(o => h('div', { klasse: 'block' }, h('h2', null, o.name),
-          segmente(o.name, o.werte, optionen[o.id], w => merkeOption(o.id, w)))),
+        (spiel.optionen || []).map(o => h('div', { klasse: 'block' }, h('h2', null, o.name), o.hinweis && h('p', null, o.hinweis),
+          o.mehrere ? mehrfachwahl(o.name, o.werte, angetippteWerte(spiel, o), w => merkeOption(o.id, w))
+            : segmente(o.name, o.werte, optionen[o.id], w => merkeOption(o.id, w)))),
         (spiel.extras || []).map(x => knopf({ text: x.text, klick: x.klick })),
         spiel.kategorie === 'saufen' && [
           h('div', { klasse: 'block' }, h('h2', null, 'Wer trinkt?'), h('p', null, 'Antippen zum Wechseln. Alkoholfrei gibt es kleine Aufgaben statt Schlucken.'), trinkwahl()),
@@ -2247,6 +2645,8 @@ addEventListener('beforeunload', e => { if (ort === 'spiel') e.preventDefault();
    t.spieler                    Liste mit { id, name, trinkt }
    t.option.xyz                 gewählter Wert einer Option des Moduls
    t.ziehe('liste')             nächster Inhalt ohne Wiederholung
+   t.zieheAus('liste', kategorien)  ebenso, liefert { text, kategorie }.
+                                Dazu passt optionen: [kategorienOption('liste')]
    t.zeige({titel, text, inhalt, knoepfe})
                                 neues Bild, wartet auf einen Knopf
    t.karte('Text')              große Karte zum Einsetzen in inhalt
@@ -2305,6 +2705,10 @@ function deckeTisch(spiel) {
     ziehe(name, { liste = INHALTE[name], ausser = [] } = {}) {
       Stapel.merke(name);
       return Stapel.ziehe(name, liste, ausser);
+    },
+    zieheAus(name, kategorien) {
+      const text = t.ziehe(name, { liste: kategorien.flatMap(k => INHALTE[name][k]) });
+      return { text, kategorie: kategorien.find(k => INHALTE[name][k].includes(text)) };
     },
     fuelle(text, nicht) {
       if (!text.includes('{spieler}')) return text;
@@ -2835,11 +3239,14 @@ SPIELE.push({
     'Geschichten dazu sind freiwillig. Niemand muss etwas erklären.',
     'Passt eine Aussage nicht, überspringt sie einfach.'
   ],
+  optionen: [kategorienOption('ichHabNochNie')],
 
   async start(t) {
     for (let gespielt = 0; ;) {
+      const { text, kategorie } = t.zieheAus('ichHabNochNie', t.option.kategorien);
       const wahl = await t.zeige({
-        inhalt: [t.karte(t.ziehe('ichHabNochNie'), { oben: 'Ich hab noch nie' }), t.trinkHinweis(1, 'Schon mal getan?')],
+        text: kategorie,
+        inhalt: [t.karte(text, { oben: 'Ich hab noch nie' }), t.trinkHinweis(1, 'Schon mal getan?')],
         paar: true,
         knoepfe: [
           { text: 'Nächste Aussage', wert: 'weiter', art: 'haupt', breit: true },
@@ -2871,12 +3278,14 @@ SPIELE.push({
     'Wer die meisten Stimmen hat, trinkt 2 Schlucke. Bei Gleichstand trinken alle Betroffenen.',
     'Fragen, die euch nicht passen, überspringt ihr.'
   ],
+  optionen: [kategorienOption('werWuerdeEher')],
 
   async start(t) {
     const stimmen = new Map(t.spieler.map(s => [s, 0]));
     for (let fragen = 0; ;) {
+      const { text, kategorie } = t.zieheAus('werWuerdeEher', t.option.kategorien);
       const wahl = await t.zeige({
-        inhalt: t.karte(t.ziehe('werWuerdeEher'), { oben: 'Wer würde eher' }), paar: true,
+        text: kategorie, inhalt: t.karte(text, { oben: 'Wer würde eher' }), paar: true,
         knoepfe: [
           { text: 'Abstimmen', wert: 'los', art: 'haupt', breit: true },
           { text: 'Überspringen', wert: 'aus' }, { text: 'Beenden', wert: 'ende' }

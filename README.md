@@ -38,9 +38,10 @@ ausfallen, und wer alkoholfrei spielt, bekommt kleine Aufgaben statt Schlucken.
    mit Komma am Ende:
 
 ```js
-ichHabNochNie: [
-  'im Kino geschlafen.',
-  'mein eigenes Handy angerufen, um es zu finden.',   // neu
+ichHabNochNie: {
+  'Alltag': [
+    'im Kino geschlafen.',
+    'mein eigenes Handy angerufen, um es zu finden.',   // neu
 ```
 
 Manche Listen haben mehrere Angaben pro Eintrag. Am einfachsten eine Zeile
@@ -54,11 +55,16 @@ kopieren und ändern:
 ['Pizza', 'Döner'],
 ```
 
-Bei Stirnraten ist jede Kategorie eine eigene Liste. Eine neue Kategorie
-erscheint von selbst zur Auswahl:
+Bei „Ich hab noch nie“, „Wer würde eher“ und Stirnraten ist jede Kategorie eine
+eigene Liste. Eine neue Kategorie erscheint von selbst zur Auswahl. Am
+einfachsten kommt sie ganz nach oben, zum Beispiel direkt unter
+`werWuerdeEher: {`:
 
 ```js
-'Bei uns zu Hause': ['Omas Sessel', 'Der alte Toaster', 'Balkon'],
+'Nur für uns': [
+  'beim nächsten Treffen zu spät kommen?',
+  'den Spieleabend vergessen?'
+],
 ```
 
 `{spieler}` in einem Text wird im Spiel durch den Namen einer anderen Person
