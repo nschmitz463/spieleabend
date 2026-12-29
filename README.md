@@ -3,8 +3,12 @@
 Partyspiele für 2 bis 12 Leute. Ein Handy genügt, es wird herumgegeben.
 Keine Anmeldung, keine Werbung, keine Installation.
 
-Alles steckt in einer einzigen Datei: `index.html`. Zum Spielen die Datei im
-Browser öffnen.
+Das ganze Spiel steckt in einer einzigen Datei: `index.html`. Zum Spielen die
+Datei im Browser öffnen.
+
+Die übrigen Dateien (`sw.js`, `manifest.webmanifest`, `symbol-….png`) sorgen nur
+dafür, dass sich die Online-Seite wie eine App auf den Startbildschirm legen
+lässt und auch ohne Internet startet. Ohne sie läuft alles andere genauso.
 
 ## Spiele
 
@@ -26,11 +30,24 @@ Browser öffnen.
 | | Montagsmaler |
 | | Wer hat das geschrieben? |
 | | Zeitgefühl |
+| | Stadt, Land, Fluss |
+| | Zwei Wahrheiten, eine Lüge |
+| | Geheimagenten |
 
 Bei Saufspielen gilt: höchstens 3 Schlucke auf einmal, jede Aufgabe darf
 ausfallen, und wer alkoholfrei spielt, bekommt kleine Aufgaben statt Schlucken.
 
+**Abendwertung:** Auf der Startseite einschalten, dann zählen die Ergebnisse
+aller Spiele zusammen. Der erste Platz bringt 3 Punkte, der zweite 2, der dritte
+1, der letzte Platz nichts.
+
 ## Neue Fragen hinzufügen
+
+**Direkt am Handy:** Bei vielen Spielen steht vor dem Start der Knopf „Eigene
+Fragen schreiben“ (oder Aufgaben, Regeln, Wörter). Pro Zeile ein Eintrag. Er
+bleibt nur auf diesem Handy gespeichert.
+
+**Für alle, in der Datei:**
 
 1. `index.html` in einem Texteditor öffnen.
 2. Nach `1. INHALTE` suchen. Dort steht für jedes Spiel eine Liste.
@@ -122,5 +139,13 @@ Schlucke verteilen sind in `index.html` unter `DER TISCH` aufgelistet.
 Ein eigenes Symbol ist freiwillig: `symbol: '<svg viewBox="0 0 64 64">…</svg>'`.
 Ohne Angabe erscheint ein Würfel.
 
-Mit `ohneNamen: true` startet ein Spiel auch, wenn noch niemand eingetragen ist
-(so macht es der Chooser).
+Weitere freiwillige Angaben im Modul:
+
+- `ohneNamen: true`: startet auch, wenn noch niemand eingetragen ist (so macht es
+  der Chooser).
+- `grosseRunde: true`: erscheint im Filter „Große Runde“.
+- `eigene: [{ liste: 'komplimente', eins: 'Frage', viele: 'Fragen', platzhalter: 'Zum Beispiel: …', ende: '?' }]`:
+  zeigt vor dem Start den Knopf für eigene Einträge.
+
+Für die Abendwertung reicht es, bei `t.ende` die Punkte mitzugeben:
+`t.ende({ punkte: [{ name: 'Anna', wert: 3 }] })`.
