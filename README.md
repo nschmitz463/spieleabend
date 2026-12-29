@@ -67,6 +67,10 @@ einfachsten kommt sie ganz nach oben, zum Beispiel direkt unter
 ],
 ```
 
+„Dirty“ ist nicht in „Alles gemischt“ enthalten und fragt vor dem Start, ob alle
+mindestens 18 sind. Welche Kategorien so behandelt werden, steht in der Liste
+`nurAb18` direkt über `ichHabNochNie`.
+
 `{spieler}` in einem Text wird im Spiel durch den Namen einer anderen Person
 ersetzt (bei Verräter, Eskalation und Wahrheit oder Pflicht).
 

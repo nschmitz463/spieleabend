@@ -805,6 +805,9 @@ const INHALTE = {
     'Klatscht {spieler} in die Hände, frieren alle für drei Sekunden ein.'
   ],
 
+  /* Diese Kategorien sind nur dabei, wenn ihr sie antippt. Vorher fragt die Seite, ob alle mindestens 18 sind */
+  nurAb18: ['Dirty'],
+
   /* Ich hab noch nie: der Satz geht nach „Ich hab noch nie“ weiter, sortiert nach Kategorie */
   ichHabNochNie: {
     'Alltag': [
@@ -1053,6 +1056,44 @@ const INHALTE = {
       'mit der Handylampe nach meinem Handy gesucht.',
       'jemanden blockiert und später wieder entsperrt.',
       'einen Witz verschickt und ihn danach erklären müssen.'
+    ],
+    'Dirty': [
+      'einen One-Night-Stand gehabt.',
+      'heiße Nachrichten verschickt.',
+      'eine heiße Nachricht an die falsche Person geschickt.',
+      'ein freizügiges Foto von mir verschickt.',
+      'nackt in einem See oder im Meer gebadet.',
+      'Sex unter der Dusche gehabt.',
+      'Sex im Freien gehabt.',
+      'Sex im Auto gehabt.',
+      'beim Sex erwischt worden.',
+      'beim Sex einen Lachanfall bekommen.',
+      'beim Sex ein Möbelstück ruiniert.',
+      'beim Sex an etwas völlig anderes gedacht.',
+      'beim Sex den falschen Namen gesagt.',
+      'einen Orgasmus vorgetäuscht.',
+      'von jemandem aus meinem Bekanntenkreis heiß geträumt.',
+      'ein Sexspielzeug benutzt.',
+      'ein Sexspielzeug verschenkt.',
+      'im Bett ein Rollenspiel ausprobiert.',
+      'Handschellen oder eine Augenbinde ausprobiert.',
+      'Strip-Poker gespielt.',
+      'für jemanden einen Striptease gemacht.',
+      'extra für ein Date neue Unterwäsche gekauft.',
+      'mich beim Kondomkauf an der Kasse geschämt.',
+      'einen Knutschfleck versteckt.',
+      'jemanden geküsst, dessen Namen ich nicht kannte.',
+      'an einem Abend mehr als eine Person geküsst.',
+      'nach der Trennung noch mal etwas mit der oder dem Ex gehabt.',
+      'eine Freundschaft Plus gehabt.',
+      'nachts um drei „Bist du noch wach?“ geschrieben.',
+      'mich morgens aus einer fremden Wohnung geschlichen.',
+      'die Nachbarn beim Sex gehört.',
+      'mich mit jemandem von einer Party davongeschlichen.',
+      'jemanden in Gedanken ausgezogen.',
+      'Telefonsex gehabt.',
+      'zu zweit einen Porno geschaut.',
+      'über einen Dreier nachgedacht.'
     ]
   },
 
@@ -1280,6 +1321,42 @@ const INHALTE = {
       'einen Kuchen in Form eines Traktors backen?',
       'sich selbst zum Staatsoberhaupt des Wohnzimmers ernennen?',
       'eine Woche lang nur gereimt sprechen?'
+    ],
+    'Dirty': [
+      'beim ersten Date bis zum Frühstück bleiben?',
+      'nach einem One-Night-Stand den Namen vergessen?',
+      'eine heiße Nachricht in die Familiengruppe schicken?',
+      'beim Strip-Poker absichtlich verlieren?',
+      'nachts nackt in den See springen?',
+      'einen Striptease hinlegen und dabei umfallen?',
+      'mitten beim Sex einen Lachanfall bekommen?',
+      'im Bett den falschen Namen sagen?',
+      'die Nachbarn die ganze Nacht wach halten?',
+      'eine ganze Schublade voller Sexspielzeug haben?',
+      'beim Vorspiel einschlafen?',
+      'sich im Erotikladen ausführlich beraten lassen?',
+      'einen erotischen Roman schreiben?',
+      'nachts um drei „Bist du noch wach?“ schreiben?',
+      'mit der oder dem Ex wieder im Bett landen?',
+      'an einem Abend die meisten Leute küssen?',
+      'beim Rollenspiel den Text vergessen?',
+      'die Handschellen zumachen und dann den Schlüssel suchen?',
+      'Urlaub am FKK-Strand machen?',
+      'mit einem schmutzigen Witz den ganzen Tisch zum Schweigen bringen?',
+      'bei einer heißen Szene im Film rot werden?',
+      'im Bett die wildesten Ideen haben?',
+      'einen Orgasmus filmreif nachspielen?',
+      'sich morgens aus einer fremden Wohnung schleichen?',
+      'eine eigene Playlist fürs Schlafzimmer haben?',
+      'Sex an einem völlig verrückten Ort haben?',
+      'nur mit einer Schürze bekleidet kochen?',
+      'im Hochsommer einen Schal über dem Knutschfleck tragen?',
+      'aus einer Freundschaft eine Freundschaft Plus machen?',
+      'beim Sexting an der Autokorrektur scheitern?',
+      'nur im Mantel vor der Tür eines Dates stehen?',
+      'beim Knutschen im Kino den ganzen Film verpassen?',
+      'nach dem Sex eine Bewertung von eins bis zehn verlangen?',
+      'im Bett die Socken anlassen?'
     ]
   },
 
@@ -1952,7 +2029,8 @@ const Zustand = {
   einstellungen: { animation: !ZeitLos, ton: true, intensitaet: 'normal' },
   favoriten: [],
   optionen: {},
-  altGenug: 0
+  altGenug: 0,
+  alle18: 0
 };
 let naechsteId = 1;
 
@@ -1974,7 +2052,7 @@ function ladeZustand() {
   if (Array.isArray(f)) Zustand.favoriten = f;
   const o = Speicher.lies('optionen', {});
   if (o && typeof o === 'object') Zustand.optionen = o;
-  Zustand.altGenug = Number(Speicher.lies('altGenug', 0)) || 0;
+  for (const frage of ['altGenug', 'alle18']) Zustand[frage] = Number(Speicher.lies(frage, 0)) || 0;
 }
 const speichereSpieler = () => Speicher.schreib('spieler', Zustand.spieler.map(({ name, trinkt }) => ({ name, trinkt })));
 function setze(name, wert) {
@@ -2108,34 +2186,37 @@ function segmente(beschriftung, werte, aktuell, geaendert) {
   return el;
 }
 
-/* Mehrere Werte antippen. Ist keiner angetippt, gilt alles */
-function mehrfachwahl(beschriftung, werte, angetippt, geaendert) {
-  const an = new Set(angetippt), tasten = new Map();
-  const male = () => {
-    alles.setAttribute('aria-pressed', String(!an.size));
-    for (const [wert, taste] of tasten) taste.setAttribute('aria-pressed', String(an.has(wert)));
+/* Mehrere Werte antippen. Ist keiner angetippt, gilt alles außer den Werten in ab18, die gibt es nur auf Wunsch */
+function mehrfachwahl({ name, werte, ab18 = [] }, angetippt, geaendert) {
+  const an = new Set(angetippt), tasten = [];
+  const normale = werte.filter(([w]) => !ab18.includes(w)), heisse = werte.filter(([w]) => ab18.includes(w));
+  const voll = () => heisse.length > 0 && an.size === werte.length;
+  const male = () => { for (const [el, gedrueckt] of tasten) el.setAttribute('aria-pressed', String(gedrueckt())); };
+  const taste = (text, klein, gedrueckt, klick, klasse) => {
+    const el = h('button', { type: 'button', klasse, onclick: () => { klick(); male(); geaendert([...an]); } }, text, klein && h('small', null, klein));
+    tasten.push([el, gedrueckt]);
+    return el;
   };
-  const alles = h('button', { type: 'button', klasse: 'ganz', onclick: () => { an.clear(); male(); geaendert([]); } }, 'Alles gemischt');
-  for (const [wert, name] of werte) {
-    tasten.set(wert, h('button', {
-      type: 'button',
-      onclick: () => {
-        an.has(wert) ? an.delete(wert) : an.add(wert);
-        if (an.size === werte.length) an.clear();
-        male();
-        geaendert([...an]);
-      }
-    }, name));
-  }
+  const einzeln = klein => ([wert, text]) => taste(text, klein, () => an.has(wert) && !voll(), () => {
+    if (voll()) an.clear();                          // von „alles“ aus beginnt ein Tipp eine neue Auswahl
+    an.has(wert) ? an.delete(wert) : an.add(wert);
+    if (an.size === normale.length && normale.every(([w]) => an.has(w))) an.clear();
+  });
+  const namen = heisse.map(([, text]) => text).join(' und ');
+  const el = h('div', { klasse: 'wahl', role: 'group', 'aria-label': name },
+    taste('Alles gemischt', namen && `ohne ${namen}`, () => !an.size, () => an.clear(), 'ganz'),
+    normale.map(einzeln('')), heisse.map(einzeln('ab 18')),
+    namen && taste(`Alles mit ${namen}`, 'ab 18', voll, () => { for (const [w] of werte) an.add(w); }));
   male();
-  return h('div', { klasse: 'wahl', role: 'group', 'aria-label': beschriftung }, alles, [...tasten.values()]);
+  return el;
 }
 
 /* Fertige Option für Listen, die in INHALTE nach Kategorien sortiert sind. Neue Kategorien erscheinen von selbst */
 function kategorienOption(liste) {
+  const kategorien = Object.keys(INHALTE[liste]).filter(k => INHALTE[liste][k].length);
   return {
     id: 'kategorien', name: 'Kategorien', hinweis: 'Tippt eine oder mehrere an.', mehrere: true,
-    werte: Object.keys(INHALTE[liste]).filter(k => INHALTE[liste][k].length).map(k => [k, k])
+    werte: kategorien.map(k => [k, k]), ab18: kategorien.filter(k => INHALTE.nurAb18.includes(k))
   };
 }
 
@@ -2465,7 +2546,7 @@ function intensitaetswahl() {
 }
 
 /* ---- Vorbereitung: Regeln, Optionen, trinkt oder alkoholfrei ---- */
-/* mehrere: true merkt sich eine Liste angetippter Werte. Ist sie leer, gelten alle */
+/* mehrere: true merkt sich eine Liste angetippter Werte. Ist sie leer, gelten alle außer denen in ab18 */
 const angetippteWerte = (spiel, o) => {
   const gemerkt = (Zustand.optionen[spiel.id] || {})[o.id];
   return Array.isArray(gemerkt) ? o.werte.map(([w]) => w).filter(w => gemerkt.includes(w)) : [];
@@ -2475,7 +2556,7 @@ function aktuelleOptionen(spiel) {
   return Object.fromEntries((spiel.optionen || []).map(o => {
     if (o.mehrere) {
       const an = angetippteWerte(spiel, o);
-      return [o.id, an.length ? an : o.werte.map(([w]) => w)];
+      return [o.id, an.length ? an : o.werte.map(([w]) => w).filter(w => !(o.ab18 || []).includes(w))];
     }
     return [o.id, o.werte.some(([w]) => w === gemerkt[o.id]) ? gemerkt[o.id] : o.standard];
   }));
@@ -2510,7 +2591,7 @@ function bereiteVor(spiel) {
       h('div', { klasse: 'inhalt oben', vars: { gap: '26px', 'padding-top': '22px' } },
         regelliste(spiel),
         (spiel.optionen || []).map(o => h('div', { klasse: 'block' }, h('h2', null, o.name), o.hinweis && h('p', null, o.hinweis),
-          o.mehrere ? mehrfachwahl(o.name, o.werte, angetippteWerte(spiel, o), w => merkeOption(o.id, w))
+          o.mehrere ? mehrfachwahl(o, angetippteWerte(spiel, o), w => merkeOption(o.id, w))
             : segmente(o.name, o.werte, optionen[o.id], w => merkeOption(o.id, w)))),
         (spiel.extras || []).map(x => knopf({ text: x.text, klick: x.klick })),
         spiel.kategorie === 'saufen' && [
@@ -2534,9 +2615,34 @@ function trinkwahl() {
 }
 
 /* Die Altersfrage gilt für 12 Stunden und kommt wieder, wenn jemand dazukommt */
-function vergissAlter() { if (Zustand.altGenug) { Zustand.altGenug = 0; Speicher.schreib('altGenug', 0); } }
-async function pruefeAlter() {
-  if (Date.now() - Zustand.altGenug < 12 * 3600 * 1000) return true;
+function merkeAlter(frage, zeit) { if (Zustand[frage] !== zeit) { Zustand[frage] = zeit; Speicher.schreib(frage, zeit); } }
+function vergissAlter() { merkeAlter('altGenug', 0); merkeAlter('alle18', 0); }
+const nochGueltig = frage => Date.now() - Zustand[frage] < 12 * 3600 * 1000;
+
+/* Welche Werte ab 18 sind für dieses Spiel gerade angetippt? */
+const gewaehltAb18 = spiel => {
+  const option = aktuelleOptionen(spiel);
+  return (spiel.optionen || []).flatMap(o => (o.ab18 || []).filter(w => option[o.id].includes(w)));
+};
+
+async function pruefeAlter(spiel) {
+  const heiss = gewaehltAb18(spiel);
+  if (heiss.length) {
+    if (nochGueltig('alle18')) return true;
+    const alle = await dialog({
+      titel: 'Sind alle mindestens 18?',
+      inhalt: [
+        h('p', null, `„${heiss.join('“ und „')}“ ist nur für Erwachsene. Bestätigt bitte: Alle in der Runde sind mindestens 18, auch wer alkoholfrei spielt.`),
+        h('p', null, 'Was euch zu weit geht, überspringt ihr einfach.')
+      ],
+      knoepfe: [{ text: 'Ja, alle sind 18 oder älter', art: 'haupt', wert: true }, { text: 'Zurück', wert: false }]
+    });
+    if (!alle) return false;
+    merkeAlter('alle18', Date.now());
+    merkeAlter('altGenug', Date.now());
+    return true;
+  }
+  if (spiel.kategorie !== 'saufen' || nochGueltig('altGenug')) return true;
   const ja = await dialog({
     titel: 'Sind alle alt genug?',
     inhalt: [
@@ -2546,8 +2652,7 @@ async function pruefeAlter() {
     knoepfe: [{ text: 'Ja, alle sind alt genug', art: 'haupt', wert: true }, { text: 'Zurück', wert: false }]
   });
   if (!ja) return false;
-  Zustand.altGenug = Date.now();
-  Speicher.schreib('altGenug', Zustand.altGenug);
+  merkeAlter('altGenug', Date.now());
   return true;
 }
 
@@ -2575,7 +2680,7 @@ let tisch = null;
 let wachhalter = null;
 
 async function starteSpiel(spiel) {
-  if (spiel.kategorie === 'saufen' && !(await pruefeAlter())) return;
+  if (!(await pruefeAlter(spiel))) return;
   Ton.bereit();
   raeumeAb();
   betrete(spiel, 'spiel');
