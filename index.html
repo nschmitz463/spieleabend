@@ -178,6 +178,7 @@ svg { display: block; width: 100%; height: 100%; }
 }
 .leiste.paar { grid-template-columns: 1fr 1fr; }
 .leiste.paar .breit { grid-column: 1 / -1; }
+.leiste.paar .knopf { padding-left: 8px; padding-right: 8px; }
 
 /* Der große Deckel: Rückseite mit Symbol, Vorderseite mit Text */
 .deckel { width: clamp(240px, min(84vw, 45vh), 400px); aspect-ratio: 1; margin: 4px auto 10px; perspective: 1100px; }
@@ -352,6 +353,37 @@ textarea.feldchen { padding: 12px 16px; line-height: 1.35; resize: vertical; }
 .bombe { width: min(70vw, 300px); margin: 0 auto; padding: 34px; border-radius: 40px; background: var(--g); color: var(--tinte); animation: beben .34s linear infinite; }
 @keyframes beben { 25% { transform: rotate(-1.800deg) scale(1.010); } 75% { transform: rotate(1.800deg) scale(.99); } }
 
+/* Chooser: das Feld bleibt beim Ergebnis exakt stehen, sonst verrutschen die Kreise unter den Fingern */
+.buehne:has(.fingerfeld) { max-width: 1000px; }
+.fingeransage { height: 36px; font-size: 28px; line-height: 36px; text-align: center; white-space: nowrap; }
+.fingerfeld {
+  position: relative; flex: 1; min-height: 300px; border-radius: 26px; background: var(--flaeche); overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.fingerhinweis {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 0 28px;
+  color: var(--leise); font-size: 18px; text-align: center; pointer-events: none; transition: opacity .15s;
+}
+.fingerhinweis .symbol { width: 96px; color: var(--g); }
+.belegt .fingerhinweis, .entschieden .fingerhinweis { opacity: 0; }
+.belegt .spielkopf, .belegt .leiste { pointer-events: none; opacity: .35; }
+.kreis {
+  position: absolute; display: grid; place-items: center; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%;
+  border: 8px solid var(--f); background: color-mix(in srgb, var(--f) 32%, transparent); color: var(--tinte); pointer-events: none;
+  animation: aufploppen .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.kreis::after { content: ""; position: absolute; inset: -8px; border: 5px solid var(--f); border-radius: inherit; opacity: 0; }
+.spannung .kreis::after { animation: zuziehen 2.1s linear forwards; }
+@keyframes zuziehen { from { transform: scale(2.1); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.kreis b { font: 700 64px/1 var(--gross); font-stretch: 75%; }
+.entschieden .kreis {
+  animation: none; background: var(--f); box-shadow: 0 0 0 5px var(--boden), 0 0 0 5px var(--f);
+  transition: opacity .3s, transform .3s, box-shadow .55s ease-in, border-radius .3s, border-color .3s, background-color .3s;
+}
+.entschieden .kreis.raus { opacity: 0; transform: scale(.2); }
+.entschieden .kreis.gewonnen { box-shadow: 0 0 0 20px var(--boden), 0 0 0 1700px var(--f); }
+.entschieden .kreis.eckig { border-radius: 24px; }
+
 /* Handy im Querformat: Knöpfe rechts neben dem Inhalt statt darüber */
 @media (orientation: landscape) and (max-height: 500px) {
   .buehne { max-width: 900px; }
@@ -367,6 +399,8 @@ textarea.feldchen { padding: 12px 16px; line-height: 1.35; resize: vertical; }
   .begriff { padding: 10px 14px; }
   .begriff h1 { font-size: 38px; }
   .begriff ul { display: grid; grid-template-columns: 1fr 1fr; margin-top: 6px; }
+  .fingerfeld { flex: none; min-height: 0; height: calc(100vh - 146px); }
+  @supports (height: 1dvh) { .fingerfeld { height: calc(100dvh - 146px); } }
 }
 
 /* Animationen aus */
@@ -1272,7 +1306,7 @@ let suchtext = '';
 let gemerkteHoehe = 0;
 
 function warumGesperrt(spiel, anzahl = Zustand.spieler.length) {
-  if (anzahl === 0) return '';
+  if (anzahl === 0 || spiel.ohneNamen) return '';
   if (anzahl < spiel.minSpieler) {
     const fehlen = spiel.minSpieler - anzahl;
     return `Ab ${spiel.minSpieler} Spielern, ${fehlen} ${fehlen === 1 ? 'fehlt' : 'fehlen'}`;
@@ -1451,7 +1485,7 @@ function fehlendeSpieler(text) {
 }
 
 function oeffneSpiel(spiel) {
-  if (!Zustand.spieler.length) return fehlendeSpieler(`Für ${spiel.name} braucht ihr mindestens ${spiel.minSpieler} Namen.`);
+  if (!Zustand.spieler.length && !spiel.ohneNamen) return fehlendeSpieler(`Für ${spiel.name} braucht ihr mindestens ${spiel.minSpieler} Namen.`);
   const grund = warumGesperrt(spiel);
   if (grund) return melde(`${spiel.name}: ${grund}.`);
   gemerkteHoehe = scrollY;
@@ -1672,6 +1706,7 @@ addEventListener('beforeunload', e => { if (ort === 'spiel') e.preventDefault();
    t.punktetafel(punkte)        Rangliste zum Einsetzen in inhalt
    t.ende({titel, punkte})      Schlussbild mit Nochmal
    t.warte(ms), t.intervall(fn, ms), t.ton
+   t.rueckfrage(false)          Verlassen ohne „Spiel verlassen?“
    ===================================================================== */
 function deckeTisch(spiel) {
   const uhren = new Set();
@@ -1708,6 +1743,8 @@ function deckeTisch(spiel) {
       });
     },
     raeumeAb() { lebt = false; uhren.forEach(halt => halt()); uhren.clear(); },
+    /* false: Verlassen ohne Rückfrage, weil gerade nichts verloren gehen kann */
+    rueckfrage(an) { if (lebt) ort = an ? 'spiel' : 'ende'; },
 
     /* Inhalte */
     ziehe(name, { liste = INHALTE[name], ausser = [] } = {}) {
@@ -2777,6 +2814,190 @@ SPIELE.push({
         if (!weiter) break;
       }
       return t.ende({ punkte: stand(), einheit: ['Knall', 'Knaller'], wenigerIstBesser: true });
+    }
+  });
+})();
+</script>
+
+<!-- ---------- Normales Spiel: Chooser ---------- -->
+<script>
+(() => {
+  const FARBEN = ['#FF5A48', '#4DBBFF', '#FFD034', '#8EE04A', '#E77BEA', '#FF9130', '#2CDDBC', '#A3A0FF', '#F2F6EC', '#FF83BC', '#D3F25A', '#C99A6B'];
+  const TEAMS = [{ name: 'Team Orange', farbe: '#FF9130' }, { name: 'Team Blau', farbe: '#4DBBFF', eckig: true }];
+  const FINGER = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22.500 61V34a9.500 9.500 0 0119 0v27Z" fill="currentColor"/><path d="M27 34.500a5 5 0 0110 0V41H27Z" fill="#F2F6EC"/><path d="M14 37a18 18 0 0136 0M5 37a27 27 0 0154 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+
+  /* Alle legen einen Finger auf. Liefert die Finger in ausgeloster Reihenfolge oder 'namen' */
+  function sammleFinger(t, ansage, feld, hinweis) {
+    const finger = new Map();
+    let lauf = 0, fertig;
+
+    const antwort = t.zeige({
+      inhalt: melden => { fertig = melden; return [ansage, feld]; },
+      knoepfe: [{ text: 'Mit Namen auslosen', wert: 'namen' }]
+    });
+    const buehne = feld.closest('.buehne');
+
+    const geaendert = async () => {
+      const meiner = ++lauf, n = finger.size;
+      buehne.classList.toggle('belegt', n > 0);
+      feld.classList.remove('spannung');
+      ansage.textContent = n === 0 ? 'Alle Finger ins Feld' : n === 1 ? 'Noch ein Finger fehlt' : `${n} Finger erkannt`;
+      if (n < 2) return;
+      await t.warte(1300);
+      if (meiner !== lauf) return;
+      ansage.textContent = 'Stillhalten …';
+      feld.classList.add('spannung');
+      for (let i = 0; i < 7; i++) {
+        t.ton.tick(i > 3);
+        t.ton.brumm(25);
+        await t.warte(300);
+        if (meiner !== lauf) return;
+      }
+      if (document.querySelector('dialog[open]')) return alleWeg();
+      lauf++;
+      halt.abort();
+      buehne.classList.remove('belegt');
+      feld.classList.remove('spannung');
+      fertig(t.mische([...finger.values()]));
+    };
+    const alleWeg = () => {
+      if (!finger.size) return;
+      for (const f of finger.values()) f.el.remove();
+      finger.clear();
+      geaendert();
+    };
+
+    const halt = new AbortController();
+    const bei = (arten, tu) => { for (const art of arten) feld.addEventListener(art, tu, { signal: halt.signal, passive: false }); };
+    const setzeHin = (f, e) => {
+      const rand = feld.getBoundingClientRect();
+      f.el.style.left = `${e.clientX - rand.left}px`;
+      f.el.style.top = `${e.clientY - rand.top}px`;
+    };
+    bei(['pointerdown'], e => {
+      if (e.button || finger.has(e.pointerId)) return;
+      const vergeben = [...finger.values()].map(f => f.farbe);
+      const farbe = FARBEN.find(f => !vergeben.includes(f)) || t.zufall(FARBEN);
+      const f = { farbe, el: t.h('div', { klasse: 'kreis', vars: { '--f': farbe } }, t.h('b')) };
+      setzeHin(f, e);
+      feld.append(f.el);
+      finger.set(e.pointerId, f);
+      if (e.pointerType === 'mouse') { try { feld.setPointerCapture(e.pointerId); } catch { /* egal */ } }
+      t.ton.tick();
+      geaendert();
+    });
+    bei(['pointermove'], e => { const f = finger.get(e.pointerId); if (f) setzeHin(f, e); });
+    bei(['pointerup', 'pointercancel'], e => {
+      const f = finger.get(e.pointerId);
+      if (!f) return;
+      // Handys mit einer Höchstzahl brechen bei einem Finger zu viel alle Berührungen ab
+      if (e.type === 'pointercancel' && finger.size >= 5) hinweis.textContent = 'Dieses Handy erkennt nicht so viele Finger auf einmal. Lost lieber mit euren Namen aus.';
+      f.el.remove();
+      finger.delete(e.pointerId);
+      geaendert();
+    });
+    bei(['touchstart', 'contextmenu'], e => e.preventDefault());
+    bei(['touchend', 'touchcancel'], e => { if (!e.touches.length) alleWeg(); });
+
+    geaendert();
+    return antwort;
+  }
+
+  async function loseFinger(t) {
+    const viele = t.spieler.length > (navigator.maxTouchPoints || 10);
+    const ansage = t.h('h1', { klasse: 'fingeransage', role: 'status' });
+    const hinweis = t.h('p', null, viele
+      ? `Manche Handys erkennen nur ${navigator.maxTouchPoints} Finger gleichzeitig. Klappt es nicht mit allen, lost mit euren Namen aus.`
+      : 'Jede Person legt einen Finger auf und lässt ihn liegen.');
+    const feld = t.h('div', { klasse: 'fingerfeld' }, t.h('div', { klasse: 'fingerhinweis' }, t.h('div', { klasse: 'symbol', svg: FINGER }), hinweis));
+
+    const finger = await sammleFinger(t, ansage, feld, hinweis);
+    if (finger === 'namen') return 'namen';
+
+    t.rueckfrage(false);
+    feld.classList.add('entschieden');
+    const antwort = t.zeige({
+      inhalt: [ansage, feld], paar: true,
+      knoepfe: [{ text: 'Nochmal', wert: 'nochmal', art: 'haupt' }, { text: 'Anderes Spiel', wert: 'anderes' }]
+    });
+    void feld.offsetWidth;            // erst jetzt umfärben, damit der Übergang zu sehen ist
+    ansage.textContent = { einer: 'Du bist es!', teams: 'Das sind eure Teams', reihe: 'Das ist die Reihenfolge' }[t.option.modus];
+    finger.forEach(({ el }, i) => {
+      if (t.option.modus === 'einer') el.classList.add(i ? 'raus' : 'gewonnen');
+      if (t.option.modus === 'reihe') el.firstChild.textContent = i + 1;
+      if (t.option.modus === 'teams') {
+        const team = TEAMS[i % 2];
+        el.style.setProperty('--f', team.farbe);
+        el.classList.toggle('eckig', Boolean(team.eckig));
+      }
+    });
+    t.ton.gong();
+    return antwort;
+  }
+
+  function loseNamen(t, touch) {
+    const los = t.mische(t.spieler);
+    const zeile = (s, i) => t.h('li', null, i !== undefined && t.h('span', { klasse: 'platz' }, `${i + 1}.`), t.h('span', { klasse: 'name' }, s.name));
+    const bild = {
+      einer: () => ({ titel: 'Das Los fällt auf', inhalt: t.karte(los[0].name) }),
+      teams: () => ({ titel: 'Das sind eure Teams', oben: true, inhalt: t.h('div', { klasse: 'teams' }, TEAMS.map((team, i) =>
+        t.h('div', { vars: { '--team': team.farbe } }, t.h('h2', null, team.name), t.h('ul', { klasse: 'tafel' }, los.filter((_, n) => n % 2 === i).map(s => zeile(s)))))) }),
+      reihe: () => ({ titel: 'Das ist die Reihenfolge', oben: true, inhalt: t.h('ol', { klasse: `tafel ${los.length > 6 ? 'zweispaltig' : ''}` }, los.map((s, i) => zeile(s, i))) })
+    }[t.option.modus]();
+    t.rueckfrage(false);
+    t.ton.gong();
+    return t.zeige({
+      ...bild, paar: true,
+      knoepfe: [
+        { text: 'Nochmal', wert: 'nochmal', art: 'haupt' }, { text: 'Anderes Spiel', wert: 'anderes' },
+        ...(touch ? [{ text: 'Mit Fingern auslosen', wert: 'finger', art: 'leise', breit: true }] : [])
+      ]
+    });
+  }
+
+  SPIELE.push({
+    id: 'chooser',
+    name: 'Chooser',
+    kategorie: 'normal',
+    minSpieler: 2,
+    maxSpieler: 12,
+    ohneNamen: true,
+    dauer: '1 Min.',
+    kurzbeschreibung: 'Alle legen einen Finger auf, der Zufall wählt aus.',
+    farbe: '#BFE3FF',
+    symbol: FINGER,
+    regeln: [
+      'Legt das Handy in die Mitte. Jede Person legt einen Finger ins Feld und lässt ihn liegen.',
+      'Kommt kein Finger mehr dazu, wählt der Zufall aus. Nimmt jemand vorher den Finger weg, geht es von vorn los.',
+      'Ausgelost wird eine Person, zwei Teams oder eine Reihenfolge.',
+      'Manche Handys erkennen nur fünf Finger gleichzeitig. Seid ihr mehr, lost mit euren Namen aus.'
+    ],
+    optionen: [
+      { id: 'modus', name: 'Was wird ausgelost?', werte: [['einer', 'Eine Person'], ['teams', 'Zwei Teams'], ['reihe', 'Reihenfolge']], standard: 'einer' }
+    ],
+
+    async start(t) {
+      const touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      const trageNamenEin = () => { zurUebersicht(); fehlendeSpieler('Zum Auslosen mit Namen braucht ihr mindestens zwei.'); };
+      let mitNamen = !touch;
+
+      if (!touch && t.spieler.length < 2) {
+        await t.zeige({
+          titel: 'Hier fehlt ein Touchscreen', text: 'Öffnet den Chooser auf einem Handy. Oder tragt eure Namen ein, dann lost er damit aus.',
+          knoepfe: [{ text: 'Namen eintragen', art: 'haupt' }]
+        });
+        return trageNamenEin();
+      }
+      for (;;) {
+        t.rueckfrage(true);
+        const antwort = await (mitNamen ? loseNamen(t, touch) : loseFinger(t));
+        if (antwort === 'anderes') return zurUebersicht();
+        if (antwort === 'finger') mitNamen = false;
+        if (antwort === 'namen') {
+          if (t.spieler.length < 2) return trageNamenEin();
+          mitNamen = true;
+        }
+      }
     }
   });
 })();

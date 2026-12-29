@@ -15,6 +15,7 @@ Browser öffnen.
 | Ich hab noch nie | Begriffe erklären |
 | Wer würde eher | Wahrheit oder Pflicht |
 | Kings Cup | Bombe |
+| | Chooser |
 
 Bei Saufspielen gilt: höchstens 3 Schlucke auf einmal, jede Aufgabe darf
 ausfallen, und wer alkoholfrei spielt, bekommt kleine Aufgaben statt Schlucken.
@@ -90,3 +91,6 @@ Schlucke verteilen sind in `index.html` unter `DER TISCH` aufgelistet.
 
 Ein eigenes Symbol ist freiwillig: `symbol: '<svg viewBox="0 0 64 64">…</svg>'`.
 Ohne Angabe erscheint ein Würfel.
+
+Mit `ohneNamen: true` startet ein Spiel auch, wenn noch niemand eingetragen ist
+(so macht es der Chooser).
