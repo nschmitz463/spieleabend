@@ -26,10 +26,10 @@ lässt und auch ohne Internet startet. Ohne sie läuft alles andere genauso.
 | Drei in fünf Sekunden | Reaktionsduell |
 | Trinkpfad | Wahr oder falsch |
 | Bis 21 | Wellenlänge |
-| | Lügenlexikon |
-| | Montagsmaler |
-| | Wer hat das geschrieben? |
-| | Zeitgefühl |
+| Wer bietet mehr | Lügenlexikon |
+| Medusa | Montagsmaler |
+| Nicht lachen | Wer hat das geschrieben? |
+| Antworten oder trinken | Zeitgefühl |
 | | Stadt, Land, Fluss |
 | | Zwei Wahrheiten, eine Lüge |
 | | Geheimagenten |
@@ -72,10 +72,10 @@ kopieren und ändern:
 ['Pizza', 'Döner'],
 ```
 
-Bei „Ich hab noch nie“, „Wer würde eher“ und Stirnraten ist jede Kategorie eine
-eigene Liste. Eine neue Kategorie erscheint von selbst zur Auswahl. Am
-einfachsten kommt sie ganz nach oben, zum Beispiel direkt unter
-`werWuerdeEher: {`:
+Bei „Ich hab noch nie“, „Wer würde eher“, „Antworten oder trinken“ und
+Stirnraten ist jede Kategorie eine eigene Liste. Eine neue Kategorie erscheint
+von selbst zur Auswahl. Am einfachsten kommt sie ganz nach oben, zum Beispiel
+direkt unter `werWuerdeEher: {`:
 
 ```js
 'Nur für uns': [

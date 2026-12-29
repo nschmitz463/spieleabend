@@ -647,6 +647,21 @@ textarea.feldchen { padding: 12px 16px; line-height: 1.35; resize: vertical; }
   .riesig.buchstabe { font-size: 90px; }
 }
 
+/* Wer bietet mehr */
+.steller { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; gap: 10px; }
+.steller button { min-height: 72px; border-radius: 50%; background: var(--flaeche-hell); font: 700 40px/1 var(--gross); }
+.steller button:active, .zaehlfeld:active { filter: brightness(1.15); }
+.zaehlfeld { flex: 1; display: grid; place-content: center; gap: 8px; min-height: 210px; padding: 18px; border-radius: 30px; background: var(--g); color: var(--tinte); text-align: center; user-select: none; -webkit-user-select: none; }
+.zaehlfeld span { font: 700 clamp(84px, 30vw, 150px)/1 var(--gross); font-stretch: 75%; }
+.zaehlfeld small { font-size: 18px; font-weight: 600; }
+
+/* Medusa */
+.auge { width: min(62vw, 38vh, 280px); margin: 0 auto; color: var(--g); }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .zaehlfeld { min-height: 130px; padding: 10px; }
+  .zaehlfeld span { font-size: 76px; }
+}
 /* Handy im Querformat: Knöpfe rechts neben dem Inhalt statt darüber */
 @media (orientation: landscape) and (max-height: 500px) {
   .buehne { max-width: 900px; }
@@ -2355,7 +2370,217 @@ const INHALTE = {
     'Nase', 'Nebel', 'Nest', 'Netz', 'Nuss', 'Ofen', 'Ohr', 'Orgel', 'Palme', 'Papier', 'Park', 'Perle', 'Pfeife', 'Pferd', 'Pilot', 'Pilz', 'Pinsel', 'Pirat', 'Platte', 'Post', 'Puppe', 'Rad', 'Radio', 'Regen', 'Ring', 'Ritter', 'Rose', 'Rucksack', 'Säge',
     'Salz', 'Sand', 'Sattel', 'Schach', 'Schal', 'Schatz', 'Schiff', 'Schild', 'Schlange', 'Schloss', 'Schnee', 'Schuh', 'Schule', 'Seil', 'Spiegel', 'Spinne', 'Stempel', 'Stern', 'Stiefel', 'Strand', 'Strauß', 'Strom', 'Stuhl', 'Tasche', 'Tasse', 'Taube',
     'Teller', 'Tiger', 'Tor', 'Torte', 'Turm', 'Uhr', 'Ventil', 'Vulkan', 'Wald', 'Wecker', 'Welle', 'Wolke', 'Wurzel', 'Zahn', 'Zaun', 'Zebra', 'Zelt', 'Ziel', 'Zirkus', 'Zoo', 'Zug', 'Zwerg'
-  ]
+  ],
+
+  /* Wer bietet mehr: Kategorien, von denen man möglichst viele nennt */
+  bieten: [
+    'Biersorten', 'Automarken', 'Länder in Europa', 'Hauptstädte', 'Tiere mit vier Beinen', 'Obstsorten', 'Gemüsesorten', 'Vornamen mit A', 'Vornamen mit S', 'Städte in Deutschland', 'Bundesländer', 'Flüsse', 'Filme mit einer Zahl im Titel',
+    'Filme mit Tieren', 'Zeichentrickfilme', 'Serien', 'Superhelden', 'Sportarten', 'Fußballvereine', 'Fußballspieler', 'Musikinstrumente', 'Bands', 'Lieder auf Deutsch', 'Sängerinnen und Sänger', 'Cocktails', 'Getränke ohne Alkohol', 'Pizzabeläge',
+    'Eissorten', 'Süßigkeiten', 'Käsesorten', 'Nudelsorten', 'Dinge, die aufs Brot passen', 'Gewürze', 'Kuchen und Torten', 'Kleidungsstücke', 'Schuhmarken', 'Körperteile', 'Berufe', 'Schulfächer', 'Möbelstücke', 'Küchengeräte', 'Werkzeuge',
+    'Dinge im Badezimmer', 'Dinge im Rucksack', 'Dinge am Strand', 'Blumen', 'Bäume', 'Vögel', 'Fische', 'Hunderassen', 'Insekten', 'Farben', 'Sprachen', 'Länder in Asien', 'Länder in Afrika', 'Inseln', 'Comicfiguren', 'Märchen', 'Brettspiele',
+    'Videospiele', 'Apps', 'Supermärkte und Läden', 'Wörter mit „Schnee“', 'Wörter mit „Hand“', 'Wörter mit „Feuer“', 'Reimwörter auf „Haus“', 'Wörter, die auf „keit“ enden', 'Dinge, die fliegen', 'Runde Dinge', 'Dinge, die man aufmachen kann',
+    'Ausreden fürs Zuspätkommen', 'Kosenamen', 'Tänze', 'Tiere am Bauernhof'
+  ],
+
+  /* Medusa: kleine Extras für eine Runde */
+  medusa: [
+    'Schaut mit nur einem Auge hoch.', 'Zieht beim Hochschauen eine Grimasse.', 'Schaut mit offenem Mund hoch.', 'Streckt beim Hochschauen die Zunge raus.', 'Wer lacht, trinkt mit.', 'Wer zuerst blinzelt, trinkt mit.',
+    'Schaut nur nach links oder rechts neben euch.', 'Schaut nur jemanden an, der euch gegenübersitzt.', 'Hebt beim Hochschauen beide Arme.', 'Macht beim Hochschauen ein Tiergeräusch.', 'Ruft beim Hochschauen euren eigenen Namen.',
+    'Ruft den Namen der Person, die ihr anschaut.', 'Schaut völlig überrascht.', 'Schaut todernst.', 'Zeigt zusätzlich mit dem Finger auf die Person.', 'Formt mit den Händen ein Fernglas.', 'Haltet euch eine Hand vor den Mund.', 'Schaut so verliebt wie möglich.',
+    'Schaut so böse wie möglich.', 'Schaut hoch wie ein Erdmännchen.', 'Legt beim Hochschauen den Kopf schief.', 'Blast die Backen auf.', 'Zieht die Augenbrauen hoch.', 'Winkt der Person, die ihr anschaut.', 'Klatscht einmal, sobald ihr hochschaut.',
+    'Sagt beim Hochschauen „Hallöchen“.', 'Sagt beim Hochschauen „Ertappt“.', 'Flüstert beim Hochschauen „Ich weiß alles“.', 'Schaut in Zeitlupe hoch.', 'Schaut hoch wie ein Roboter.', 'Schaut hoch, als hätte euch jemand gerufen.',
+    'Schließt vorher ganz fest die Augen.', 'Verschränkt vorher die Arme.', 'Haltet dabei euer Glas hoch.', 'Schaut die Person an, die ihr am längsten kennt.', 'Schaut die Person an, die ihr am kürzesten kennt.',
+    'Schaut die Person an, die heute am meisten geredet hat.', 'Schaut die Person mit den buntesten Sachen an.', 'Treffen sich Blicke, stoßen beide an.', 'Treffen sich Blicke, bleiben beide fünf Sekunden ernst.',
+    'Treffen sich Blicke, machen sich beide ein Kompliment.', 'Wer niemanden trifft, ruft „Glück gehabt“.', 'Schaut hoch wie auf einem Passfoto.', 'Schaut hoch, als hättet ihr gerade etwas angestellt.'
+  ],
+
+  /* Nicht lachen: Sätze, die todernst vorgelesen werden, und die Art, wie */
+  nichtLachen: [
+    'Der Toaster hat gekündigt. Er fühlte sich ausgebrannt.', 'Meine Oma hat gestern im Armdrücken gegen einen Pinguin verloren.', 'Bitte bewahren Sie Ruhe. Die Gurken haben das Gebäude verlassen.', 'Ich habe meinen Staubsauger verkauft. Er hat nur Staub angesetzt.',
+    'Gestern traf ich eine Ente. Wir haben uns nichts mehr zu sagen.', 'Der Käse wurde vernommen. Er schweigt.', 'Wer hat meinem Kaktus Komplimente gemacht? Er ist seitdem unerträglich.', 'Unser Goldfisch macht jetzt eine Ausbildung zum Bademeister.',
+    'Ihr Auto steht im Halteverbot. Und es weint.', 'Ich bin nicht faul. Ich bin im Energiesparmodus.', 'Die Kartoffel hat Augen. Sie hat alles gesehen.', 'Mein Nachbar grüßt seit Jahren meine Mülltonne. Sie grüßt nicht zurück.',
+    'Der kleine Jürgen, 47, möchte aus dem Bällebad abgeholt werden.', 'Ich habe drei Stunden mit dem Navi geredet. Wir ziehen jetzt zusammen.', 'Das Brot ist im Urlaub. Bitte wenden Sie sich an den Zwieback.', 'Meine Socken haben sich getrennt. Es war einvernehmlich.',
+    'Ein Wurm betritt die Bar. Niemand sagt etwas. Es ist Dienstag.', 'Der Elefant im Raum bittet um ein Glas Wasser.', 'Ich habe mich mit einer Wassermelone um den Parkplatz gestritten.', 'Die Kuh war nie das Problem.', 'Im Namen aller Hamster: So geht es nicht weiter.',
+    'Mein Yogalehrer ist umgefallen. Er nennt es jetzt eine Übung.', 'Bitte legen Sie das Huhn aufs Band. Nein, das andere.', 'Ich habe meinem Kühlschrank vertraut. Das Licht war gelogen.', 'Ich träumte, ich sei ein Teppich. Ich lag den ganzen Tag nur rum.',
+    'Das Einhorn hat angerufen. Es steckt im Stau.', 'Meine Pflanze lebt noch. Wir sind beide überrascht.', 'Der Zauberer ist weg. Das war der ganze Trick.', 'Wir suchen einen Zeugen. Er ist einen Meter groß und ein Stuhl.', 'Die Nudeln sind fertig. Emotional, meine ich.',
+    'Ich habe den Wecker verklagt. Wegen Ruhestörung.', 'Ein Pferd hat mir heute zugezwinkert. Ich war vorbereitet.', 'Unser Tagesgericht ist heute leider freigesprochen worden.', 'Die Schnecke wurde geblitzt. Sie ist sehr stolz.', 'Das ist kein Bauch. Das ist ein gut gelagertes Buffet.',
+    'Wenn der Keks spricht, höre ich zu.', 'Ich habe gestern einen Baum umarmt. Er hat sich Zeit genommen.', 'Meine Katze gibt mir zwei Sterne. Der Service sei zu langsam.', 'Sehr geehrte Fahrgäste, der Lokführer sucht noch seine Hose.',
+    'Der Drucker druckt nicht. Er möchte erst darüber reden.', 'Ich besitze einen Löffel, der nicht gerührt werden will.', 'Die Ameise hat den Umzug allein gemacht. Fragt nicht nach dem Klavier.', 'Mein Spiegelbild war heute vor mir wach.',
+    'Der Schneemann hat den Sommer gebucht. Einfache Fahrt.', 'Zwei Erbsen lagen im Topf. Eine sagte: Das war knapp.', 'Ich wurde vom Buffet verwiesen. Das Besteck sagt gegen mich aus.', 'Mein Arzt sagt, ich soll weniger Dinge ablecken.',
+    'Das Faultier hat sich beworben. Wir rechnen in acht Jahren mit dem Gespräch.', 'Ich nenne meinen Bauch jetzt Dirk. Dirk möchte noch Nachtisch.', 'Der Waschbär hat die Wohnung besichtigt. Er nimmt sie.', 'Wir bügeln nicht. Wir sind Knitterer in dritter Generation.',
+    'Ein Igel hat mir die Vorfahrt genommen. Wir reden nicht darüber.', 'Die Zwiebel weint auch. Nur fragt sie nie jemand.', 'Heute ist der Tag, an dem ich die Ente zur Rede stelle.', 'Dieser Satz wurde von einem sehr müden Hamster geschrieben.',
+    'Ich habe keine Angst vor Geistern. Nur vor ihrer Stromrechnung.', 'Der Senf ist schuld. Der Senf ist immer schuld.', 'Mein Fahrrad steht im Keller und denkt über sein Leben nach.', 'Wir unterbrechen das Programm für eine sehr wichtige Kartoffel.', 'Die Gabel und ich haben beschlossen, Freunde zu bleiben.'
+  ],
+  vorlesestile: [
+    'wie in den Nachrichten', 'wie eine Trauerrede', 'wie ein Liebesgeständnis', 'wie ein Märchen', 'wie eine Drohung', 'wie eine Bahnhofsdurchsage', 'wie bei einer Hypnose', 'wie einen Wetterbericht', 'wie ein großes Geheimnis', 'wie ein Gerichtsurteil',
+    'wie eine Waschmittelwerbung', 'wie beim Fußball', 'wie eine Gutenachtgeschichte', 'wie einen Zauberspruch', 'wie eine Meditation', 'wie eine Rede an die Nation', 'wie einen Kinotrailer', 'wie ein Roboter', 'wie in der Oper', 'einfach nur todernst'
+  ],
+
+  /* Antworten oder trinken: Fragen, sortiert nach Kategorie */
+  antwortenOderTrinken: {
+    'Peinliches': [
+      'Was war dein peinlichster Moment in diesem Jahr?',
+      'Bei welcher Lüge bist du richtig schlimm aufgeflogen?',
+      'Welche Nachricht hättest du am liebsten nie abgeschickt?',
+      'Welches Foto von dir darf niemand sehen?',
+      'Was hast du zuletzt heimlich gegessen?',
+      'Welche Musik hörst du nur mit Kopfhörern?',
+      'Wann hast du zuletzt etwas Falsches mit voller Überzeugung behauptet?',
+      'Was tust du zu Hause, wenn dich garantiert niemand sieht?',
+      'Welche Angewohnheit von dir ist eigentlich eklig?',
+      'Vor wem hast du dich einmal richtig blamiert?',
+      'Was hast du schon einmal viel zu lange nicht gewaschen?',
+      'Welchen Trend hast du mitgemacht und bereust es heute?',
+      'Was ist das Albernste, vor dem du Angst hast?',
+      'Wann hast du zuletzt nur so getan, als hättest du etwas verstanden?',
+      'Was war das Peinlichste, das dir je aus der Tasche gefallen ist?',
+      'Welche Suche in deinem Browser müsstest du erklären?',
+      'Bei welchem Lied kennst du peinlicherweise jeden Tanzschritt?',
+      'Wann hast du dich zuletzt über dich selbst geärgert?',
+      'Was war dein unangenehmstes Gespräch im Fahrstuhl oder Treppenhaus?',
+      'Wem hast du einmal zum völlig falschen Zeitpunkt gewinkt?'
+    ],
+    'Geheimnisse': [
+      'Was weiß in dieser Runde noch niemand über dich?',
+      'Welches Geheimnis hast du einmal weitererzählt?',
+      'Worüber hast du zuletzt gelogen, ohne dass es jemand gemerkt hat?',
+      'Was hast du kaputt gemacht und nie zugegeben?',
+      'Welche Ausrede benutzt du am häufigsten?',
+      'Was würde deine Eltern überraschen?',
+      'Welche Meinung behältst du sonst lieber für dich?',
+      'Was hast du einmal gefunden und einfach behalten?',
+      'Wen beneidest du und worum?',
+      'Welche Regel brichst du regelmäßig?',
+      'Was hast du dir heimlich gekauft?',
+      'Wem bist du schon einmal absichtlich aus dem Weg gegangen?',
+      'Was hast du dir geliehen und nie zurückgegeben?',
+      'Welchen Rat gibst du anderen, ohne dich selbst daran zu halten?',
+      'Wann hast du dich zuletzt krankgestellt?',
+      'Was erzählst du beim Arzt lieber nicht?',
+      'Worauf bist du heimlich stolz?',
+      'Welches Versprechen hast du gebrochen?',
+      'Was würdest du tun, wenn es garantiert niemand erfährt?',
+      'Welche Nachricht hast du gelesen und absichtlich ignoriert?'
+    ],
+    'Eure Runde': [
+      'Wem aus der Runde würdest du dein entsperrtes Handy geben?',
+      'Wen aus der Runde würdest du nachts um drei anrufen?',
+      'Wer aus der Runde hat dich beim ersten Treffen überrascht?',
+      'Wen hier hast du am Anfang falsch eingeschätzt?',
+      'Mit wem aus der Runde würdest du eine Woche lang tauschen?',
+      'Wer hier kann Geheimnisse am besten für sich behalten?',
+      'Von wem aus der Runde hast du etwas gelernt und was?',
+      'Mit wem aus der Runde würdest du einen Coup wie im Film planen?',
+      'Wer hier gibt die besten Ratschläge?',
+      'Wem aus der Runde schuldest du noch etwas?',
+      'Wen aus der Runde würdest du sofort einstellen?',
+      'Welche Macke von jemandem hier magst du eigentlich?',
+      'Mit wem aus der Runde hast du am meisten Unsinn gemacht?',
+      'Wer hier würde eine Zombie-Apokalypse ohne dich nicht überleben?',
+      'Worüber hast du mit jemandem aus der Runde schon gestritten?',
+      'Welche gemeinsame Geschichte erzählt ihr sonst niemandem?',
+      'Wem aus der Runde würdest du deine Wohnung überlassen?',
+      'Wer aus der Runde kennt dich am besten?',
+      'Was wolltest du jemandem hier schon immer einmal sagen?',
+      'Wen hier würdest du zuerst um Geld bitten?'
+    ],
+    'Liebe': [
+      'Wer war dein erster Schwarm?',
+      'Was war dein schlimmstes Date?',
+      'Womit hast du dich einmal blamiert, nur um jemanden zu beeindrucken?',
+      'Hast du schon einmal jemanden nur aus Langeweile angeschrieben?',
+      'Was geht für dich bei einem Date überhaupt nicht?',
+      'Wem hast du zuletzt hinterhergeschaut?',
+      'Wie lange hast du für deine schlimmste Trennung gebraucht?',
+      'Wann hast du zuletzt das Profil von einer oder einem Ex angeschaut?',
+      'Wann hast du zuletzt jemandem einen Korb gegeben?',
+      'An welcher Nachricht hast du viel zu lange geschrieben?',
+      'Was war das Romantischste, das du je getan hast?',
+      'Was war das Unromantischste, das dir je passiert ist?',
+      'In wen warst du verliebt, ohne es je zu sagen?',
+      'Mit welcher Lüge hast du einmal ein Date beendet?',
+      'Welcher Promi wäre dein Traumdate?',
+      'Was suchst du in einer Beziehung wirklich?',
+      'Was hat dein letzter Schwarm nie erfahren?',
+      'Wann warst du zuletzt grundlos eifersüchtig?',
+      'Würdest du jemanden aus deinem Freundeskreis daten?',
+      'Was würde deine letzte große Liebe über dich erzählen?'
+    ],
+    'Geld und Arbeit': [
+      'Was war dein teuerster Fehlkauf?',
+      'Wofür gibst du viel zu viel Geld aus?',
+      'Was war der schlechteste Job, den du je hattest?',
+      'Wofür würdest du sofort alles hinschmeißen?',
+      'Für wie viel Geld würdest du ein Jahr ohne Handy leben?',
+      'Was hast du in einer Bewerbung schöner gemacht, als es war?',
+      'Wann hast du zuletzt nur so getan, als würdest du arbeiten oder lernen?',
+      'Was war dein peinlichster Moment bei der Arbeit oder in der Schule?',
+      'Wen aus deinem Berufs- oder Schulleben vermisst du kein bisschen?',
+      'Du musst heute 10.000 Euro ausgeben. Wofür?',
+      'Wobei bist du richtig geizig?',
+      'Für welchen Betrag würdest du dir eine Glatze rasieren?',
+      'Was hast du schon einmal mitgehen lassen, und sei es nur ein Kugelschreiber?',
+      'Wann warst du zuletzt pleite?',
+      'Welche Aufgabe schiebst du gerade vor dir her?',
+      'Womit würdest du am liebsten dein Geld verdienen?',
+      'Was war deine frechste Ausrede fürs Zuspätkommen?',
+      'Was war dein frechster Satz bei der Arbeit oder in der Schule?',
+      'Welchen Beruf findest du völlig überbewertet?',
+      'Wie viel Geld hast du einmal an einem einzigen Abend ausgegeben?'
+    ],
+    'Was wäre wenn': [
+      'Du darfst einen Tag deines Lebens löschen. Welchen?',
+      'Du kannst die Gedanken einer Person hier lesen. Von wem?',
+      'Du wachst morgen berühmt auf. Wofür?',
+      'Dein Leben wird verfilmt. Welche Szene muss raus?',
+      'Du wohnst ein Jahr lang mit jemandem aus der Runde zusammen. Mit wem?',
+      'Du findest einen Koffer voller Geld. Was tust du wirklich?',
+      'Du triffst dein Ich von vor zehn Jahren. Was sagst du?',
+      'Alle deine Nachrichten werden öffentlich. Welche macht dir Sorgen?',
+      'Du darfst ein Gesetz erfinden. Welches?',
+      'Musik, Nachtisch oder warmes Duschwasser: Worauf verzichtest du für immer?',
+      'Deine Wohnung könnte reden. Was würde sie verraten?',
+      'Du bist einen Tag lang unsichtbar. Was machst du zuerst?',
+      'Du darfst einer Person ohne Folgen die Wahrheit sagen. Wem?',
+      'Du musst dir heute ein Tattoo stechen lassen. Welches?',
+      'Du kannst eine Entscheidung rückgängig machen. Welche?',
+      'Jemand liest aus deinem Tagebuch vor. Welche Seite wäre am schlimmsten?',
+      'Du darfst nur noch drei Apps behalten. Welche?',
+      'Du gewinnst im Lotto. Wem erzählst du es nicht?',
+      'Morgen geht die Welt unter. Wen rufst du heute an?',
+      'Du bekommst eine Antwort auf jede Frage. Was fragst du?'
+    ],
+    'Dirty': [
+      'Was war dein heißestes Erlebnis in diesem Jahr?',
+      'Wie viele Leute hast du schon geküsst?',
+      'Mit wie vielen Leuten hast du geschlafen?',
+      'Wann hattest du zuletzt Sex?',
+      'Wovon träumst du, erzählst es aber sonst niemandem?',
+      'Was war die schlechteste Nacht, die du je mit jemandem hattest?',
+      'Hast du beim Sex schon einmal auf die Uhr geschaut?',
+      'Welche Vorliebe hast du erst spät entdeckt?',
+      'Was liegt in deiner Nachttischschublade?',
+      'Hast du schon einmal jemanden mit nach Hause genommen und es sofort bereut?',
+      'Welcher schlechte Anmachspruch hat bei dir trotzdem funktioniert?',
+      'Wo würdest du gern einmal Sex haben?',
+      'Was bringt dich im Bett völlig aus dem Konzept?',
+      'Wie lange war deine längste Durststrecke?',
+      'Was hat dir im Bett gefallen, obwohl du es nie erwartet hättest?',
+      'Welche Nachricht auf deinem Handy ist nicht jugendfrei?',
+      'Welches Körperteil magst du an dir selbst am liebsten?',
+      'Was machst du, um jemanden zu verführen?',
+      'Hast du beim Sex schon einmal an jemand anderen gedacht?',
+      'Bist du beim Sex schon einmal ans Telefon gegangen?',
+      'Was hältst du von Sex beim ersten Date?',
+      'Welche Unterwäsche trägst du gerade?',
+      'Was ist dir beim Ausziehen schon Peinliches passiert?',
+      'Wie gut bist du im Bett, von eins bis zehn?',
+      'Welches Tabu findest du eigentlich spannend?',
+      'Womit bringt man dich im Bett sofort zum Lachen?',
+      'Was räumst du schnell weg, bevor jemand bei dir übernachtet?',
+      'Welches Kompliment nach dem Sex hast du nie vergessen?'
+    ]
+  }
 };
 </script>
 
@@ -4822,6 +5047,239 @@ SPIELE.push({
       });
       regeln.set(zahl, feld.value.replace(/\s+/g, ' ').trim());
       if (!freie().length) return ende('Jede Zahl hat eine Regel');
+    }
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Wer bietet mehr ---------- -->
+<script>
+SPIELE.push({
+  id: 'wer-bietet-mehr',
+  grosseRunde: true,
+  name: 'Wer bietet mehr',
+  kategorie: 'saufen',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '10–25 Min.',
+  kurzbeschreibung: 'Überbietet euch, bis jemand liefern muss.',
+  farbe: '#F7A072',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-42 27 25)" fill="currentColor"><rect x="14" y="15" width="27" height="20" rx="3"/><rect x="8" y="11" width="8" height="28" rx="3.500"/><rect x="39" y="11" width="8" height="28" rx="3.500"/><rect x="23.500" y="34" width="8" height="30" rx="4"/></g><rect x="7" y="51" width="28" height="8" rx="4" fill="#F2F6EC" stroke="currentColor" stroke-width="3"/></svg>',
+  regeln: [
+    'Es erscheint eine Kategorie, zum Beispiel Biersorten. Reihum bietet ihr, wie viele ihr davon in kurzer Zeit nennen könnt.',
+    'Wer nicht höher gehen will, sagt „Dann mach mal“. Wer zuletzt geboten hat, muss liefern.',
+    'Die anderen tippen bei jedem gültigen Treffer auf das große Feld. Doppeltes zählt nicht.',
+    'Geschafft: Du verteilst 3 Schlucke. Nicht geschafft: Du trinkst 2.'
+  ],
+  optionen: [
+    { id: 'zeit', name: 'Zeit zum Nennen', werte: [[20, '20 Sek.'], [30, '30 Sek.'], [45, '45 Sek.']], standard: 30 }
+  ],
+  eigene: [{ liste: 'bieten', eins: 'Kategorie', viele: 'Kategorien', platzhalter: 'Zum Beispiel: Kneipen in unserer Stadt' }],
+
+  async start(t) {
+    const geschafft = new Map(t.spieler.map(s => [s, 0]));
+    for (let runde = 0; ; runde++) {
+      const erste = t.spieler[runde % t.spieler.length];
+      let kategorie, wahl;
+      do {
+        kategorie = t.ziehe('bieten');
+        wahl = await t.zeige({
+          titel: `${erste.name} bietet zuerst`, text: 'Überbietet euch reihum, bis jemand „Dann mach mal“ sagt.', paar: true,
+          inhalt: t.karte(kategorie, { oben: `In ${t.option.zeit} Sekunden nennen` }),
+          knoepfe: [{ text: 'Dann mach mal', wert: 'los', art: 'haupt', breit: true }, { text: 'Andere Kategorie', wert: 'neu' }, { text: 'Beenden', wert: 'ende' }]
+        });
+      } while (wahl === 'neu');
+      if (wahl === 'ende') return t.ende({ text: 'So viele Gebote habt ihr geschafft:', punkte: t.spieler.map(s => ({ name: s.name, wert: geschafft.get(s) })), einheit: ['Gebot', 'Gebote'] });
+
+      let wer = null, zahl = 5;
+      const anzeige = t.h('output', { klasse: 'riesig klein' }, String(zahl));
+      const stelle = um => { zahl = Math.max(1, Math.min(50, zahl + um)); anzeige.textContent = zahl; };
+      await t.zeige({
+        titel: 'Was war das letzte Gebot?', text: kategorie, oben: true,
+        inhalt: [
+          t.h('div', { klasse: 'steller' }, t.h('button', { type: 'button', 'aria-label': 'Eins weniger', onclick: () => stelle(-1) }, '−'), anzeige, t.h('button', { type: 'button', 'aria-label': 'Eins mehr', onclick: () => stelle(1) }, '+')),
+          t.h('div', { klasse: 'wahl' }, t.spieler.map(s => t.h('button', { type: 'button', 'aria-pressed': 'false', onclick: e => {
+            wer = s;
+            for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+            t.hauptknopf(true);
+          } }, s.name)))
+        ],
+        knoepfe: [{ text: `${t.option.zeit} Sekunden starten`, art: 'haupt', inaktiv: true }]
+      });
+
+      const uhr = t.zeituhr(t.option.zeit);
+      let treffer = 0;
+      const stand = t.h('span', null, '0');
+      const ergebnis = await Promise.race([uhr.um, t.zeige({
+        titel: `${wer.name}, los!`, text: `${zahl} gesucht: ${kategorie}`, oben: true,
+        inhalt: fertig => [
+          uhr.el,
+          t.h('button', { type: 'button', klasse: 'zaehlfeld', onclick: () => {
+            stand.textContent = ++treffer;
+            t.ton.tick();
+            if (treffer >= zahl) fertig('ja');
+          } }, stand, t.h('small', null, `von ${zahl}. Bei jedem Treffer tippen.`)),
+          t.h('div', { klasse: 'mini' }, t.h('button', { type: 'button', onclick: () => { treffer = Math.max(0, treffer - 1); stand.textContent = treffer; } }, 'Einen abziehen'))
+        ],
+        knoepfe: [{ text: 'Aufgeben', wert: 'nein' }]
+      })]);
+      uhr.halt();
+      if (ergebnis === 'ja') {
+        t.ton.gong();
+        geschafft.set(wer, geschafft.get(wer) + 1);
+        await t.verteilen(wer, 3, { text: `Geschafft! ${zahl} gesucht: ${kategorie}` });
+      } else {
+        t.ton.klang(240, .35, 'triangle', .25, 130);
+        await t.trinken([{ spieler: wer, schlucke: 2 }], { titel: 'Zu hoch gepokert', text: `${treffer} von ${zahl}: ${kategorie}`, weiter: 'Nächste Kategorie' });
+      }
+    }
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Medusa ---------- -->
+<script>
+SPIELE.push({
+  id: 'medusa',
+  grosseRunde: true,
+  name: 'Medusa',
+  kategorie: 'saufen',
+  minSpieler: 3,
+  maxSpieler: 12,
+  dauer: '5–15 Min.',
+  kurzbeschreibung: 'Kopf hoch! Wer Blickkontakt hat, trinkt.',
+  farbe: '#D4D957',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 27c-7-4 1-9-5-15M23 21c-5-5 2-8-2-15M32 19c-3-5 3-9 0-15M41 21c5-5-2-8 2-15M51 27c7-4-1-9 5-15" fill="none" stroke="currentColor" stroke-width="4.600" stroke-linecap="round"/><path d="M4 41c8-12 17-18 28-18s20 6 28 18C52 53 43 59 32 59S12 53 4 41Z" fill="currentColor"/><circle cx="32" cy="41" r="11" fill="#F2F6EC"/><circle cx="32" cy="41" r="5" fill="currentColor"/></svg>',
+  regeln: [
+    'Setzt euch im Kreis und legt das Handy in die Mitte. Alle schauen nach unten.',
+    'Nach drei Ticks kommt der Gong, mal früher, mal später. Dann hebt jeder sofort den Kopf und schaut genau eine Person an.',
+    'Schauen sich zwei direkt in die Augen, trinken beide 1 Schluck. Alle anderen haben Glück.',
+    'Mit Extras gibt es in jeder Runde eine kleine Zusatzregel.'
+  ],
+  optionen: [
+    { id: 'extras', name: 'Extras', werte: [['an', 'An'], ['aus', 'Aus']], standard: 'an' }
+  ],
+  eigene: [{ liste: 'medusa', eins: 'Extraregel', viele: 'Extraregeln', platzhalter: 'Zum Beispiel: Schaut hoch wie unser Chef.', ende: '.' }],
+
+  async start(t) {
+    const blicke = new Map(t.spieler.map(s => [s, 0]));
+    const extras = t.option.extras === 'an';
+    for (let runde = 1; ; runde++) {
+      let wahl;
+      do {
+        wahl = await t.zeige({
+          titel: `Runde ${runde}`, text: Zustand.einstellungen.ton ? 'Handy in die Mitte, der Gong gibt das Zeichen.' : 'Euer Ton ist aus. Eine Person schaut aufs Handy und ruft „Hoch!“.', paar: true,
+          inhalt: t.karte(extras ? t.ziehe('medusa') : 'Beim Gong schaut ihr jemanden an.', { oben: extras ? 'Extra für diese Runde' : 'Alle Köpfe runter' }),
+          knoepfe: [{ text: 'Köpfe runter, los', wert: 'los', art: 'haupt', breit: true }, ...(extras ? [{ text: 'Anderes Extra', wert: 'neu' }] : []), { text: 'Beenden', wert: 'ende', breit: !extras }]
+        });
+      } while (wahl === 'neu');
+      if (wahl === 'ende') return t.ende({ text: 'So oft wurdet ihr erwischt:', punkte: t.spieler.map(s => ({ name: s.name, wert: blicke.get(s) })), einheit: ['Mal', 'Mal'], wenigerIstBesser: true });
+
+      t.zeige({ titel: 'Nicht hochschauen!', inhalt: t.h('div', { klasse: 'auge', svg: t.spiel.symbol }) });
+      await t.warte(900);
+      for (let i = 0; i < 3; i++) { t.ton.tick(); await t.warte(750); }
+      await t.warte(Math.random() * 2600);
+      t.zeige({ inhalt: t.h('p', { klasse: 'riesig', role: 'status' }, 'Hoch!') });
+      t.ton.gong();
+      await t.warte(1800);
+
+      let wer, hinweis = 'Tippt alle an, die sich direkt angeschaut haben.';
+      do {
+        wer = await t.waehle({ titel: 'Wessen Blicke haben sich getroffen?', text: hinweis, mehrere: true, weiter: 'Die trinken', knoepfe: [{ text: 'Niemand, nächste Runde', wert: 'niemand', art: 'leise' }] });
+        hinweis = 'Dazu gehören immer mindestens zwei.';
+      } while (wer !== 'niemand' && wer.length < 2);
+      if (wer === 'niemand') continue;
+      for (const s of wer) blicke.set(s, blicke.get(s) + 1);
+      await t.trinken(wer.map(spieler => ({ spieler, schlucke: 1 })), { titel: 'Zu Stein erstarrt', weiter: 'Nächste Runde' });
+    }
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Nicht lachen ---------- -->
+<script>
+SPIELE.push({
+  id: 'nicht-lachen',
+  grosseRunde: true,
+  name: 'Nicht lachen',
+  kategorie: 'saufen',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '10–25 Min.',
+  kurzbeschreibung: 'Todernst Quatsch vorlesen. Wer lacht, trinkt.',
+  farbe: '#F6C6A8',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="currentColor"/><g fill="none" stroke="#F2F6EC" stroke-width="4.200" stroke-linecap="round"><path d="M16 25c2-5 9-5 11 0M37 25c2-5 9-5 11 0M18 43h28"/><path d="M24 38.500v9M32 38.500v9M40 38.500v9" stroke-width="3.400"/></g></svg>',
+  regeln: [
+    'Reihum liest jeder einen Satz laut vor, genau in der Art, die darüber steht. Nur wer vorliest, schaut aufs Handy.',
+    'Alle anderen schauen dabei die Person an, die vorliest. Lachen, Grinsen und Prusten sind verboten.',
+    'Wer lacht, trinkt 1 Schluck. Lachst du beim Vorlesen selbst, trinkst du 2.',
+    'Für jede Person, die du zum Lachen bringst, bekommst du 1 Punkt.'
+  ],
+  eigene: [{ liste: 'nichtLachen', eins: 'Aussage', viele: 'Sätze', platzhalter: 'Zum Beispiel: Der Mülleimer hat heute Geburtstag.', ende: '.' }],
+
+  async start(t) {
+    const lacher = new Map(t.spieler.map(s => [s, 0]));
+    for (let zug = 0; ; zug++) {
+      const s = t.spieler[zug % t.spieler.length];
+      let wahl;
+      do {
+        wahl = await t.zeige({
+          titel: 'Gib das Handy an', name: s.name, paar: true,
+          inhalt: t.karte(t.ziehe('nichtLachen'), { oben: `Lies das ${t.ziehe('vorlesestile')}` }),
+          knoepfe: [{ text: 'Vorgelesen', wert: 'ja', art: 'haupt', breit: true }, { text: 'Anderer Satz', wert: 'neu' }, { text: 'Beenden', wert: 'ende' }]
+        });
+      } while (wahl === 'neu');
+      if (wahl === 'ende') return t.ende({ text: 'So viele habt ihr zum Lachen gebracht:', punkte: t.spieler.map(x => ({ name: x.name, wert: lacher.get(x) })), einheit: ['Lacher', 'Lacher'] });
+
+      const wer = await t.waehle({
+        titel: 'Wer hat gelacht?', text: `${s.name} hat vorgelesen und zählt auch mit.`, mehrere: true, weiter: 'Die trinken',
+        knoepfe: [{ text: 'Niemand, alle eiskalt', wert: 'niemand', art: 'leise' }]
+      });
+      if (wer === 'niemand') continue;
+      lacher.set(s, lacher.get(s) + wer.filter(x => x !== s).length);
+      await t.trinken(wer.map(spieler => ({ spieler, schlucke: spieler === s ? 2 : 1 })), { titel: 'Erwischt', weiter: 'Nächster Satz' });
+    }
+  }
+});
+</script>
+
+<!-- ---------- Saufspiel: Antworten oder trinken ---------- -->
+<script>
+SPIELE.push({
+  id: 'antworten-oder-trinken',
+  grosseRunde: true,
+  name: 'Antworten oder trinken',
+  kategorie: 'saufen',
+  minSpieler: 2,
+  maxSpieler: 12,
+  dauer: '10–30 Min.',
+  kurzbeschreibung: 'Ehrlich sein oder lieber einen Schluck nehmen.',
+  farbe: '#E08BB0',
+  symbol: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 4h27a7 7 0 017 7v16a7 7 0 01-7 7H24l-10 9v-9h-4a7 7 0 01-7-7V11a7 7 0 017-7Z" fill="currentColor"/><path d="M17.500 14c1-6 12-5 11 .8-.7 3.400-5 3.200-5 7M23.500 27.500v.1" fill="none" stroke="#F2F6EC" stroke-width="4.200" stroke-linecap="round"/><path d="M34 38h26l-4 19a4 4 0 01-4 3H42a4 4 0 01-4-3Z" fill="#F2F6EC" stroke="currentColor" stroke-width="3.400" stroke-linejoin="round"/><path d="M37 47h20l-2.400 9.500H39.500Z" fill="currentColor"/></svg>',
+  regeln: [
+    'Reihum bekommt jeder eine Frage. Lest sie laut vor.',
+    'Antworte ehrlich oder trink 2 Schlucke. Nachfragen dürfen die anderen, antworten musst du darauf nicht.',
+    'Eine Frage passt dir gar nicht? Zieh ohne Strafe eine andere.',
+    'Für jede ehrliche Antwort bekommst du 1 Punkt. Was hier gesagt wird, bleibt in der Runde.'
+  ],
+  optionen: [kategorienOption('antwortenOderTrinken')],
+  eigene: [{ liste: 'antwortenOderTrinken', eins: 'Frage', viele: 'Fragen', platzhalter: 'Zum Beispiel: Was war dein peinlichster Urlaub?', ende: '?' }],
+
+  async start(t) {
+    const ehrlich = new Map(t.spieler.map(s => [s, 0]));
+    for (let zug = 0; ; zug++) {
+      const s = t.spieler[zug % t.spieler.length];
+      let wahl;
+      do {
+        const { text, kategorie } = t.zieheAus('antwortenOderTrinken', t.option.kategorien);
+        wahl = await t.zeige({
+          text: t.kategorienzeile(kategorie), inhalt: t.karte(text, { oben: `Frage an ${s.name}` }), paar: true,
+          knoepfe: [{ text: 'Beantwortet', wert: 'ja', art: 'haupt' }, { text: s.trinkt ? 'Lieber trinken' : 'Lieber Aufgabe', wert: 'trinken' }, { text: 'Andere Frage', wert: 'aus' }, { text: 'Beenden', wert: 'ende' }]
+        });
+      } while (wahl === 'aus');
+      if (wahl === 'ende') return t.ende({ text: 'So oft habt ihr ehrlich geantwortet:', punkte: t.spieler.map(x => ({ name: x.name, wert: ehrlich.get(x) })), einheit: ['Antwort', 'Antworten'] });
+      if (wahl === 'ja') ehrlich.set(s, ehrlich.get(s) + 1);
+      else await t.trinken([{ spieler: s, schlucke: 2 }], { titel: `${s.name} schweigt`, weiter: 'Nächste Frage' });
     }
   }
 });
